@@ -31,6 +31,16 @@ conversion des données de la console est la même.
 2. **Réglages en jeu** : la barre de menus est propre au Mac ; ailleurs, options de la ligne de commande et `settings.ini`, en attendant Mako.
 3. **Outils** : `tools/games.py`, `drive.py` et les bancs supposent encore un Mac.
 4. **Performances face à Dolphin, sur le même PC** : tout a été mesuré sur M4, et x86-64 a 16 registres généraux contre 31.
-5. **Compilateur chez le joueur** : clang doit accompagner Mako, sur Mac aussi. C'est la vraie question du produit, sur les trois systèmes. Celui de la machine ne convient pas : un PC n'en a
-   pas, un Mac demande les outils d'Apple, et les versions varient. Le LLVM de Homebrew pèse 230 Mo, environ 80 compressés, toutes cibles comprises. Vitesse du code : la même que
-   le clang d'Apple (`docs/optimisations.md`). La session du lanceur a essayé le jeu seul en bibliothèque (`game.dylib`, 20 s, sans outils d'Apple), chargé par un moteur déjà compilé.
+5. **Compilateur chez le joueur** : à livrer avec Mako, sur les trois systèmes. Essai concluant sur Mac, ci-dessous.
+
+## Compilateur embarqué : l'essai du 2026-12-26 (Mac)
+Branche `embedded-compiler` : un petit programme à nous, fait des bibliothèques de LLVM 23 (processeur ARM seulement), compile le C d'un jeu sur tous les cœurs.
+- **Taille** : 82 Mo, 22 Mo compressés (xz). Sans l'éditeur de liens, à ajouter.
+- **Rien d'autre à installer** : trois petits en-têtes à nous et ceux de clang remplacent le kit d'Apple.
+- **Durée**, sur le M4 : Double Dash 24 s, Brawl 1 min 33 (machine en partie occupée). Jusqu'à 1,8 Go de mémoire.
+- **Même jeu** : le code du jeu dans son propre fichier (17 Mo), à côté du moteur déjà compilé. Journal et son de Double Dash identiques au bit près sur 1,5 M d'accès matériels.
+- **Vitesse** : 36,1 à 36,4 M d'instructions par image en course contre 34,6 (+5 %), car jeu et moteur ne sont plus optimisés ensemble. Avec ou sans profil : pareil (36,0 sans, un passage),
+  donc **pas de profil à livrer**. `-O2` : ni plus rapide à compiler, ni mieux. Regrouper les fichiers : aucun gain. Piste pour les 5 % : les écritures vers le processeur graphique, qui passent d'un fichier à l'autre.
+
+Reste à faire : l'éditeur de liens (celui d'Apple a servi ici ; `lld`, de LLVM, couvre les trois systèmes mais n'est pas essayé), notre propre construction de LLVM sur GitHub (celle de Homebrew
+dépend de z3 et ne vise que ce Mac), la signature du fichier produit, puis « Installer ce jeu » dans Mako.
