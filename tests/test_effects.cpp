@@ -2,6 +2,7 @@
 // declare, and gives the same result whatever is in the registers it does not declare to read.
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <random>
 
 #include "effects.hpp"
