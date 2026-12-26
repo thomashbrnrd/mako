@@ -568,8 +568,8 @@
  "GOME01": {
   "name": "Mario Power Tennis",
   "console": "GameCube",
-  "state": "In game",
-  "note": "A match can be played.",
+  "state": "Playable",
+  "note": "Full matches, with music; wins read back after a restart.",
   "generic": {
    "date": "2026-12-26",
    "values": {

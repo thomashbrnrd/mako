@@ -81,7 +81,8 @@ Service : un appui lance la balle, le second la frappe ~20 trames plus tard. Son
 
 **Sauvegarde relue (2026-12-26)** : au second lancement, le jeu disait la carte « damaged ». La carte était saine, mais son numéro de série était nul
 (date de formatage 0 dans `MemoryCard::format`), et le jeu refuse alors son propre fichier. Date fixe non nulle depuis : fichier accepté, réglage
-« Surround » retrouvé après redémarrage. Le jeu écrit la carte en quittant un menu, pas à la fin d'un match rejoué aussitôt ; résultats d'un match et coupe : pas encore vérifiés.
+« Surround » retrouvé après redémarrage. Le jeu écrit la carte en quittant un menu, pas à la fin d'un match rejoué aussitôt ; la victoire de
+l'utilisateur en exhibition est relue après redémarrage, une coupe reste à essayer. **Jouable** depuis le 2026-12-27 (« Mario Tennis semble nickel »).
 
 **Musique (2026-12-26)** : trouvée absente par l'utilisateur, alors que le son était « mesuré » (bips et public). Le moteur sonore du jeu est MusyX (Factor 5) : il démarre une note au
 milieu d'une liste, par une mise à jour de l'état de la voix à la milliseconde voulue ; `runtime/ax.cpp` écartait une voix arrêtée avant de lire ses mises à jour. Du titre au choix des
