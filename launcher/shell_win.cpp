@@ -26,6 +26,7 @@ static std::string behind_a_game;  // a picture of the screen, a .bmp
 
 static shell::Page page;
 static HWND window;
+static HANDLE only_one;
 static ComPtr<ICoreWebView2Environment> environment;
 static ComPtr<ICoreWebView2Controller> controller;
 static ComPtr<ICoreWebView2> web;
@@ -49,6 +50,12 @@ static fs::path folder(const KNOWNFOLDERID& which) {
   const fs::path found = path ? path : L"";
   CoTaskMemFree(path);
   return found;
+}
+
+static fs::path our_program() {
+  std::wstring path(32768, 0);
+  path.resize(GetModuleFileNameW(nullptr, path.data(), DWORD(path.size())));
+  return path;
 }
 
 // ---- The page
@@ -225,14 +232,16 @@ static LRESULT CALLBACK on_event(HWND w, UINT event, WPARAM a, LPARAM b) {
 
 void shell::run(const Page& the_page, bool fullscreen) {
   page = the_page;
-  CreateMutexW(nullptr, FALSE, L"MakoLauncher");  // held until the process ends
-  if (GetLastError() == ERROR_ALREADY_EXISTS) {   // opened twice: show the first one, or both would follow the controller
+  only_one = CreateMutexW(nullptr, FALSE, L"MakoLauncher");  // held until the process ends
+  if (GetLastError() == ERROR_ALREADY_EXISTS) {              // opened twice: show the first one, or both would follow the controller
     if (const HWND first = FindWindowW(L"Mako", L"Mako")) {
       if (IsIconic(first)) ShowWindow(first, SW_RESTORE);
       SetForegroundWindow(first);
     }
     return;
   }
+  std::error_code error;
+  fs::remove_all(our_program().parent_path() / "Mako.old", error);  // left by an update
   CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
   WNDCLASSW kind = {};
   kind.lpfnWndProc = on_event;
@@ -342,7 +351,16 @@ void shell::drop_surface() {}
 
 void shell::on_crash(const std::vector<std::string>&, const std::filesystem::path&) {}
 
-void shell::start_again() { std::abort(); }
+void shell::start_again(const std::vector<std::string>& words) {
+  CloseHandle(only_one);
+  std::wstring line = L"\"" + our_program().wstring() + L"\"";
+  for (const std::string& word : words) line += L" " + wide(word);
+  STARTUPINFOW how = {sizeof how};
+  PROCESS_INFORMATION next;
+  if (CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &how, &next))
+    AllowSetForegroundWindow(next.dwProcessId);
+  std::_Exit(0);
+}
 
 void shell::bring_to_front(int64_t process) {
   if (process) AllowSetForegroundWindow(DWORD(process));
@@ -437,27 +455,63 @@ static bool add_libraries(const fs::path& work) {
   return code == ERROR_SUCCESS || code == ERROR_SUCCESS_REBOOT_REQUIRED || code == ERROR_PRODUCT_VERSION;  // the last: has newer ones
 }
 
-void shell::place_dolphin(const fs::path& archive) {
-  const fs::path apps = folder(FOLDERID_LocalAppData) / "Programs", part = apps / "Mako.part", tar = folder(FOLDERID_System) / "tar.exe";
+// An antivirus holds new files for a moment.
+static bool move_to(const fs::path& from, const fs::path& to) {
   std::error_code error;
-  fs::remove_all(part, error);
-  fs::create_directories(part, error);
-  std::wstring words = L"tar -xf \"" + archive.wstring() + L"\" -C \"" + part.wstring() + L"\"";
-  STARTUPINFOW how = {sizeof how};
-  PROCESS_INFORMATION made;
-  bool ok = CreateProcessW(tar.c_str(), words.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &how, &made);
-  if (ok) {
-    CloseHandle(made.hThread);
-    ok = wait_for(made.hProcess) == 0;
-  }
-  const fs::path dolphin = part / "Dolphin-x64";
-  ok = ok && (has_libraries(dolphin / "Dolphin.exe") || add_libraries(part));
-  for (int tries = 20; ok && tries; --tries) {  // an antivirus holds new files for a moment
-    fs::rename(dolphin, apps / "Dolphin-x64", error);
-    if (!error) break;
+  for (int tries = 20; tries; --tries) {
+    fs::rename(from, to, error);
+    if (!error) return true;
     Sleep(500);
   }
+  return false;
+}
+
+static bool extract(const fs::path& archive, const fs::path& to) {
+  const fs::path tar = folder(FOLDERID_System) / "tar.exe";
+  std::error_code error;
+  fs::remove_all(to, error);
+  fs::create_directories(to, error);
+  std::wstring words = L"tar -xf \"" + archive.wstring() + L"\" -C \"" + to.wstring() + L"\"";
+  STARTUPINFOW how = {sizeof how};
+  PROCESS_INFORMATION made;
+  if (!CreateProcessW(tar.c_str(), words.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &how, &made)) return false;
+  CloseHandle(made.hThread);
+  return wait_for(made.hProcess) == 0;
+}
+
+bool shell::place_dolphin(const fs::path& archive) {
+  const fs::path apps = folder(FOLDERID_LocalAppData) / "Programs", part = apps / "Mako.part", dolphin = part / "Dolphin-x64";
+  const bool ok =
+      extract(archive, part) && (has_libraries(dolphin / "Dolphin.exe") || add_libraries(part)) && move_to(dolphin, apps / "Dolphin-x64");
+  std::error_code error;
   fs::remove_all(part, error);
+  return ok;
+}
+
+std::string shell::update_archive() { return "Mako-Windows.zip"; }
+
+// A program that runs can be renamed, not replaced: what was there waits in Mako.old for the next start.
+bool shell::place_update(const fs::path& archive) {
+  const fs::path home = our_program().parent_path(), part = home / "Mako.part", fresh = part / "Mako", old = home / "Mako.old";
+  std::error_code error;
+  fs::remove_all(old, error);
+  fs::create_directory(old, error);
+  bool ok = extract(archive, part) && fs::exists(fresh / "Mako.exe");
+  std::vector<fs::path> names, moved;
+  if (ok)
+    for (fs::directory_iterator it(fresh, error), end; !error && it != end; it.increment(error)) names.push_back(it->path().filename());
+  for (const fs::path& name : names) {
+    if (fs::exists(home / name, error) && !(ok = move_to(home / name, old / name))) break;
+    moved.push_back(name);
+    if (!(ok = move_to(fresh / name, home / name))) break;
+  }
+  if (!ok)
+    for (const fs::path& name : moved) {  // all of it, or nothing
+      fs::remove_all(home / name, error);
+      fs::rename(old / name, home / name, error);
+    }
+  fs::remove_all(part, error);
+  return ok;
 }
 
 // In the order Dolphin itself follows.

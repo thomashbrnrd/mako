@@ -233,13 +233,12 @@ static void crashed(int) {
   _exit(1);
 }
 
-void shell::on_crash(const std::vector<std::string>& words, const std::filesystem::path& log) {
+static void prepare(const std::vector<std::string>& words) {
   again = words;
   again.insert(again.begin(), NSBundle.mainBundle.executablePath.UTF8String);
   again_words.clear();
   for (std::string& word : again) again_words.push_back(word.data());
   again_words.push_back(nullptr);
-  crash_log = log.string();
   sigset_t all, none;
   sigfillset(&all);
   sigemptyset(&none);
@@ -247,13 +246,19 @@ void shell::on_crash(const std::vector<std::string>& words, const std::filesyste
   posix_spawnattr_setsigdefault(&as_new, &all);
   posix_spawnattr_setsigmask(&as_new, &none);
   posix_spawnattr_setflags(&as_new, POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK);
+}
+
+void shell::on_crash(const std::vector<std::string>& words, const std::filesystem::path& log) {
+  prepare(words);
+  crash_log = log.string();
   struct sigaction how = {};
   how.sa_handler = words.empty() ? SIG_DFL : crashed;
   how.sa_flags = SA_RESETHAND | SA_ONSTACK;
   for (const int signal : {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGFPE, SIGABRT}) sigaction(signal, &how, nullptr);
 }
 
-void shell::start_again() {
+void shell::start_again(const std::vector<std::string>& words) {
+  prepare(words);
   replace_us();
   _exit(0);
 }
@@ -352,29 +357,49 @@ static bool run(NSString* tool, NSArray<NSString*>* words) {
   return task.terminationStatus == 0;
 }
 
-void shell::place_dolphin(const std::filesystem::path& archive) {
+// An app out of a disk image, if its signature is right.
+static bool copy_app(const std::filesystem::path& archive, NSString* name, NSArray<NSString*>* signature, NSString* to) {
+  NSString* image = text(archive.string());
+  NSString* open = [image stringByAppendingString:@".open"];
+  NSString* app = [open stringByAppendingPathComponent:name];
+  NSArray* eject = @[ @"detach", @"-force", open ];  // or it may wait 10 s for a system service that looks at it
+  run(@"/usr/bin/hdiutil", eject);                   // left by an installation that Mako did not finish
+  if (!run(@"/usr/bin/hdiutil", @[ @"attach", image, @"-nobrowse", @"-readonly", @"-mountpoint", open ])) return false;
+  [NSFileManager.defaultManager removeItemAtPath:to error:nil];
+  NSArray* check = [[@[ @"--verify", @"--strict" ] arrayByAddingObjectsFromArray:signature] arrayByAddingObject:app];
+  const bool ok = run(@"/usr/bin/codesign", check) && [NSFileManager.defaultManager copyItemAtPath:app toPath:to error:nil];
+  run(@"/usr/bin/hdiutil", eject);
+  return ok;
+}
+
+bool shell::place_dolphin(const std::filesystem::path& archive) {
   @autoreleasepool {
     NSFileManager* files = NSFileManager.defaultManager;
-    NSString* image = text(archive.string());
-    NSString* open = [image stringByAppendingString:@".open"];
-    run(@"/usr/bin/hdiutil", @[ @"detach", open ]);  // left by an installation that Mako did not finish
-    if (!run(@"/usr/bin/hdiutil", @[ @"attach", image, @"-nobrowse", @"-readonly", @"-mountpoint", open ])) return;
     NSString* apps = [files isWritableFileAtPath:@"/Applications"] ? @"/Applications"
                                                                    : [NSHomeDirectory() stringByAppendingPathComponent:@"Applications"];
     [files createDirectoryAtPath:apps withIntermediateDirectories:YES attributes:nil error:nil];
     NSString* part = [apps stringByAppendingPathComponent:@".Dolphin.part"];
     NSString* app = [apps stringByAppendingPathComponent:@"Dolphin.app"];
-    [files removeItemAtPath:part error:nil];
     // signed by the Dolphin project itself
-    const bool ok = run(@"/usr/bin/codesign",
-                        @[
-                          @"--verify", @"--strict", @"-R=anchor apple generic and certificate leaf[subject.OU] = \"97835T4369\"",
-                          [open stringByAppendingPathComponent:@"Dolphin.app"]
-                        ]) &&
-                    [files copyItemAtPath:[open stringByAppendingPathComponent:@"Dolphin.app"] toPath:part error:nil] &&
-                    [files moveItemAtPath:part toPath:app error:nil];
-    run(@"/usr/bin/hdiutil", @[ @"detach", open ]);
-    if (ok) LSRegisterURL((__bridge CFURLRef)[NSURL fileURLWithPath:app], true);
+    NSString* theirs = @"-R=anchor apple generic and certificate leaf[subject.OU] = \"97835T4369\"";
+    if (!copy_app(archive, @"Dolphin.app", @[ theirs ], part) || ![files moveItemAtPath:part toPath:app error:nil]) return false;
+    LSRegisterURL((__bridge CFURLRef)[NSURL fileURLWithPath:app], true);
+    return true;
+  }
+}
+
+std::string shell::update_archive() { return "Mako-Mac.dmg"; }
+
+bool shell::place_update(const std::filesystem::path& archive) {
+  @autoreleasepool {
+    NSURL* app = NSBundle.mainBundle.bundleURL;
+    NSURL* part = [app.URLByDeletingLastPathComponent URLByAppendingPathComponent:@".Mako.part"];
+    return copy_app(archive, @"Mako.app", @[], part.path) && [NSFileManager.defaultManager replaceItemAtURL:app
+                                                                                              withItemAtURL:part
+                                                                                             backupItemName:nil
+                                                                                                    options:0
+                                                                                           resultingItemURL:nil
+                                                                                                      error:nil];
   }
 }
 
