@@ -109,3 +109,15 @@ Référence de comportement : le HLE de Dolphin (lu, pas recopié ; GPL).
   Réverbération : 4 lignes circulaires en RAM, filtre à 8 coefficients.
 - Implémentation : `runtime/dac.cpp` (protocole), `runtime/dac_mixer.cpp` (mixage). Pas vérifié : la
   réverbération et le mixage Dolby, faute de comparaison avec Dolphin.
+
+## Stéréo des jeux GameCube (2026-12-26)
+Un jeu GameCube demande à la console s'il doit jouer en mono ou en stéréo (SRAM, octet 0x13, bit 0x04 ; réglage du menu de la console). Notre SRAM
+répondait mono. Volume moyen de la différence gauche-droite, même trajet, avant puis après :
+
+| Jeu | Mono | Stéréo |
+|---|---|---|
+| Double Dash (`race-2p`) | −69,2 dB | −30,7 dB |
+| Path of Radiance (`prologue-map`) | −62,3 dB | −33,0 dB |
+| Mario Power Tennis (début de match) | −42,8 dB | −37,3 dB |
+
+Un jeu qui change ce réglage l'écrit dans la SRAM, que nous recréons à chaque lancement : le choix « mono » n'est donc pas forcément gardé.

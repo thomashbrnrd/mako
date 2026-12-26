@@ -79,5 +79,9 @@ les retire maintenant au décodage (générique).
 
 Service : un appui lance la balle, le second la frappe ~20 trames plus tard. Son du match non écouté.
 
+**Sauvegarde relue (2026-12-26)** : au second lancement, le jeu disait la carte « damaged ». La carte était saine, mais son numéro de série était nul
+(date de formatage 0 dans `MemoryCard::format`), et le jeu refuse alors son propre fichier. Date fixe non nulle depuis : fichier accepté, réglage
+« Surround » retrouvé après redémarrage. Le jeu écrit la carte en quittant un menu, pas à la fin d'un match rejoué aussitôt ; résultats d'un match et coupe : pas encore vérifiés.
+
 Outils ajoutés : `PPC_WATCH=adresse` (interpréteur : chaque instruction qui modifie ce mot), `PPC_TRACE_TAIL=N`
 (interpréteur et natif : dernières instructions à l'arrêt), registres et pile du jeu affichés à tout arrêt.
