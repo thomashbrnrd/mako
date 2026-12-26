@@ -31,11 +31,7 @@
 #endif
 
 #ifdef PPC_NATIVE
-extern "C" const PPCFuncEntry ppc_gen_functions[];
-extern "C" const size_t ppc_gen_function_count;
-extern "C" const PPCWaitLoop ppc_gen_wait_loops[];
-extern "C" const size_t ppc_gen_wait_loop_count;
-extern "C" const uint32_t ppc_gen_entry;
+#include "game.hpp"
 #include "loaded_code.hpp"
 #endif
 
@@ -452,6 +448,8 @@ int usage() {
                "module and where the game loads it, whose\n"
                "                                         wait loops are then "
                "known (ppcrecomp emit takes the same)\n"
+               "              [--code FILE]   the game's code, as mako-cc "
+               "writes it\n"
                "              [--nand DIR]   the Wii's internal storage "
                "(temporary by default; with --render, kept in\n"
                "                             ~/Library/Application "
@@ -591,6 +589,12 @@ int main(int argc, char** argv) {
       ++i;
     } else if (!std::strcmp(argv[i], "--memcard") && i + 1 < argc)
       memcard_path = argv[++i];
+#ifdef PPC_NATIVE
+    else if (!std::strcmp(argv[i], "--code") && i + 1 < argc) {
+      if (!load_game(argv[++i]))
+        return fail(app, std::string("not a game's code: ") + argv[i]);
+    }
+#endif
     else if (!std::strcmp(argv[i], "--module") && i + 1 < argc)
       modules.push_back(argv[++i]);
     else if (!std::strcmp(argv[i], "--nand") && i + 1 < argc)
@@ -634,7 +638,7 @@ int main(int argc, char** argv) {
   auto dol = ppc::Dol::load(dol_path ? dol_path : disc, &error);
   if (!dol) return fail(app, error);
 #ifdef PPC_NATIVE
-  if (dol->entry != ppc_gen_entry)
+  if (!game || dol->entry != game->entry)
     return fail(app,
                 "This build was translated from another game's disc; choose "
                 "that disc instead.");
@@ -894,11 +898,12 @@ int main(int argc, char** argv) {
     finish(s.get(), "instruction limit");
   }
 #ifdef PPC_NATIVE
-  for (size_t i = 0; i < ppc_gen_wait_loop_count; ++i)
-    g_run.wait_loops[ppc_gen_wait_loops[i].head] = ppc_gen_wait_loops[i].wait;
-  ppc_register_functions(ppc_gen_functions, ppc_gen_function_count,
-                         ppc_gen_loaded, ppc_gen_loaded_count);
-  ppc_enable_direct_calls(&ppc_gen_contexts);
+  for (size_t i = 0; i < game->wait_loop_count; ++i)
+    g_run.wait_loops[game->wait_loops[i].head] = game->wait_loops[i].wait;
+  ppc_register_functions(game->functions, game->function_count, game->loaded,
+                         game->loaded_count);
+  ppc_enable_direct_calls(game->contexts);
+  if (game->call_table) *game->call_table = ppc_call_table;
   ppc_call(s.get(), dol->entry, 0);
   finish(s.get(), "entry point returned");
 #endif

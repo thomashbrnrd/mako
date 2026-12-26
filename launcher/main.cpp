@@ -151,8 +151,35 @@ static fs::path native_game(const std::string& id) {
   return native / (fs::exists(native / "game.dylib") ? "game.dylib" : "game");
 }
 
-static bool is_native(const std::string& id, const Game& game) {
+// What installs games, and the engine that plays them all: made by installer.sh, downloaded for the first game installed.
+static fs::path installer(const char* file) { return data / "Installer" / file; }
+
+// Downloaded by this version of Mako. Made by hand, to try them, they are kept.
+static bool installer_is_current() {
+  const std::string by = read_file(installer("mako"));
+  return fs::exists(installer("version")) && (by.empty() || by == version);
+}
+
+// The code of a game that Mako installed, for this very engine.
+static fs::path installed_game(const std::string& id) {
+  std::string version = read_file(installer("version"));
+  while (!version.empty() && std::isspace(uint8_t(version.back()))) version.pop_back();
+  return data / "Installed" / (id + "-" + version + ".dylib");
+}
+
+static bool is_installed(const std::string& id, const Game& game) { return game.native_readable && fs::exists(installed_game(id)); }
+
+static bool is_built(const std::string& id, const Game& game) {
   return fs::exists(native_game(id)) && (fs::exists(data / "Native" / id / "disc") || game.native_readable);
+}
+
+static bool is_native(const std::string& id, const Game& game) { return is_built(id, game) || is_installed(id, game); }
+
+static std::vector<std::string> not_installed;  // it failed: Dolphin runs them, until Mako is opened again
+
+static bool can_install(const std::string& id, const Game& game) {
+  return !is_native(id, game) && std::ranges::find(not_installed, id) == not_installed.end() && game.native_readable &&
+         std::string_view(INSTALLABLE).find(id) != std::string_view::npos;
 }
 
 // The one the player showed, or the one the system finds.
@@ -171,8 +198,9 @@ static void send_games() {
     const std::string part = read_file(art(id + "-cover.txt"));
     list += "{id:" + json(id) + ",title:" + json(game.info.title) + ",header:" + json(game.info.header) +
             ",file:" + json(game.disc.stem().string()) + ",wii:" + (game.info.wii ? "true" : "false") +
-            ",native:" + (is_native(id, game) ? "true" : "false") + ",banner:" + json(base64(game.info.banner)) +
-            ",cover:" + (part.empty() ? "null" : part) + ",logo:" + (fs::exists(art(id + "-logo.png")) ? "true" : "false") + "},";
+            ",native:" + (is_native(id, game) ? "true" : "false") + ",installable:" + (can_install(id, game) ? "true" : "false") +
+            ",banner:" + json(base64(game.info.banner)) + ",cover:" + (part.empty() ? "null" : part) +
+            ",logo:" + (fs::exists(art(id + "-logo.png")) ? "true" : "false") + "},";
   }
   send("games:[" + list + "]");
 }
@@ -182,12 +210,15 @@ static bool share_save(const std::string& id, Saves::Side keep = Saves::Side::No
 static bool took_over, crashed;
 static std::string last_game;
 
+static void renew_installed();
+
 static void reload(bool folder_added = false) {
   std::thread([folders = folders, folder_added] {
     auto found = scan(folders);
     shell::on_main([found = std::move(found), folder_added] {
       games = found;
       send_games();
+      renew_installed();
       if (!last_game.empty()) share_save(last_game);
       if (crashed) send("stopped:" + json(last_game));
       last_game.clear(), crashed = false;
@@ -212,18 +243,19 @@ static void add_folder() {
 
 static std::shared_ptr<std::atomic<bool>> wanted;  // false once the player cancels
 
-// Downloads a file, and hands it over.
-static bool install(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, bool (*place)(const fs::path&)) {
+static bool download(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, void (*tell)(int percent)) {
   int told = -1;
   const std::string body = fetch(address, [&](double done) {
-    if (const int percent = int(100 * done); percent != told)
-      shell::on_main([percent] { send("installing:" + std::to_string(percent)); }), told = percent;
+    if (const int percent = int(100 * done); percent != told) shell::on_main([percent, tell] { tell(percent); }), told = percent;
     return wanted.load();
   });
-  if (body.empty()) return false;
+  return !body.empty() && bool(std::ofstream(file, std::ios::binary) << body);
+}
+
+// Downloads a file, and hands it over.
+static bool install(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, bool (*place)(const fs::path&)) {
+  const bool placed = download(address, file, wanted, [](int percent) { send("installing:" + std::to_string(percent)); }) && place(file);
   std::error_code error;
-  const bool written = bool(std::ofstream(file, std::ios::binary) << body);  // closed before it is read
-  const bool placed = written && place(file);
   fs::remove(file, error);
   return placed;
 }
@@ -273,13 +305,15 @@ static void look_for_update() {
   }).detach();
 }
 
+static void drop_install();
+
 static void start_update() {
   wanted = std::make_shared<std::atomic<bool>>(true);
   std::thread([wanted = wanted] {
     const std::string file = shell::update_archive();
     const bool done = install(kReleases + "/latest/download/" + file, data / file, *wanted, shell::place_update);
     shell::on_main([wanted, done] {
-      if (done && *wanted) shell::start_again({"--after"});
+      if (done && *wanted) drop_install(), shell::start_again({"--after"});
       if (*wanted) send("updated:false");
     });
   }).detach();
@@ -447,7 +481,12 @@ static std::vector<std::string> command(const std::string& id, const Game& game)
     set_native_players(native_ports(), players());
     set_native_choices(native_data() / "settings.ini");
     const fs::path kept = data / "Native" / id / "disc", disc = fs::exists(kept) ? fs::canonical(kept) : game.disc;
-    return {fs::canonical(native_game(id)).string(), "--disc", disc.string(), "--render", "--fullscreen"};
+    std::vector<std::string> words = {"", "--disc", disc.string(), "--render", "--fullscreen"};
+    if (is_built(id, game))
+      words[0] = fs::canonical(native_game(id)).string();
+    else
+      words[0] = installer("game.dylib").string(), words.insert(words.end(), {"--code", installed_game(id).string()});
+    return words;
   }
   const std::string emulator = dolphin();
   if (emulator.empty()) return {};
@@ -617,6 +656,170 @@ static void watch_game() {
   shell::bring_to_front(0);
 }
 
+// ---- Installing a game: its code is translated, then compiled for this computer. One at a time, and none during a game: the
+// compiler takes the whole processor, so it starts again afterwards.
+
+static struct {
+  std::vector<std::string> games;  // the first one is under way
+  enum { Nothing, Downloading, Unpacking, Translating, Compiling } step;
+  SDL_Process* process;                         // at any step but the download
+  std::shared_ptr<std::atomic<bool>> download;  // false once nobody wants it
+  uint64_t size;                                // of the code to compile
+  int start, percent;                           // where the compilation starts, and how far all of it is
+} installs;
+
+static fs::path workshop() { return data / "Installing"; }
+
+static bool plays_already(const std::string& id) { return games.contains(id) && is_installed(id, games[id]); }
+
+// Not those that still play while the engine is renewed.
+static void send_installs() {
+  std::string list;
+  for (const auto& id : installs.games)
+    if (!plays_already(id)) list += id + ":" + std::to_string(id == installs.games[0] ? installs.percent : 0) + ",";
+  send("installs:{" + list + "}");
+}
+
+static void tell_install(int percent) {
+  if (percent != installs.percent) installs.percent = percent, send_installs();
+}
+
+static bool run_step(decltype(installs.step) step, const std::vector<std::string>& words) {
+  installs.step = step;
+  std::vector<const char*> arguments;
+  for (const auto& word : words) arguments.push_back(word.c_str());
+  arguments.push_back(nullptr);
+  return installs.process = SDL_CreateProcess(arguments.data(), false);
+}
+
+static void drop_install() {
+  if (installs.download) *installs.download = false;
+  if (installs.process) {
+    SDL_KillProcess(installs.process, true);
+    SDL_WaitProcess(installs.process, true, nullptr);
+    SDL_DestroyProcess(installs.process);
+  }
+  installs.download = nullptr;
+  installs.process = nullptr;
+  installs.step = installs.Nothing;
+  installs.start = installs.percent = 0;
+  std::error_code error;
+  fs::remove_all(workshop(), error);
+}
+
+static void cancel_install(const std::string& id) {
+  const auto at = std::ranges::find(installs.games, id);
+  if (at == installs.games.end()) return;
+  if (at == installs.games.begin()) drop_install();
+  installs.games.erase(at);
+  send_installs();
+}
+
+static void end_install(bool done) {
+  const std::string id = installs.games[0];
+  std::error_code error;
+  if (done) {
+    fs::create_directories(data / "Installed", error);
+    for (const auto& entry : fs::directory_iterator(data / "Installed", error))  // for an older engine
+      if (entry.path().filename().string().starts_with(id + "-")) fs::remove(entry, error);
+    fs::rename(workshop() / "game.dylib", installed_game(id), error);
+    done = !error;
+  }
+  if (!done && plays_already(id)) return cancel_install(id);  // with the engine it has: another time
+  if (!done) not_installed.push_back(id);
+  cancel_install(id);
+  send_games();
+  if (!done) send("notInstalled:" + json(id));
+}
+
+// The compiler starts with the longest files, and a file is there once compiled.
+static int compiled() {
+  uint64_t done = 0;
+  std::error_code error;
+  for (const auto& entry : fs::directory_iterator(workshop() / "code", error))
+    if (fs::exists(workshop() / "game.dylib.objects" / (entry.path().filename().string() + ".o"))) done += entry.file_size(error);
+  return installs.size ? int(std::min<uint64_t>(99, installs.start + (100 - installs.start) * done / installs.size)) : installs.start;
+}
+
+static fs::path installer_archive() { return workshop() / "Mako-Installer-Mac.tar.xz"; }
+
+static void download_installer() {
+  installs.step = installs.Downloading;
+  installs.start = 40;
+  installs.download = std::make_shared<std::atomic<bool>>(true);
+  std::thread([wanted = installs.download, file = installer_archive()] {
+    const std::string address = kReleases + "/download/v" + version + "/" + file.filename().string();
+    const bool done = download(address, file, *wanted, [](int percent) {
+      if (installs.step == installs.Downloading) tell_install(installs.start * percent / 100);
+    });
+    shell::on_main([wanted, done, file] {
+      if (!*wanted) return;
+      const fs::path to = workshop() / "installer";
+      fs::create_directory(to);
+      if (!done || !run_step(installs.Unpacking, {"tar", "-xf", file.string(), "-C", to.string()})) end_install(false);
+    });
+  }).detach();
+}
+
+static void next_install_step() {
+  const std::string code = (workshop() / "code").string();
+  std::error_code error;
+  if (installs.step == installs.Unpacking) {
+    if (!fs::exists(workshop() / "installer" / "version")) return end_install(false);
+    std::ofstream(workshop() / "installer" / "mako") << version;
+    fs::remove_all(data / "Installer", error);
+    fs::rename(workshop() / "installer", data / "Installer", error);
+    if (error) return end_install(false);
+    send_games();  // another engine: what was installed is to install again
+    send_installs();
+  }
+  if (installs.step == installs.Translating) {
+    installs.size = 0;
+    for (const auto& entry : fs::directory_iterator(code)) installs.size += entry.file_size();
+    if (!run_step(installs.Compiling,
+                  {installer("mako-cc").string(), installer("mako-cc-files").string(), code, (workshop() / "game.dylib").string()}))
+      end_install(false);
+  } else if (installs.step == installs.Compiling) {
+    end_install(true);
+  } else {
+    const auto game = games.find(installs.games[0]);
+    if (game == games.end()) return;  // the folders are being read
+    fs::create_directories(code);
+    if (!installer_is_current())
+      download_installer();
+    else if (plays_already(installs.games[0]))
+      cancel_install(installs.games[0]);  // the same engine after all
+    else if (!run_step(installs.Translating, {installer("ppcrecomp").string(), "emit", game->second.disc.string(), code}))
+      end_install(false);
+  }
+}
+
+// After an update of Mako: its engine comes too, and the games installed for another one are installed again.
+static void renew_installed() {
+  std::error_code error;
+  for (const auto& entry : fs::directory_iterator(data / "Installed", error)) {
+    const std::string id = entry.path().filename().string().substr(0, 6);
+    if (!games.contains(id) || std::ranges::find(installs.games, id) != installs.games.end()) continue;
+    if (can_install(id, games[id]) || (plays_already(id) && !installer_is_current())) installs.games.push_back(id);
+  }
+  send_installs();
+}
+
+static void tend_installs() {
+  if (installs.games.empty() || (installs.step == installs.Downloading && !playing_now())) return;
+  if (playing_now()) return drop_install();
+  int failed = 0;
+  if (installs.process) {
+    if (!SDL_WaitProcess(installs.process, false, &failed)) {
+      if (installs.step == installs.Compiling) tell_install(compiled());
+      return;
+    }
+    SDL_DestroyProcess(installs.process);
+    installs.process = nullptr;
+  }
+  failed ? end_install(false) : next_install_step();
+}
+
 static bool asks_for_menu(SDL_Gamepad* pad) {
   const auto down = [&](SDL_GamepadButton button) { return SDL_GetGamepadButton(pad, button); };
   return down(SDL_GAMEPAD_BUTTON_GUIDE) ||  // PS, Xbox or HOME, when the system leaves it to us
@@ -648,8 +851,9 @@ static double tick() {
     }
     number_players();
   }
-  static uint64_t asked_since;
+  static uint64_t asked_since, tended;
   const uint64_t now = SDL_GetTicks();
+  if (now - tended >= 200) tended = now, tend_installs();
   const bool asked = std::any_of(pads.begin(), pads.end(), asks_for_menu);
   if (!playing_now() || paused || !asked) asked_since = now;
   if (!playing_now()) {
@@ -707,6 +911,11 @@ static void on_message(const std::string& message) {
     play(first, last == "dolphin" ? Saves::Side::Dolphin : last == "mako" ? Saves::Side::Ours : Saves::Side::None);
   else if (word == "install-dolphin")
     start_install();
+  else if (word == "install-game" && games.contains(first)) {
+    if (std::ranges::find(installs.games, first) == installs.games.end()) installs.games.push_back(first);
+    send_installs();
+  } else if (word == "cancel-game")
+    cancel_install(first);
   else if (word == "update")
     start_update();
   else if (word == "open-releases")
@@ -751,5 +960,6 @@ int main(int count, char** arguments) {
   took_over = count > 1 && !std::strcmp(arguments[1], "--after");
   if (took_over && count > 2) last_game = arguments[2], crashed = count > 3;
   std::atexit(unfreeze);  // never leave a frozen game behind
+  std::atexit(drop_install);
   shell::run({file_of, on_message, tick}, !windowed && settings["fullscreen"] != "Off");
 }

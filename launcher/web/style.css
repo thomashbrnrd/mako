@@ -147,7 +147,7 @@ button {
   width: 84cqw;
   border-radius: 0.5rem;
 }
-/* What runs the game: a bolt on the tile of a native one, and the word once it is open */
+/* What runs the game: a bolt on the tile of a native one, and a badge once it is open */
 .engine {
   position: absolute;
   display: flex;
@@ -158,10 +158,6 @@ button {
 .engine svg {
   width: 1.6rem;
   height: 1.6rem;
-}
-.engine:not(.native) svg,
-.tile .engine:not(.native) {
-  display: none;
 }
 .tile .engine {
   right: 0.9rem;
@@ -175,10 +171,38 @@ button {
   font-size: 0;
 }
 #game .engine {
-  inset: auto 0 2.2rem;
-  justify-content: center;
-  color: inherit;
+  inset: auto 0 1.7rem;
+  width: max-content;
+  height: 3rem;
+  margin: auto;
+  padding: 0 1.3rem 0 1rem;
+  border-radius: 9rem;
+  background: color-mix(in srgb, var(--focus), transparent 82%);
+  color: color-mix(in srgb, var(--focus), var(--text) 50%);
+  font-size: 1.4rem;
   font-weight: 600;
+}
+progress {
+  appearance: none;
+  height: 0.9rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--edge), transparent 30%);
+}
+progress::-webkit-progress-bar {
+  background: none;
+}
+progress::-webkit-progress-value {
+  border-radius: 1rem;
+  background: var(--focus);
+  transition: width 0.3s linear;
+}
+.tile progress {
+  position: absolute;
+  inset: auto 1.2rem 1.2rem;
+  width: auto;
+  background: #000a;
 }
 .name {
   position: relative;
@@ -361,6 +385,32 @@ section footer {
   box-shadow:
     inset 0 0 0 0.35rem var(--focus),
     0 0 1.4rem color-mix(in srgb, var(--focus), transparent 45%);
+}
+/* An installation goes round its button */
+.installing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.installing rect {
+  x: 0.2rem;
+  y: 0.2rem;
+  width: calc(100% - 0.4rem);
+  height: calc(100% - 0.4rem);
+  rx: 2.5rem;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 0.4rem;
+}
+.installing rect + rect {
+  stroke: var(--focus);
+  stroke-linecap: round;
+  stroke-dasharray: var(--done) 100;
+  transition: stroke-dasharray 0.4s linear;
+}
+#game .installing:focus {
+  box-shadow: 0 0 1.4rem color-mix(in srgb, var(--focus), transparent 45%);
 }
 #game .logo {
   width: 42cqw;

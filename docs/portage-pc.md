@@ -33,14 +33,22 @@ conversion des données de la console est la même.
 4. **Performances face à Dolphin, sur le même PC** : tout a été mesuré sur M4, et x86-64 a 16 registres généraux contre 31.
 5. **Compilateur chez le joueur** : à livrer avec Mako, sur les trois systèmes. Essai concluant sur Mac, ci-dessous.
 
-## Compilateur embarqué : l'essai du 2026-12-26 (Mac)
-Branche `embedded-compiler` : un petit programme à nous, fait des bibliothèques de LLVM 23 (processeur ARM seulement), compile le C d'un jeu sur tous les cœurs.
-- **Taille** : 82 Mo, 22 Mo compressés (xz). Sans l'éditeur de liens, à ajouter.
-- **Rien d'autre à installer** : trois petits en-têtes à nous et ceux de clang remplacent le kit d'Apple.
-- **Durée**, sur le M4 : Double Dash 24 s, Brawl 1 min 33 (machine en partie occupée). Jusqu'à 1,8 Go de mémoire.
-- **Même jeu** : le code du jeu dans son propre fichier (17 Mo), à côté du moteur déjà compilé. Journal et son de Double Dash identiques au bit près sur 1,5 M d'accès matériels.
-- **Vitesse** : 36,1 à 36,4 M d'instructions par image en course contre 34,6 (+5 %), car jeu et moteur ne sont plus optimisés ensemble. Avec ou sans profil : pareil (36,0 sans, un passage),
-  donc **pas de profil à livrer**. `-O2` : ni plus rapide à compiler, ni mieux. Regrouper les fichiers : aucun gain. Piste pour les 5 % : les écritures vers le processeur graphique, qui passent d'un fichier à l'autre.
+## Compilateur embarqué : `mako-cc` (essai du 2026-12-26)
+Branche `embedded-compiler`, dossier `compiler/`. `mako-cc FICHIERS JEU SORTIE` compile, sur tous les cœurs, le C que `ppcrecomp emit` a écrit dans JEU, et en fait une bibliothèque ; le moteur la joue avec `--code SORTIE`.
+- **De quoi il est fait** : clang et `lld`, l'éditeur de liens de LLVM, réduits au processeur de la machine. `compiler/get_llvm.sh` prend la source officielle (180 Mo, empreinte vérifiée), `compiler/build.sh` construit
+  (10 min sur le M4) ; les fichiers qui l'accompagnent (`mako-cc-files` : quelques en-têtes, dont ceux de `ppc/`) vont avec la version du moteur. Rien d'autre n'est demandé à la machine, ni Xcode ni Visual Studio.
+- **Taille** (Mac) : 80 Mo, 20,5 Mo compressés (xz), éditeur de liens compris.
+- **Moteur et jeu ne partagent aucun nom** (`ppc/ppc_game.h`) : la bibliothèque ne montre que `mako_game`, et le moteur y remplit la table des 16 fonctions que le jeu appelle (17 sous Windows). Même mécanisme sur les trois
+  systèmes, et deux copies du moteur ne peuvent pas se mélanger. Un même moteur joue tous les jeux ; un jeu lié à son moteur marche toujours comme avant.
+- **Durée**, sur le M4 : Double Dash 24 à 28 s, Brawl 1 min 33 à 1 min 43. Jusqu'à 1,9 Go de mémoire. Le C de `ppcrecomp` s'y ajoute, en moins d'une seconde pour un jeu GameCube.
+- **Même jeu** : journaux de Double Dash (1,5 M d'accès matériels, son compris) et de Brawl (300 000) identiques au bit près à ceux des versions normales ; course à deux joueurs à l'image correcte ;
+  les 3 552 réponses de Dolphin (test `compiled`, avec `-DMAKO_CC=…`).
+- **Vitesse**, Double Dash en course, en M d'instructions par image : 34,1 à 34,6 lié et profilé ; 36,0 à 36,4 à part avec un moteur profilé ; 36,8 à 37,6 avec un moteur sans profil ; Dolphin 42,6 à 43,6.
+  Le profil du **jeu** ne sert à rien ici, celui du **moteur** fait gagner 1,3 M : le moteur livré devra être construit avec un profil. `-O2` et des fichiers regroupés n'apportent rien.
 
-Reste à faire : l'éditeur de liens (celui d'Apple a servi ici ; `lld`, de LLVM, couvre les trois systèmes mais n'est pas essayé), notre propre construction de LLVM sur GitHub (celle de Homebrew
-dépend de z3 et ne vise que ce Mac), la signature du fichier produit, puis « Installer ce jeu » dans Mako.
+- **Linux et Windows** : `.github/workflows/compiler.yml` construit `mako-cc` sur les trois systèmes et lui fait compiler le programme que Dolphin a exécuté : 3 552 bonnes réponses partout. LLVM y prend 40 min la première
+  fois, puis il est gardé en réserve. Ce programme n'a ni threads ni image : **aucun vrai jeu** n'a encore été compilé et joué sur PC (le C de Double Dash y compile, sans fonction manquante).
+
+**Fusion** (décidé avec l'utilisateur le 2026-12-26) : avec les écrans « Install » de Mako (branche `install-game`), pas avant, pour ne reconstruire les jeux qu'une fois.
+
+Reste à faire : signer la bibliothèque produite selon ce que macOS exige d'une app distribuée (`lld` la signe déjà pour cette machine), refaire la bibliothèque quand le moteur change, puis « Installer ce jeu » dans Mako.

@@ -7,6 +7,7 @@ recompilateur. Interface en anglais.
 launcher/build.sh             # build/launcher/Mako.app
 ditto build/launcher/Mako.app /Applications/Mako.app   # à refaire après chaque construction
 launcher/register_native.py   # quels jeux partent en natif
+launcher/installer.sh MAKO_CC BUILD DOSSIER   # ce qui installe les jeux (essai) ; DOSSIER = ~/Library/Application Support/Mako/Installer
 open build/launcher/Mako.app  # « --args --windowed » : en fenêtre
 launcher/release.sh           # le fichier à donner aux joueurs : build/launcher/Mako-<version>.dmg (.zip sur Windows)
 launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corrige
@@ -42,9 +43,23 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 
 - **Jeux** : `~/roms` et ses sous-dossiers (`.iso`, `.gcm`, `.rvz`, `.wbfs`), ou les dossiers ajoutés (Réglages). Un jeu présent deux fois
   n'apparaît qu'une fois. `disc.cpp` réutilise `recomp/src/disc.cpp` et `runtime/banner.cpp`.
-- **Moteur** (un éclair sur la vignette d'un jeu natif ; « Native » ou « Dolphin » sur son écran) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
+- **Installer un jeu** (essai du 2026-12-26, branche `install-game`, Mac ; écrans choisis avec l'utilisateur) : pour un jeu vérifié, un seul bouton, « Install », qui devient
+  « Start » ; la progression fait le tour du bouton, et un second appui arrête tout. Pas de « Start » avant : ces jeux n'ont jamais besoin de Dolphin. « Native » est un badge, pas un bouton.
+  - `Installer/` contient `ppcrecomp`, `mako-cc`, le moteur commun et leur `version`. Fait par `installer.sh` sur GitHub (`mako.yml`, sans rien de Homebrew), joint à chaque version de Mako
+    (`Mako-Installer-Mac.tar.xz`), téléchargé au premier « Install » : les 40 premiers % de l'anneau. Jeux proposés : « Playable » et GameCube dans `docs/games.json`, lus à la construction de Mako.
+  - Le jeu fini est dans `Installed/<ID>-<version>.dylib` : une autre version du moteur, et il est à réinstaller. Un build de `Native/` passe devant.
+  - `tend_installs` : une installation à la fois, les autres attendent ; aucune pendant une partie (elle repart de zéro après). Échec : message, puis « Start » avec Dolphin jusqu'au prochain lancement.
+  - Essayé avec le paquet de GitHub (24 Mo, 2026-12-26) : Double Dash (43 s, machine chargée) et Path of Radiance (34 s) s'installent et démarrent, sans Dolphin ; aucune partie jouée. Sur GitHub, LLVM
+    prend 40 min la première fois, puis vient du cache : 8 min en tout.
+  - Mesuré sur M4 : Double Dash en 30 s environ, menu fluide pendant ce temps (99 % des images en 19 ms ou moins) ; une priorité réduite n'apporte rien et double presque la durée.
+  - **Renouvelé après chaque mise à jour de Mako** (`renew_installed`) : `Installer/mako` dit quelle version l'a téléchargé. Le nouveau paquet arrive en silence, les jeux installés restent jouables ;
+    ils ne se réinstallent, tout seuls, que si la traduction, le compilateur ou `ppc/*.h` ont changé (`version`) : un correctif de `runtime/` seul arrive sans réinstaller. Sans réseau, l'ancien moteur reste, et Mako réessaie au lancement suivant. Fait par `installer.sh`, sans ce fichier, il est gardé.
+  - Reste : les jeux Wii (modules) ; désinstaller ; Windows.
+- **Moteur** (un éclair sur la vignette d'un jeu natif ; un badge « Native » sur son écran ; rien pour les autres) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
   (`disc`, sinon celui de la bibliothèque) ; sinon Dolphin. `register_native.py` y met des liens pour les jeux « Playable » de `docs/games.json` :
   à relancer quand un état change. Le lanceur ne dit pas au joueur quel moteur tourne.
+- **Dolphin caché** (utilisateur, 2026-12-26) : il reste le secours, mais le menu ne le nomme plus, sauf quand il faut l'installer (le joueur doit savoir quelle app arrive chez lui). **But : s'en passer**,
+  une fois l'installation prête pour les autres jeux et pour Windows, et la Wiimote gérée par notre moteur.
 - **Dolphin** : celui de l'utilisateur, avec ses sauvegardes ; quelques réglages passés par `-C`, sans toucher à sa configuration.
 - **Installer Dolphin** (`install_dolphin`, `shell::place_dolphin`) : au premier jeu qui en a besoin, un clic. L'adresse que lit le propre outil de mise à jour de Dolphin
   (`dolphin-emu.org/update/latest/beta/`) donne la dernière version. Mac : signature de l'équipe Dolphin vérifiée, copie dans Applications. Windows : `tar.exe` du système

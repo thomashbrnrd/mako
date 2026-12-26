@@ -3,7 +3,7 @@
 # clang-format's result depends on its version: the one of .github/workflows/engine.yml.
 cd "$(dirname "$0")/.." || exit 1
 PATH="$PATH:/opt/homebrew/opt/llvm/bin"
-cpp=$(git ls-files ppc recomp runtime tests | grep -E '\.(cpp|hpp|h|mm)$')
+cpp=$(git ls-files compiler ppc recomp runtime tests | grep -E '\.(c|cpp|hpp|h|mm)$')
 if [ "$1" = --check ]; then
   clang-format --dry-run --Werror $cpp
   a=$?

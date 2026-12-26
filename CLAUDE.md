@@ -10,7 +10,7 @@ direct, ajout d'un disque, jaquettes, clair/sombre). Page d'accueil du site : c'
 en commençant par Mario Kart Wii** : `docs/wii.md`. Autres jeux essayés : `docs/compatibilite.md` (`tools/try_game.py`), images
 comparées et notées face à Dolphin par `tools/compare_images.py <ID> --save`. Page « jeu par jeu » (`docs/games.html`) : ses chiffres viennent de
 `docs/games.json`, écrit par `--save` de cet outil et du banc (source unique : la page d’accueil les lit aussi, et `tools/readme.py` en tire les chiffres globaux du README) ; l'état de chaque jeu et sa note s'y changent à la main, puis `python3 tools/readme.py` ; « propre au jeu » vient de `tools/genericity.py --save` (à relancer après tout ajout propre à un jeu) ; tableau triable ; jaquettes affichées par lien depuis GameTDB (demande de l'utilisateur, 2026-12-25), jamais copiées dans le dépôt.
-**Place de Dolphin (2026-12-26)** : le jeu recompilé est ce que Mako met en avant ; Dolphin reste une option pour qui l'a déjà et veut l'interface de Mako, tant que cela demande peu de code.
+**Place de Dolphin (2026-12-26)** : le jeu recompilé est ce que Mako met en avant ; Dolphin est un secours caché, que le menu ne nomme plus ; **le but est de s'en passer** (utilisateur, 2026-12-26).
 Deux jeux de référence, chacun avec son benchmark à maintenir (`tests/routes/<ID>/bench.txt`,
 `tools/bench_dolphin.py <ID>`, résultats versionnés) : Fire Emblem: Path of Radiance (`GFEP01`), Mario Kart: Double
 Dash!! (`GM4P01`). Mario Power Tennis (`GOME01`), mesuré aussi depuis le 2026-12-26 : devant Dolphin (38,0 M d'instructions par image contre 45,3). Tant que Dolphin est devant, l'optimisation continue, sauf gros
@@ -108,7 +108,7 @@ Direction proposée par Claude, **à confirmer** :
   en Python : il serait jeté).
 - Envisager une représentation intermédiaire avec un **interpréteur de référence** (tests différentiels contre
   Dolphin) et, si utile, un backend C lisible pour déboguer.
-- **Compilateur embarqué dans Mako** : essai concluant sur Mac (2026-12-26 : 22 Mo compressés, Double Dash en 24 s, +5 % d'instructions par image), branche `embedded-compiler`, chiffres et suite dans `docs/portage-pc.md`.
+- **Compilateur embarqué dans Mako** : essai concluant sur Mac, construit et testé aussi sous Linux et Windows par GitHub (2026-12-26 : `mako-cc`, 20 Mo compressés avec son éditeur de liens, Double Dash en 24 s, +5 % d'instructions par image), branche `embedded-compiler`, dossier `compiler/`, chiffres et suite dans `docs/portage-pc.md`.
 - **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26) ; moteur et image vérifiés sous Linux et Windows par GitHub à chaque push, avec un petit disque à nous (`tests/demo_disc.py`) ; aucun vrai jeu essayé sur PC ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
   qui s'y oppose : ce qui dépend du système ou du processeur reste isolé, avec une version C ordinaire.
 - **Portabilité** : adresses 32 bits, accès mémoire via des macros / fonctions dédiées, pas d'astuces

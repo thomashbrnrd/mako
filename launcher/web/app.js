@@ -9,7 +9,7 @@ const host = (...words) => (app ? app.postMessage(words.join(' ')) : demo(...wor
 const columns = 4,
   rows = 3,
   perPage = columns * rows;
-const state = { games: null, settings: {}, controllers: [], joined: -1, page: 0, playing: null };
+const state = { games: null, settings: {}, controllers: [], joined: -1, page: 0, playing: null, installs: {} };
 
 function element(tag, properties = {}, ...children) {
   const made = Object.assign(document.createElement(tag), properties);
@@ -67,16 +67,26 @@ function picture(game) {
   if (game.logo) box.append(element('img', { className: 'logo', src: `art/${game.id}-logo.png`, alt: '' }));
   else if (game.banner) box.append(element('img', { className: 'banner', src: game.banner, alt: '' }));
   else box.append(element('div', { className: 'name', textContent: game.title }));
-  const engine = element('span', { className: `engine ${game.native ? 'native' : ''}`, textContent: game.native ? 'Native' : 'Dolphin' });
-  engine.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#bolt"/></svg>');
-  box.append(engine);
+  if (game.native) {
+    const engine = element('span', { className: 'engine', textContent: 'Native' });
+    engine.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#bolt"/></svg>');
+    box.append(engine);
+  }
+  if (game.id in state.installs) box.append(meter(game));
   return box;
+}
+
+/// How far its installation is.
+function meter(game) {
+  const made = element('progress', { max: 100, value: state.installs[game.id] });
+  made.dataset.id = game.id;
+  return made;
 }
 
 function tile(game) {
   const made = element(
     'button',
-    { className: 'tile', ariaLabel: `${game.title}, ${game.native ? 'native' : 'with Dolphin'}`, onclick: () => open(game) },
+    { className: 'tile', ariaLabel: game.native ? `${game.title}, native` : game.title, onclick: () => open(game) },
     picture(game),
   );
   made.dataset.id = game.id;
@@ -259,10 +269,54 @@ function launch(game) {
 function open(game) {
   play('open');
   focusOn(tileOf(game));
-  const view = picture(game);
-  const start = choice('Start', () => launch(game), true);
-  show('#game', view, bar(choice('Menu', closeGame), view.querySelector('.engine'), start));
+  drawGame(game);
   zoom(false);
+}
+
+function drawGame(game) {
+  state.open = game.id;
+  const view = picture(game);
+  for (const made of view.querySelectorAll('progress, .engine')) made.remove();
+  show('#game', view, barOf(game));
+}
+
+function barOf(game) {
+  return bar(choice('Menu', closeGame), picture(game).querySelector('.engine') ?? '', mainButton(game));
+}
+
+// ---- Installing a game: Mako prepares it for this computer, and it runs without Dolphin.
+
+/// Install, then Start. The progress goes round it, and pressed again meanwhile, it stops.
+function mainButton(game) {
+  if (game.id in state.installs) {
+    const made = choice('Installing…', () => host('cancel-game', game.id), true);
+    made.classList.add('installing');
+    made.style.setProperty('--done', state.installs[game.id]);
+    made.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><rect/><rect pathLength="100"/></svg>');
+    return made;
+  }
+  return game.installable ? choice('Install', () => host('install-game', game.id), true) : choice('Start', () => launch(game), true);
+}
+
+function showInstalls(installs) {
+  const before = Object.keys(state.installs).join();
+  state.installs = installs;
+  for (const made of document.querySelectorAll('progress')) made.value = installs[made.dataset.id] ?? 100;
+  $('.installing')?.style.setProperty('--done', installs[state.open] ?? 100);
+  if (Object.keys(installs).join() === before) return;
+  for (const game of state.games ?? []) tileOf(game).replaceChildren(picture(game));
+  refreshGame();
+}
+
+/// The open game can be installed, or started, when it could not before.
+function refreshGame() {
+  const old = $('#game footer');
+  const game = state.games?.find(game => game.id === state.open);
+  if ($('#game').hidden || !game) return;
+  const focused = [...old.querySelectorAll('button')].indexOf(document.activeElement);
+  const made = barOf(game);
+  old.replaceWith(made);
+  if (focused >= 0) focusOn(made.querySelectorAll('button')[focused]);
 }
 
 // Only when the game was already played on both sides, before they shared one save.
@@ -273,13 +327,13 @@ function askForSave({ id, ...dates }) {
     host('play', id, side);
   };
   const newest = dates.dolphin > dates.mako ? 'dolphin' : 'mako';
-  const save = (label, side) => {
-    const made = choice(label, keep(side), newest === side);
-    made.append(element('span', { textContent: day(side) }));
+  const save = side => {
+    const made = choice(day(side), keep(side), newest === side);
+    made.append(element('span', { textContent: newest === side ? 'Most recent' : 'Older' }));
     return made;
   };
   play('open');
-  ask('Which save do you want to play?', 'The other one is kept aside.', save('Mako', 'mako'), save('Dolphin', 'dolphin'));
+  ask('Which save do you want to play?', 'The other one is kept aside.', save('mako'), save('dolphin'));
 }
 
 function askForDolphin(id) {
@@ -493,6 +547,7 @@ function receive(news) {
       .map(describe)
       .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' }));
     drawGrid();
+    refreshGame();
     applySettings();
     if (app) fetchPictures(state.games);
   }
@@ -546,6 +601,9 @@ function receive(news) {
   if (news.problem) problem(news.problem);
   if (news.needsDolphin) askForDolphin(news.needsDolphin);
   showInstall(news);
+  if (news.installs) showInstalls(news.installs);
+  if (news.notInstalled)
+    problem(`${state.games.find(game => game.id === news.notInstalled)?.title} could not be installed. You can still play it.`);
   if (news.twoSaves) askForSave(news.twoSaves);
 }
 
@@ -686,6 +744,7 @@ function demo(word, id) {
         file: title,
         wii: false,
         native: i % 3 === 0,
+        installable: i % 3 === 1,
         banner: '',
         cover: null,
         logo: false,
@@ -696,6 +755,23 @@ function demo(word, id) {
     for (const name of ['gamepadconnected', 'gamepaddisconnected']) addEventListener(name, list);
   }
   if (word === 'reload' || word === 'forget-pictures') demo('ready');
+  const installed = (native, percent) => {
+    Object.assign(
+      state.games.find(game => game.id === id),
+      { native, installable: !native },
+    );
+    receive({ installs: percent === undefined ? {} : { [id]: percent } });
+  };
+  if (word === 'install-game') {
+    installed(false, 0);
+    const timer = setInterval(() => {
+      const percent = state.installs[id] + 2;
+      if (percent > 0 && percent <= 100) return receive({ installs: { [id]: percent } });
+      clearInterval(timer);
+      if (percent > 100) installed(true);
+    }, 100);
+  }
+  if (word === 'cancel-game') installed(false);
   if (word === 'play') receive({ playing: id, stage: 'paused' });
   if (word === 'resume') demo('stop');
   if (word === 'stop') receive({ playing: null });

@@ -89,6 +89,8 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
 
 - **Un triangle pour prouver le portage** (26 déc.) : aucun jeu ne peut aller sur les serveurs de GitHub, qui ont Windows et Linux mais pas de carte graphique. Un disque à nous, 79 instructions
   et un triangle, y est traduit, joué et photographié. Sous Windows, le recompilateur plantait sans un mot : le débogueur du système a montré un entier de 128 bits mal aligné par les en-têtes de Microsoft.
+- **Un compilateur dans la boîte** (26 déc.) : pour qu'un joueur traduise son disque sans rien installer, il faut livrer un compilateur, et on craignait 80 Mo de plus. Réduit à notre seul usage, il en fait 20,
+  et Double Dash est prêt en une demi-minute. Le jeu et le moteur ne se connaissent plus par leur nom : une seule fonction visible, une table de seize adresses.
 - **Seize bruitages, puis le silence** (26 déc.) : l'utilisateur joue à Radiant Dawn et n'entend que la musique. Nos mesures disaient « son non muet » : vrai, et inutile. Sa partie
   enregistrée, rejouée à l'identique, montre les bruitages s'arrêter net au bout de 71 secondes. Le jeu n'a que seize places et attendait, pour en libérer une, que la puce audio
   revienne à une adresse précise en fin de son. Une ligne déplacée : de 28 à 186 bruitages sur la même partie.
