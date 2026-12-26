@@ -15,6 +15,7 @@
   <p class="lead">How far each game plays, how closely it matches, and how it compares with the Dolphin emulator.</p>
   <div class="table"><table class="games">
     <thead><tr><th><button type="button" data-sort="name">Game</button></th><th><button type="button" data-sort="console">Console</button></th><th><button type="button" data-sort="state">State</button></th><th>Written for<br>this game</th><th>Picture match</th><th>Instructions<br>per frame</th><th>Energy<br>per frame</th><th>Frame time,<br>99th percentile</th></tr></thead>
+    <tbody id="average"></tbody>
     <tbody id="games"></tbody>
   </table></div>
   <p class="soft small">The last three columns compare Mako with Dolphin in the same scene: −40% means 40% less, and is coloured where Mako does better. Point at a figure, or tap it, for the details. A dash: not measured yet.</p>
@@ -42,19 +43,34 @@ function cover(id) {  // linked, not copied; a plain tile when it cannot be load
   return el('span', {className: 'cover'}, img);
 }
 
+const mean = values => values.reduce((sum, v) => sum + v, 0) / values.length;
+const meanMatch = image => mean(Object.values(image.values).map(x => x.match));
+
+function percent(ratio, details) {
+  const change = Math.round(100 * (ratio - 1));  // as in tools/readme.py
+  const figure = el('b', {className: change < 0 ? 'ahead' : '', textContent: `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`});
+  return el('td', {className: 'num'}, tip(figure, details));
+}
+
+const KPIS = [['instructions_per_frame', 'M'], ['cpu_mj_per_frame', 'mJ'], ['p99_ms', 'ms']];
 function versus(speed, key, unit) {
   if (!speed) return el('td', {className: 'num soft', textContent: '–'});
   const ours = speed.ours[key], theirs = speed.dolphin[key];
-  const change = Math.round(100 * (ours / theirs - 1));  // as in tools/readme.py
-  const figure = el('b', {className: change < 0 ? 'ahead' : '', textContent: `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`});
-  return el('td', {className: 'num'}, tip(figure, `Mako ${num(ours)} ${unit}\nDolphin ${num(theirs)} ${unit}`));
+  return percent(ours / theirs, `Mako ${num(ours)} ${unit}\nDolphin ${num(theirs)} ${unit}`);
+}
+
+function averages(games) {
+  const speeds = games.map(g => heaviest(g)?.[1]).filter(Boolean), images = games.map(g => g.image).filter(Boolean);
+  return el('tr', {}, el('td', {colSpan: 4}, el('b', {textContent: 'Average'})),
+    el('td', {className: 'num'}, tip(el('b', {textContent: num(mean(images.map(meanMatch))) + '%'}), `${images.length} games compared`)),
+    ...KPIS.map(([key]) => percent(mean(speeds.map(s => s.ours[key] / s.dolphin[key])), `${speeds.length} games measured`)));
 }
 
 function match(image) {
   if (!image) return el('td', {className: 'num soft', textContent: '–'});
-  const screens = Object.entries(image.values), mean = screens.reduce((sum, [, x]) => sum + x.match, 0) / screens.length;
+  const screens = Object.entries(image.values);
   const each = screens.map(([name, x]) => `${name.replaceAll('-', ' ')}: ${num(x.match)}%`).join('\n');
-  return el('td', {className: 'num'}, tip(el('b', {textContent: num(mean) + '%'}), each), el('small', {textContent: `${screens.length} screen${screens.length > 1 ? 's' : ''}`}));
+  return el('td', {className: 'num'}, tip(el('b', {textContent: num(meanMatch(image)) + '%'}), each), el('small', {textContent: `${screens.length} screen${screens.length > 1 ? 's' : ''}`}));
 }
 
 function specific(generic) {
@@ -89,8 +105,9 @@ fetch('games.json').then(r => r.json()).then(data => {
       el('td', {}, el('div', {className: 'title'}, cover(id), el('div', {}, el('b', {textContent: g.name}), el('small', {textContent: g.note})))),
       el('td', {textContent: g.console}),
       el('td', {}, el('span', {className: 'state ' + g.state.toLowerCase().replace(' ', '-'), textContent: g.state})),
-      specific(g.generic), match(g.image), versus(speed, 'instructions_per_frame', 'M'), versus(speed, 'cpu_mj_per_frame', 'mJ'), versus(speed, 'p99_ms', 'ms'))};
+      specific(g.generic), match(g.image), ...KPIS.map(([key, unit]) => versus(speed, key, unit)))};
   });
+  average.append(averages(Object.values(data)));
   const measured = Object.values(data).filter(g => g.generic), none = measured.filter(g => !g.generic.values.adaptations.length);
   const most = Math.max(...measured.map(g => g.generic.values.specific_percent));
   document.getElementById('generic').textContent = `${none.length} of the ${measured.length} games run with nothing written for them. For the others, it is never more than ${most}% of the code.`;

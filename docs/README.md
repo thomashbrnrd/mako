@@ -71,6 +71,7 @@ That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excell
 
 | Mako compared with Dolphin | Instructions per frame | Processor energy per frame |
 |---|---|---|
+| **Average** | <span title="10 games measured">**−14%**</span> | <span title="10 games measured">**−41%**</span> |
 | Fire Emblem: Path of Radiance (map) | <span title="Mako 15.2 M, Dolphin 43.2 M">**−65%**</span> | <span title="Mako 0.7 mJ, Dolphin 5.4 mJ">**−87%**</span> |
 | Mario Kart: Double Dash!! (race) | <span title="Mako 36.7 M, Dolphin 43.6 M">**−16%**</span> | <span title="Mako 5.2 mJ, Dolphin 6.6 mJ">**−21%**</span> |
 | Mario Kart Wii (race) | <span title="Mako 42.7 M, Dolphin 44.8 M">**−5%**</span> | <span title="Mako 6.2 mJ, Dolphin 10.1 mJ">**−39%**</span> |

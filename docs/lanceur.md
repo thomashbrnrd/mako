@@ -107,6 +107,9 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 
 ## Limites connues
 
+- **Mac saturé** : derrière un jeu, macOS met Mako en priorité basse (54 → 4) malgré `beginActivity` ; pendant une compilation, le menu HOME a mis plus de
+  25 s à répondre, ou n'est pas venu (2026-12-26). Sans effet sur un Mac calme. Piste : `NSActivityLatencyCritical`.
+- **Wii Remote** : un jeu qui l'exige demande encore de régler Dolphin. À supprimer : le joueur ne doit jamais ouvrir Dolphin (demande de l'utilisateur, 2026-12-26).
 - **Manette en mode Switch et en filaire, vue mais muette** (2026-12-25) : un navigateur dont une page a lu les manettes (Chrome, ou l'aperçu de l'app
   Claude) lui renvoie sans fin sa prise de contact (`80 02`, ~14 fois par seconde), et elle n'envoie jamais ses boutons, à aucun programme. Trouvé en
   comptant ses messages (que des `81 02`, aucun `30`) et avec `sample` (`IOHIDDeviceSetReport` dans « Gamepad polling thread »).
