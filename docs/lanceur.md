@@ -66,43 +66,14 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   2. écrit `surface <numéro>` sur sa sortie, puis `picture` quand le jeu a dessiné sa première image ;
   3. lit lui-même les manettes, dans l'ordre des joueurs donné par Mako ;
   4. supporte d'être figé (SIGSTOP) et repris, enregistre et se ferme sur SIGTERM, et se ferme seul si Mako disparaît.
-  Dolphin le fait (branche `mako-engine`), essayé dans Mako le 2026-12-26 (Four Swords, Radiant Dawn) : ouverture, pause, reprise, fermeture, son, appui de bouton,
-  moteur fermé si Mako disparaît, message si le moteur plante ; 11,1 M d'instructions par image contre 11,7 M pour Dolphin (écran-titre de Four Swords, 3×, un
-  passage). **À livrer dans Mako même** : 10 Mo compressé, sans autre bibliothèque, donc pas de téléchargement à écrire. Avant de publier : décision de
-  l'utilisateur sur la licence (GPL, sources à fournir).
   À faire pour les jeux recompilés, côté runtime. Les sauvegardes sont communes (ci-dessus).
-- **Cap (utilisateur, 2026-12-26)** : on ne partage que Mako. Mako est le recompilateur ; Dolphin n'est que le secours, pour les jeux pas encore recompilés, et doit s'installer
-  tout seul, sans se voir. **Essai concluant sur Mac (2026-12-26)**, hors dépôt (GPL) : `~/dev/_ext/dolphin` (2609) sans interface, plus une plateforme qui dessine dans la
-  fenêtre d'un autre programme (`CAContext` chez lui, `CALayerHost` chez nous, API privées d'Apple). 18 Mo et 14 Mo de données, rien à installer. Rustine, fenêtre d'essai et
-  droits de signature : `~/dev/_ext/mako-engine/`. Reste : le vrai Mako, les manettes, les performances, les jeux natifs, Windows, le téléchargement, la licence.
-
-## Versions (macOS et Windows, 2026-12-25)
-
-- **Fabrication** : `.github/workflows/mako.yml`, à chaque push qui touche le lanceur : `launcher/release.sh` sur un Mac et un Windows de GitHub (bibliothèques
-  par vcpkg, faites pour macOS 15), puis `launcher/windows/try.mjs` essaie Mako sur Windows avec un vrai Dolphin et un mini-disque à nous.
-- **Commits conventionnels et semver** : `feat(mako): …` donne 0.X.0, `fix(mako): …` donne 0.0.X (`launcher/cliff.toml`) ; le texte du commit, en anglais, devient
-  la note de version. Seuls comptent les commits qui touchent `launcher/`.
-- **Publier** (seulement quand l'utilisateur le demande) : `gh workflow run mako.yml -f publish=true`. Rien n'est publié si l'essai Windows échoue. Les noms
-  `Mako-Mac.dmg` et `Mako-Windows.zip` ne changent pas : `docs/install.md` y pointe.
-- **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
-- **Aucun jeu en natif** dans ces versions : la traduction demande encore des outils de développement, tout passe par Dolphin.
-- L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.
-- Ni signature Apple ni signature Windows : les deux systèmes avertissent à la première ouverture.
-- **Windows** (`shell_win.cpp`) : page dans WebView2 ; Dolphin cherché dans les dossiers habituels, sinon montré par le joueur ; jonctions à la place des
-  liens ; fermeture du jeu par sa fenêtre. Une vraie manette Xbox est reconnue (chez un ami, 2026-12-25) ; pas encore de vrai jeu essayé ; illustrations moins bien cadrées (pas de Vision).
-
-## Limites connues
-
-- **Manette en mode Switch et en filaire, vue mais muette** (2026-12-25) : un navigateur dont une page a lu les manettes (Chrome, ou l'aperçu de l'app
-  Claude) lui renvoie sans fin sa prise de contact (`80 02`, ~14 fois par seconde), et elle n'envoie jamais ses boutons, à aucun programme. Trouvé en
-  comptant ses messages (que des `81 02`, aucun `30`) et avec `sample` (`IOHIDDeviceSetReport` dans « Gamepad polling thread »).
-- Pas encore vérifié avec une vraie manette : navigation, retour au menu, carte qui s'allume dans l'écran des manettes. Le choix des joueurs
-  est vérifié avec des manettes virtuelles SDL, jusque dans un jeu natif ; côté Dolphin, seulement les fichiers écrits.
-- Deux manettes du même modèle dans Dolphin : il ne les distingue que par un numéro d'ordre, qui peut être inversé. Le natif utilise le numéro de série.
-- Jeux Wii à la télécommande dans Dolphin : les touches sont celles que le joueur a réglées ; pas de disposition par défaut.
-- Le partage des sauvegardes lit le dossier de fichiers `.gci` (réglage normal de Dolphin), pas une image de carte `.raw`.
-- Sauvegardes communes : ne pas jouer au même jeu dans Mako et dans Dolphin en même temps (Dolphin réécrit la sienne en se fermant).
-- La batterie des manettes n'est pas donnée par SDL sur macOS : rien ne s'affiche.
+- **Dolphin reste indépendant (décision de l'utilisateur, 2026-12-26)** : Mako se branche toujours au Dolphin officiel, jamais modifié, le plus intégré possible sans
+  l'exiger (il garde sa fenêtre, comme dans la 0.4.0). Le 100 % intégré est exigé des seuls jeux recompilés. Les deux moteurs restent à peu près interchangeables :
+  même lancement, même menu HOME, mêmes sauvegardes. Et l'App Store ne doit pas être exclu : `CAContext` et `CALayerHost` sont des API privées d'Apple, donc à remplacer
+  avant d'y aller (piste : charger le jeu recompilé dans le programme de Mako).
+- **Pistes écartées** : un Dolphin à nous qui dessine dans Mako (essai concluant sur Mac : 11,1 M d'instructions par image contre 11,7 M, un passage ; rustine dans
+  `~/dev/_ext/mako-engine/`), pour l'entretien et la licence GPL ; le core libretro (`libretro/dolphin`, suivi de près, compilé pour Mac et Windows, Vulkan sur Mac),
+  non essayé, à reprendre si Dolphin devait un jour dessiner dans Mako.
 
 ## Ensuite
 
