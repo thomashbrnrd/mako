@@ -384,14 +384,6 @@ section footer {
     inset 0 0 0 0.35rem var(--focus),
     0 0 1.4rem color-mix(in srgb, var(--focus), transparent 45%);
 }
-#game .small {
-  position: absolute;
-  inset: auto 0 1rem;
-  width: 16rem;
-  height: 4rem;
-  margin: auto;
-  font-size: 1.6rem;
-}
 /* An installation goes round its button */
 .installing svg {
   position: absolute;
@@ -404,7 +396,7 @@ section footer {
   y: 0.2rem;
   width: calc(100% - 0.4rem);
   height: calc(100% - 0.4rem);
-  rx: 1.8rem;
+  rx: 2.5rem;
   fill: none;
   stroke: var(--edge);
   stroke-width: 0.4rem;

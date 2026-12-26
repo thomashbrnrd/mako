@@ -275,24 +275,26 @@ function drawGame(game) {
   state.open = game.id;
   const view = picture(game);
   for (const made of view.querySelectorAll('progress, .engine')) made.remove();
-  const start = choice('Start', () => launch(game), true);
-  show('#game', view, bar(choice('Menu', closeGame), engineOf(game), start));
+  show('#game', view, barOf(game));
+}
+
+function barOf(game) {
+  const waits = game.installable || game.id in state.installs;
+  return bar(choice('Menu', closeGame), waits ? '' : picture(game).querySelector('.engine'), mainButton(game));
 }
 
 // ---- Installing a game: Mako prepares it for this computer, and it no longer needs Dolphin.
 
-/// Under the open game: what runs it, or the button to install it, which its progress goes round.
-function engineOf(game) {
-  const installing = game.id in state.installs;
-  if (!installing && !game.installable) return picture(game).querySelector('.engine');
-  const made = choice(installing ? 'Installing…' : 'Install', () => host(installing ? 'cancel-game' : 'install-game', game.id));
-  made.classList.add('small');
-  if (installing) {
+/// Install, then Start. The progress goes round it, and pressed again meanwhile, it stops.
+function mainButton(game) {
+  if (game.id in state.installs) {
+    const made = choice('Installing…', () => host('cancel-game', game.id), true);
     made.classList.add('installing');
     made.style.setProperty('--done', state.installs[game.id]);
     made.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><rect/><rect pathLength="100"/></svg>');
+    return made;
   }
-  return made;
+  return game.installable ? choice('Install', () => host('install-game', game.id), true) : choice('Start', () => launch(game), true);
 }
 
 function showInstalls(installs) {
@@ -305,15 +307,15 @@ function showInstalls(installs) {
   refreshGame();
 }
 
-/// What runs the open game has changed.
+/// The open game can be installed, or started, when it could not before.
 function refreshGame() {
-  const old = $('#game footer')?.children[2];
+  const old = $('#game footer');
   const game = state.games?.find(game => game.id === state.open);
   if ($('#game').hidden || !game) return;
-  const focused = old === document.activeElement;
-  const made = engineOf(game);
+  const focused = [...old.querySelectorAll('button')].indexOf(document.activeElement);
+  const made = barOf(game);
   old.replaceWith(made);
-  if (focused) focusOn(game.native ? $('#game [autofocus]') : made);
+  if (focused >= 0) focusOn(made.querySelectorAll('button')[focused]);
 }
 
 // Only when the game was already played on both sides, before they shared one save.

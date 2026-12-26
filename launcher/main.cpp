@@ -169,8 +169,11 @@ static bool is_built(const std::string& id, const Game& game) {
 
 static bool is_native(const std::string& id, const Game& game) { return is_built(id, game) || is_installed(id, game); }
 
+static std::vector<std::string> not_installed;  // it failed: Dolphin runs them, until Mako is opened again
+
 static bool can_install(const std::string& id, const Game& game) {
-  return !is_native(id, game) && game.native_readable && read_file(installer("games.txt")).find(id) != std::string::npos;
+  return !is_native(id, game) && std::ranges::find(not_installed, id) == not_installed.end() && game.native_readable &&
+         read_file(installer("games.txt")).find(id) != std::string::npos;
 }
 
 // The one the player showed, or the one the system finds.
@@ -699,6 +702,7 @@ static void end_install(bool done) {
     fs::rename(workshop() / "game.dylib", installed_game(id), error);
     done = !error;
   }
+  if (!done) not_installed.push_back(id);
   cancel_install(id);
   send_games();
   if (!done) send("notInstalled:" + json(id));
