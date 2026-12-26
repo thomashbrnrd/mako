@@ -236,7 +236,7 @@ await press('Escape');
 await wait(600);
 await page(`document.querySelector('#settings-button').click()`);
 await wait(500);
-await page(`document.querySelectorAll('.setting')[5].click()`);
+await page(`[...document.querySelectorAll('.setting')].find((tile) => tile.textContent.includes('Full Screen')).click()`);
 await wait(1500);
 picture('9-window');
 check('full screen is off', readFileSync(join(APPDATA, 'Mako', 'settings.txt'), 'utf8').includes('fullscreen Off'));
