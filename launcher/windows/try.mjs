@@ -2,7 +2,8 @@
 // (virtual, by ViGEm; Windows Server has no driver for an Xbox one) and a tiny disc of ours that only shows a plain colour.
 // node try.mjs <folder with Mako.exe> <folder for the pictures>
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const [mako, pictures] = process.argv.slice(2);
@@ -253,7 +254,7 @@ check('without an error', app.exitCode === 0, app.exitCode);
 
 // An older Mako, in a folder of its own, becomes the one that players download today.
 const older = join(USERPROFILE, 'Mako d’été', 'Mako');
-cpSync(mako, older, { recursive: true });
+await cp(mako, older, { recursive: true });
 const program = join(older, 'Mako.exe');
 const before = readFileSync(program);
 spawn(program, { env: { ...process.env, MAKO_PRETEND: '0.0.1' } });
