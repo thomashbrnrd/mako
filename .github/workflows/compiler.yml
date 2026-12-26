@@ -67,6 +67,6 @@ jobs:
       - name: Compile with it the program that Dolphin ran, and compare the answers
         run: |
           cc=$PWD/mako-cc/mako-cc
-          [ "$RUNNER_OS" != Windows ] || cc=$(cygpath -m "$cc").exe
+          [ "$RUNNER_OS" != Windows ] || cc=$(cygpath -m "$PWD")/mako-cc/mako-cc.exe
           LDFLAGS=${{ runner.os != 'macOS' && '-fuse-ld=lld' || '' }} cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMAKO_CC=$cc
           cmake --build build && ctest --test-dir build --output-on-failure
