@@ -1,0 +1,29 @@
+# The engine on Linux x86-64, without any game: nothing from a disc goes to GitHub.
+name: Engine
+on:
+  push:
+    branches: [main, linux]
+    paths:
+      - .github/workflows/engine.yml
+      - CMakeLists.txt
+      - ppc/**
+      - recomp/**
+      - runtime/**
+      - tests/**
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+      CXX: clang++
+      LDFLAGS: -fuse-ld=lld
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y clang lld llvm ninja-build libzstd-dev
+      - run: clang --version && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -- -k 0
+      - run: ctest --test-dir build --output-on-failure

@@ -12,6 +12,7 @@
 #include <memory>
 #include <vector>
 
+#include "fiber.hpp"
 #include "interp.hpp"
 #include "loaded_code.hpp"
 #include "ppc_runtime.h"
@@ -22,35 +23,6 @@ namespace {
 
 bool saves_context(uint32_t f) { return f && (f == ppc_gen_contexts.save_context || f == ppc_gen_contexts.save_jump); }
 bool loads_context(uint32_t f) { return f && (f == ppc_gen_contexts.load_context || f == ppc_gen_contexts.load_jump); }
-
-// ---- fibers (arm64) ----
-
-#if defined(__aarch64__)
-#if defined(__APPLE__)
-#define FIBER_SYM(name) "_" #name
-#else
-#define FIBER_SYM(name) #name
-#endif
-// Saves the callee-saved registers on the current stack, stores sp in *from, switches to `to` and restores.
-asm(".text\n.p2align 2\n.globl " FIBER_SYM(fiber_switch) "\n" FIBER_SYM(fiber_switch) ":\n"
-    "  sub sp, sp, #160\n"
-    "  stp x19, x20, [sp, #0]\n  stp x21, x22, [sp, #16]\n  stp x23, x24, [sp, #32]\n"
-    "  stp x25, x26, [sp, #48]\n  stp x27, x28, [sp, #64]\n  stp x29, x30, [sp, #80]\n"
-    "  stp d8, d9, [sp, #96]\n  stp d10, d11, [sp, #112]\n  stp d12, d13, [sp, #128]\n  stp d14, d15, [sp, #144]\n"
-    "  mov x9, sp\n  str x9, [x0]\n  mov sp, x1\n"
-    "  ldp x19, x20, [sp, #0]\n  ldp x21, x22, [sp, #16]\n  ldp x23, x24, [sp, #32]\n"
-    "  ldp x25, x26, [sp, #48]\n  ldp x27, x28, [sp, #64]\n  ldp x29, x30, [sp, #80]\n"
-    "  ldp d8, d9, [sp, #96]\n  ldp d10, d11, [sp, #112]\n  ldp d12, d13, [sp, #128]\n  ldp d14, d15, [sp, #144]\n"
-    "  add sp, sp, #160\n  ret\n"
-    // First switch to a new fiber lands here: x19 = argument, x20 = function.
-    ".globl " FIBER_SYM(fiber_entry) "\n" FIBER_SYM(fiber_entry) ":\n"
-    "  mov x0, x19\n  blr x20\n  brk #0\n");
-#else
-#error "fibers are only implemented for arm64"
-#endif
-
-extern "C" void fiber_switch(void** from_sp, void* to_sp);
-extern "C" void fiber_entry();
 
 constexpr size_t kFiberStack = 8 << 20;  // the renderer (Metal through WebGPU) runs on the game thread that draws
 
@@ -99,7 +71,7 @@ Resume* bind(uint32_t ctx, uint32_t pc) {
 }
 
 // A new OS thread: its registers are loaded, it starts at its entry point and returns into OSExitThread.
-void thread_main(Fiber*) {
+void thread_main() {
   PPCState* s = g_state;
   ppc_call(s, s->pc, s->lr);
   ppc_call(s, s->lr & ~3u, 0);
@@ -118,12 +90,7 @@ void thread_main(Fiber*) {
     f = g_fibers.back().get();
     f->stack.reset(new uint8_t[kFiberStack]);
   }
-  auto* frame = reinterpret_cast<uint64_t*>((reinterpret_cast<uintptr_t>(f->stack.get()) + kFiberStack - 160) & ~uintptr_t(15));
-  std::fill(frame, frame + 20, 0);
-  frame[0] = reinterpret_cast<uint64_t>(f);            // x19
-  frame[1] = reinterpret_cast<uint64_t>(&thread_main);  // x20
-  frame[11] = reinterpret_cast<uint64_t>(&fiber_entry);  // x30
-  f->sp = frame;
+  f->sp = fiber_start(f->stack.get() + kFiberStack, thread_main);
   Fiber* from = g_current;
   g_current = f;
   fiber_switch(&from->sp, f->sp);

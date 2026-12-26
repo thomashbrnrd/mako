@@ -9,3 +9,7 @@ add_test(NAME effects COMMAND test_effects)
 add_executable(test_dolphin test_dolphin.cpp)
 target_link_libraries(test_dolphin PRIVATE ppc)
 add_test(NAME dolphin COMMAND test_dolphin ${CMAKE_CURRENT_SOURCE_DIR}/data/semantics.bin)
+
+add_executable(test_fiber test_fiber.cpp ../runtime/fiber.cpp)
+target_include_directories(test_fiber PRIVATE ../runtime)
+add_test(NAME fiber COMMAND test_fiber)

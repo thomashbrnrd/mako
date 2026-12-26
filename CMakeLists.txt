@@ -26,6 +26,9 @@ if(AURORA_DIR)
 endif()
 
 add_compile_options(-Wall -Wextra)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+  add_compile_options(-march=x86-64-v3)  # processors since 2013: without its fused multiply-add, each one is a slow call
+endif()
 
 # Writes a digest of `sources` in <build>/<name>, renewed when one of them changes, and sets `version` to it.
 function(write_version name)
