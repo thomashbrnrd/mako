@@ -9,7 +9,7 @@ You need a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 1. Download [Mako for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg), open it, and drag Mako into Applications.
 2. Open Mako. The first time, macOS blocks it, because Mako is not signed with an Apple developer account. Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Mako.
 3. Choose the folder with your games. The covers come by themselves.
-4. Start a game. Two games install in Mako itself: see “Native games” below. For the others, the first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs them, from its official site. If you already have it, Mako uses yours.
+4. Start a game. The first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs the games, from its official site. If you already have it, Mako uses yours.
 
 ## On Windows
 
@@ -32,8 +32,8 @@ To pause a game, hold the two small middle buttons for a second (Create and Opti
 
 - **Wii games:** those that accept a GameCube controller work straight away, like GameCube games. Those that need a Wii Remote are set aside for now.
 - **Saves:** they are Dolphin's own, in their usual place.
-- **Native games:** on a Mac, Fire Emblem: Path of Radiance and Mario Kart: Double Dash!! show an Install button. Mako translates the game from your own disc, then plays it without Dolphin. The other games run with Dolphin, and so does everything on Windows.
+- **Native games:** the games Mako translates itself are not in the download yet. Everything runs with Dolphin for now.
 - **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). From version 0.7 on, a button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so. An older version is updated by hand, as in step 1.
-- **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, looks there for a new version of itself, and downloads from there what installs the native games. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
+- **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, and looks there for a new version of itself. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
 
 To report a problem, [open an issue on GitHub](https://github.com/thomashbrnrd/mako/issues), with the version shown at the bottom of Mako's settings.
