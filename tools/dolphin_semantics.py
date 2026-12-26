@@ -295,7 +295,12 @@ def main():
     parser.add_argument("--per-op", type=int, default=24)
     parser.add_argument("--jit", action="store_true", help="ask Dolphin's recompiler instead of its interpreter")
     parser.add_argument("--out", type=Path, default=ROOT / "tests" / "data" / "semantics.bin")
+    parser.add_argument("--dol", type=Path, help="only write the program of the cases in --out, to translate it")
     args = parser.parse_args()
+    if args.dol:
+        saved = args.out.read_bytes()
+        args.dol.write_bytes(dol([saved[i:i + IN_SIZE] for i in range(0, len(saved), IN_SIZE + OUT_SIZE)]))
+        return
     records = cases(args.per_op)
     results = run(dol(records), len(records), 4 if args.jit else 0)
     args.out.parent.mkdir(exist_ok=True)

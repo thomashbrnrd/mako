@@ -128,7 +128,7 @@ PPC_SEM void ppc_op_subfic(PPCState* s, uint32_t w) {
 }
 
 PPC_SEM void ppc_op_mulli(PPCState* s, uint32_t w) {
-  s->gpr[ppc_rD(w)] = (uint32_t)((int32_t)s->gpr[ppc_rA(w)] * ppc_simm(w));
+  s->gpr[ppc_rD(w)] = s->gpr[ppc_rA(w)] * (uint32_t)ppc_simm(w);
 }
 
 /* XO-form: writes rD, optional CA, OE and Rc. */
@@ -920,7 +920,8 @@ PPC_SEM double ppc_dequantized(uint32_t raw, uint32_t type, uint32_t scale) {
 
 PPC_SEM uint32_t ppc_quant_size(uint32_t type) { return type == 4 || type == 6 ? 1 : type == 5 || type == 7 ? 2 : 4; }
 
-PPC_SEM double ppc_clamp(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
+/* NaN gives 0: converted as it is, its value would depend on the processor. */
+PPC_SEM double ppc_clamp(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v == v ? v : 0.0; }
 
 PPC_SEM double ppc_dequantize(PPCState* s, uint32_t ea, uint32_t type, uint32_t scale) {
   if (type < 4) return ppc_load_single(s, ea);
