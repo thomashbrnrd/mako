@@ -67,9 +67,11 @@ function picture(game) {
   if (game.logo) box.append(element('img', { className: 'logo', src: `art/${game.id}-logo.png`, alt: '' }));
   else if (game.banner) box.append(element('img', { className: 'banner', src: game.banner, alt: '' }));
   else box.append(element('div', { className: 'name', textContent: game.title }));
-  const engine = element('span', { className: `engine ${game.native ? 'native' : ''}`, textContent: game.native ? 'Native' : 'Dolphin' });
-  engine.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#bolt"/></svg>');
-  box.append(engine);
+  if (game.native) {
+    const engine = element('span', { className: 'engine', textContent: 'Native' });
+    engine.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#bolt"/></svg>');
+    box.append(engine);
+  }
   if (game.id in state.installs) box.append(meter(game));
   return box;
 }
@@ -84,7 +86,7 @@ function meter(game) {
 function tile(game) {
   const made = element(
     'button',
-    { className: 'tile', ariaLabel: `${game.title}, ${game.native ? 'native' : 'with Dolphin'}`, onclick: () => open(game) },
+    { className: 'tile', ariaLabel: game.native ? `${game.title}, native` : game.title, onclick: () => open(game) },
     picture(game),
   );
   made.dataset.id = game.id;
@@ -279,11 +281,10 @@ function drawGame(game) {
 }
 
 function barOf(game) {
-  const waits = game.installable || game.id in state.installs;
-  return bar(choice('Menu', closeGame), waits ? '' : picture(game).querySelector('.engine'), mainButton(game));
+  return bar(choice('Menu', closeGame), picture(game).querySelector('.engine') ?? '', mainButton(game));
 }
 
-// ---- Installing a game: Mako prepares it for this computer, and it no longer needs Dolphin.
+// ---- Installing a game: Mako prepares it for this computer, and it runs without Dolphin.
 
 /// Install, then Start. The progress goes round it, and pressed again meanwhile, it stops.
 function mainButton(game) {
@@ -326,13 +327,13 @@ function askForSave({ id, ...dates }) {
     host('play', id, side);
   };
   const newest = dates.dolphin > dates.mako ? 'dolphin' : 'mako';
-  const save = (label, side) => {
-    const made = choice(label, keep(side), newest === side);
-    made.append(element('span', { textContent: day(side) }));
+  const save = side => {
+    const made = choice(day(side), keep(side), newest === side);
+    made.append(element('span', { textContent: newest === side ? 'Most recent' : 'Older' }));
     return made;
   };
   play('open');
-  ask('Which save do you want to play?', 'The other one is kept aside.', save('Mako', 'mako'), save('Dolphin', 'dolphin'));
+  ask('Which save do you want to play?', 'The other one is kept aside.', save('mako'), save('dolphin'));
 }
 
 function askForDolphin(id) {
@@ -602,7 +603,7 @@ function receive(news) {
   showInstall(news);
   if (news.installs) showInstalls(news.installs);
   if (news.notInstalled)
-    problem(`${state.games.find(game => game.id === news.notInstalled)?.title} could not be installed. It still runs with Dolphin.`);
+    problem(`${state.games.find(game => game.id === news.notInstalled)?.title} could not be installed. You can still play it.`);
   if (news.twoSaves) askForSave(news.twoSaves);
 }
 

@@ -50,9 +50,11 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   - `tend_installs` : une installation à la fois, les autres attendent ; aucune pendant une partie (elle repart de zéro après). Échec : message, puis « Start » avec Dolphin jusqu'au prochain lancement.
   - Mesuré sur M4 : Double Dash en 30 s environ, menu fluide pendant ce temps (99 % des images en 19 ms ou moins) ; une priorité réduite n'apporte rien et double presque la durée.
   - Reste : télécharger `Installer/` au premier « Install » (100 Mo, dont 94 pour `mako-cc`), sans les bibliothèques Homebrew du moteur ; les jeux Wii (modules) ; désinstaller ; Windows.
-- **Moteur** (un éclair sur la vignette d'un jeu natif ; « Native » ou « Dolphin » sur son écran) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
+- **Moteur** (un éclair sur la vignette d'un jeu natif ; « Native » sur son écran ; rien pour les autres) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
   (`disc`, sinon celui de la bibliothèque) ; sinon Dolphin. `register_native.py` y met des liens pour les jeux « Playable » de `docs/games.json` :
   à relancer quand un état change. Le lanceur ne dit pas au joueur quel moteur tourne.
+- **Dolphin caché** (utilisateur, 2026-12-26) : il reste le secours, mais le menu ne le nomme plus, sauf quand il faut l'installer (le joueur doit savoir quelle app arrive chez lui). **But : s'en passer**,
+  une fois l'installation prête pour les autres jeux et pour Windows, et la Wiimote gérée par notre moteur.
 - **Dolphin** : celui de l'utilisateur, avec ses sauvegardes ; quelques réglages passés par `-C`, sans toucher à sa configuration.
 - **Installer Dolphin** (`install_dolphin`, `shell::place_dolphin`) : au premier jeu qui en a besoin, un clic. L'adresse que lit le propre outil de mise à jour de Dolphin
   (`dolphin-emu.org/update/latest/beta/`) donne la dernière version. Mac : signature de l'équipe Dolphin vérifiée, copie dans Applications. Windows : `tar.exe` du système

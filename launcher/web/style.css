@@ -159,10 +159,6 @@ button {
   width: 1.6rem;
   height: 1.6rem;
 }
-.engine:not(.native) svg,
-.tile .engine:not(.native) {
-  display: none;
-}
 .tile .engine {
   right: 0.9rem;
   bottom: 0.9rem;
