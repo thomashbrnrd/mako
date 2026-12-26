@@ -10,6 +10,7 @@ on:
       - recomp/**
       - runtime/**
       - tests/**
+      - tools/dolphin_semantics.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,3 +28,9 @@ jobs:
       - run: clang --version && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build -- -k 0
       - run: ctest --test-dir build --output-on-failure
+      - name: Translate and build a program of ours
+        run: |
+          python3 -c "import sys; sys.path.insert(0, 'tools'); import dolphin_semantics as d; open('own.dol', 'wb').write(d.dol(d.cases(24)))"
+          build/recomp/ppcrecomp emit own.dol own
+          cmake build -DPPC_GEN_DIR=$PWD/own
+          cmake --build build --target ppcrun_native
