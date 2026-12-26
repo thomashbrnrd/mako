@@ -47,7 +47,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
-      - run: vcpkg install zstd:x64-windows-static-md
+      - run: cygpath -u "$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -find 'VC\Tools\Llvm\x64\bin')" >> "$GITHUB_PATH"  # its libraries refuse an older clang
+      - run: clang --version && vcpkg install zstd:x64-windows-static-md
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static-md" && cmake --build build
       - run: ctest --test-dir build --output-on-failure
       - name: Build a translated program as a game
