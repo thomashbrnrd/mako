@@ -26,4 +26,6 @@ conversion des données de la console est la même.
 3. **Windows** : autre convention d'appel pour `fiber.cpp`, `setjmp` / `longjmp` d'une pile à l'autre, `mmap` (`ppc/memory.cpp`), tube de pilotage (`runtime/control.cpp`), lecture du
    disque (`recomp/src/disc.cpp`).
 4. **Performances face à Dolphin, sur le même PC** : tout a été mesuré sur M4, et x86-64 a 16 registres généraux contre 31.
-5. **Compilateur chez le joueur** : clang doit accompagner Mako, sur Mac aussi. C'est la vraie question du produit, sur les trois systèmes.
+5. **Compilateur chez le joueur** : clang doit accompagner Mako, sur Mac aussi. C'est la vraie question du produit, sur les trois systèmes. Celui de la machine ne convient pas : un PC n'en a
+   pas, un Mac demande les outils d'Apple, et les versions varient. Le LLVM de Homebrew pèse 230 Mo, environ 80 compressés, toutes cibles comprises. Vitesse du code : la même que
+   le clang d'Apple (`docs/optimisations.md`). La session du lanceur a essayé le jeu seul en bibliothèque (`game.dylib`, 20 s, sans outils d'Apple), chargé par un moteur déjà compilé.

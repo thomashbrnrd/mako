@@ -86,7 +86,8 @@ gains du code généré vient de pièges de clang, invisibles sans lire l'assemb
   dans les trois jeux à trois mots près. Une vingtaine d'interruptions par image chez Mario Kart, mais ~6 µs chacune
   dans l'interpréteur : le processeur sort de veille, caches froids. Chemins lents : 225 → 93 échantillons.
 - `psq_l`/`psq_st` d'un seul flottant en ligne ; `psq_st` vers le tube GX (matrices) en une fois.
-- Sans effet mesurable : `-mcpu=native`.
+- Sans effet mesurable : `-mcpu=native` ; LLVM 23 au lieu du clang 17 d'Apple (2026-12-26, course de Double Dash, LTO et même profil : 34,3 et 34,4 M d'instructions par image contre
+  34,1 à 34,5 ; même journal matériel). Mako peut donc embarquer un LLVM libre sans perte. GCC n'est pas une option : le code s'appuie sur des extensions de clang (`preserve_all`, `noescape`).
 
 Côté GX : tube d'écriture en ligne (`PPCPipe`), écritures CP, BP et XF redondantes ignorées (60 % des BP, 90 % des
 CP), listes d'affichage ne contenant que des tracés transmises d'un bloc. Aurora : son fil de rendu ne se réveille
