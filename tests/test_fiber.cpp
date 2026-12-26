@@ -3,13 +3,12 @@
 #include <setjmp.h>
 
 #include <cstdio>
-#include <vector>
 
 #include "fiber.hpp"
 
 namespace {
 
-void *g_main, *g_other;
+Fiber g_main, g_other;
 jmp_buf g_saved;
 int g_turns = 0;
 double g_sum = 0;
@@ -20,8 +19,8 @@ void other() {
     if (!_setjmp(g_saved)) {
       ++g_turns;
       g_sum += kept;
-      fiber_switch(&g_other, g_main);
-      _longjmp(g_saved, 1);
+      Fiber::switch_to(g_other, g_main);
+      jump_to(g_saved);
     }
     std::printf("turn %d, %.1f\n", g_turns, double(kept));
   }
@@ -30,13 +29,12 @@ void other() {
 }  // namespace
 
 int main() {
-  std::vector<unsigned char> stack(1 << 18);
-  g_other = fiber_start(stack.data() + stack.size(), other);
+  g_other.start(other);
   unsigned a = 1, b = 2, c = 3, d = 4,
            e = 5;  // kept in registers a switch must preserve
   double x = 1.5;
   for (int i = 0; i < 1000; ++i) {
-    fiber_switch(&g_main, g_other);
+    Fiber::switch_to(g_main, g_other);
     a += b, b += c, c += d, d += e, e ^= a & 7, x += 0.25;
   }
   unsigned a2 = 1, b2 = 2, c2 = 3, d2 = 4, e2 = 5;

@@ -690,9 +690,7 @@ int main(int argc, char** argv) {
 #ifdef PPC_RENDER
   // Playing: what the game saves is kept in the user's data, unless told
   // otherwise.
-  const std::string user_data =
-      std::string(std::getenv("HOME") ? std::getenv("HOME") : ".") +
-      "/Library/Application Support/ppcrecomp";
+  const std::string user_data = Settings::directory();
   const std::string default_nand = user_data + "/nand";
   if (!nand_path && g_run.quiet) nand_path = default_nand.c_str();
 #endif

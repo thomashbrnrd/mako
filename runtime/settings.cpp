@@ -4,12 +4,20 @@
 #include <filesystem>
 #include <fstream>
 
-std::string Settings::default_path() {
-  const char* home = std::getenv("HOME");
-  return home ? std::string(home) +
-                    "/Library/Application Support/ppcrecomp/settings.ini"
-              : "settings.ini";
+std::string Settings::directory() {
+#if defined(_WIN32)
+  const char *base = std::getenv("APPDATA"), *below = "";
+#elif defined(__APPLE__)
+  const char *base = std::getenv("HOME"),
+             *below = "/Library/Application Support";
+#else
+  const char *base = std::getenv("XDG_DATA_HOME"), *below = "";
+  if (!base) base = std::getenv("HOME"), below = "/.local/share";
+#endif
+  return std::string(base ? base : ".") + below + "/ppcrecomp";
 }
+
+std::string Settings::default_path() { return directory() + "/settings.ini"; }
 
 void Settings::load(const std::string& path) {
   std::ifstream in(path);

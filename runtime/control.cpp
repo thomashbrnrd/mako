@@ -1,8 +1,12 @@
 #include "control.hpp"
 
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 #include <cerrno>
 #include <cstdio>
@@ -42,16 +46,35 @@ bool Control::open(const std::string& path, const uint8_t* ram, Setting speed,
   ram_ = ram;
   speed_ = std::move(speed);
   scale_ = std::move(scale);
+#ifdef _WIN32  // its path starts with \\\\.\\pipe\\ there
+  pipe_ = reinterpret_cast<intptr_t>(CreateNamedPipeA(
+      path.c_str(), PIPE_ACCESS_INBOUND, PIPE_NOWAIT, 1, 0, 4096, 0, nullptr));
+#else
   if (mkfifo(path.c_str(), 0600) != 0 && errno != EEXIST) return false;
   // Read-write so the pipe never reports end of file when a writer closes.
-  fd_ = ::open(path.c_str(), O_RDWR | O_NONBLOCK);
-  return fd_ >= 0;
+  pipe_ = ::open(path.c_str(), O_RDWR | O_NONBLOCK);
+#endif
+  return pipe_ != -1;
+}
+
+size_t Control::receive(char* out, size_t size) {
+#ifdef _WIN32
+  const HANDLE pipe = reinterpret_cast<HANDLE>(pipe_);
+  DWORD count = 0;
+  ConnectNamedPipe(pipe, nullptr);
+  if (ReadFile(pipe, out, DWORD(size), &count, nullptr)) return count;
+  if (GetLastError() == ERROR_BROKEN_PIPE)
+    DisconnectNamedPipe(pipe);  // its writer closed: ready for another
+  return 0;
+#else
+  const ssize_t count = read(int(pipe_), out, size);
+  return count > 0 ? size_t(count) : 0;
+#endif
 }
 
 void Control::read_commands() {
   char buf[512];
-  for (ssize_t n; (n = read(fd_, buf, sizeof buf)) > 0;)
-    partial_.append(buf, size_t(n));
+  for (size_t n; (n = receive(buf, sizeof buf)) > 0;) partial_.append(buf, n);
   for (size_t eol; (eol = partial_.find('\n')) != std::string::npos;) {
     parse(partial_.substr(0, eol));
     partial_.erase(0, eol + 1);
@@ -133,7 +156,7 @@ void Control::peek(const std::vector<uint32_t>& path) const {
 }
 
 void Control::apply(uint32_t port, PadInput& pad) {
-  if (fd_ < 0 || port >= 4) return;
+  if (pipe_ == -1 || port >= 4) return;
   read_commands();
   std::deque<Step>& steps_ = this->steps_[port];
   while (!steps_.empty() && steps_.front().fields == 0) {

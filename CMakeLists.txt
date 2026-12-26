@@ -26,6 +26,9 @@ if(AURORA_DIR)
 endif()
 
 add_compile_options(-Wall -Wextra)
+if(WIN32)
+  add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
+endif()
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
   add_compile_options(-march=x86-64-v3)  # processors since 2013: without its fused multiply-add, each one is a slow call
 endif()

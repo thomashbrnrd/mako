@@ -33,14 +33,6 @@ bool loads_context(uint32_t f) {
                f == ppc_gen_contexts.load_jump);
 }
 
-constexpr size_t kFiberStack = 8 << 20;  // the renderer (Metal through WebGPU)
-                                         // runs on the game thread that draws
-
-struct Fiber {
-  void* sp = nullptr;
-  std::unique_ptr<uint8_t[]> stack;
-};
-
 // Where a saved OSContext continues: the fiber, the guest pc of the save point
 // and a jump buffer in a frame of that fiber that stays live while the thread
 // is suspended.
@@ -73,12 +65,12 @@ Resume* bind(uint32_t ctx, uint32_t pc) {
   Fiber* from = g_current;
   g_pending = resume;
   g_current = to;
-  fiber_switch(&from->sp, to->sp);
+  Fiber::switch_to(*from, *to);
   // Switched back to `from`, by OSLoadContext of one of its saved contexts.
   Resume* r = g_pending;
   g_pending = nullptr;
   if (!r) fatal("fiber resumed without a context", 0);
-  _longjmp(r->buf, 1);
+  jump_to(r->buf);
 }
 
 // A new OS thread: its registers are loaded, it starts at its entry point and
@@ -102,16 +94,15 @@ void thread_main() {
   if (!f) {
     g_fibers.push_back(std::make_unique<Fiber>());
     f = g_fibers.back().get();
-    f->stack.reset(new uint8_t[kFiberStack]);
   }
-  f->sp = fiber_start(f->stack.get() + kFiberStack, thread_main);
+  f->start(thread_main);
   Fiber* from = g_current;
   g_current = f;
-  fiber_switch(&from->sp, f->sp);
+  Fiber::switch_to(*from, *f);
   Resume* r = g_pending;
   g_pending = nullptr;
   if (!r) fatal("fiber resumed without a context", 0);
-  _longjmp(r->buf, 1);
+  jump_to(r->buf);
 }
 
 // Interrupt taken in interpreted code: the handler runs on in the interpreter
@@ -139,7 +130,7 @@ extern "C" void ppc_load_context(PPC_NOESCAPE PPCState* s, uint32_t function) {
                  : it->second.pc == s->pc ? "resume"
                                           : "stale");
   if (it != g_resumes.end() && it->second.pc == s->pc) {
-    if (it->second.fiber == g_current) _longjmp(it->second.buf, 1);
+    if (it->second.fiber == g_current) jump_to(it->second.buf);
     switch_to(it->second.fiber, &it->second);
   }
   // A context that was never saved here is a thread that has not run yet.

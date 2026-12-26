@@ -6,16 +6,87 @@
 #include "ppc_sem.h"
 
 #if PPC_MIRRORED_RAM
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <unistd.h>
 #endif
 
-extern "C" uint8_t* ppc_alloc_ram(uint8_t** l2c) {
-#if PPC_MIRRORED_RAM
-  constexpr size_t kSpan =
-      0x100000000 + 8;  // an access at the last address stays inside
-  char name[32];        // shared memory, to map it twice; its name goes at once
+namespace {
+
+constexpr uint64_t kSpan =
+    0x100000000 + 8;  // an access at the last address stays inside
+struct Mirror {
+  uint64_t at, size, offset;  // in the span, and in the memory shown there
+};
+constexpr Mirror kMirrors[] = {
+    {0, PPC_RAM_SIZE, 0},
+    {PPC_MEM2, PPC_MEM2_SIZE, PPC_RAM_SIZE},
+    {0x80000000, PPC_RAM_SIZE, 0},
+    {0x80000000 + PPC_MEM2, PPC_MEM2_SIZE, PPC_RAM_SIZE},
+    {0xC0000000, PPC_RAM_SIZE, 0},
+    {0xC0000000 + PPC_MEM2, PPC_MEM2_SIZE, PPC_RAM_SIZE},
+};
+
+#ifdef _WIN32
+
+uint8_t* g_span;
+
+// The rest of the span takes memory page by page, as it is touched.
+LONG CALLBACK touch(EXCEPTION_POINTERS* e) {
+  const auto* what = e->ExceptionRecord;
+  if (what->ExceptionCode != EXCEPTION_ACCESS_VIOLATION)
+    return EXCEPTION_CONTINUE_SEARCH;
+  const uint64_t at =
+      what->ExceptionInformation[1] - reinterpret_cast<uint64_t>(g_span);
+  return at < kSpan && VirtualAlloc(g_span + at, 1, MEM_COMMIT, PAGE_READWRITE)
+             ? EXCEPTION_CONTINUE_EXECUTION
+             : EXCEPTION_CONTINUE_SEARCH;
+}
+
+uint8_t* map_span() {
+  constexpr uint64_t kReserved = (kSpan + 0xFFFF) & ~0xFFFFull;
+  HANDLE memory =
+      CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
+                         PPC_RAM_SIZE + PPC_MEM2_SIZE, nullptr);
+  auto* base = static_cast<uint8_t*>(VirtualAlloc2(
+      nullptr, nullptr, kReserved, MEM_RESERVE | MEM_RESERVE_PLACEHOLDER,
+      PAGE_NOACCESS, nullptr, 0));
+  bool ok = memory && base;
+  uint64_t done =
+      0;  // placeholders are cut from the start, each one then replaced
+  auto cut = [&](uint64_t size) {
+    return done + size == kReserved ||
+           VirtualFree(base + done, size,
+                       MEM_RELEASE | MEM_PRESERVE_PLACEHOLDER);
+  };
+  auto blank = [&](uint64_t end) {
+    const uint64_t size = end - done;
+    ok = ok && (!size || (cut(size) &&
+                          VirtualAlloc2(nullptr, base + done, size,
+                                        MEM_RESERVE | MEM_REPLACE_PLACEHOLDER,
+                                        PAGE_READWRITE, nullptr, 0)));
+    done = end;
+  };
+  for (const Mirror& m : kMirrors) {
+    blank(m.at);
+    ok = ok && cut(m.size) &&
+         MapViewOfFile3(memory, nullptr, base + m.at, m.offset, m.size,
+                        MEM_REPLACE_PLACEHOLDER, PAGE_READWRITE, nullptr, 0);
+    done += m.size;
+  }
+  blank(kReserved);
+  g_span = base;
+  AddVectoredExceptionHandler(1, touch);
+  return ok ? base : nullptr;
+}
+
+#else
+
+uint8_t* map_span() {
+  char name[32];  // shared memory, to map it twice; its name goes at once
   std::snprintf(name, sizeof name, "/ppcram.%d.%p", int(getpid()),
                 static_cast<void*>(name));
   const int fd = shm_open(name, O_RDWR | O_CREAT | O_EXCL, 0600);
@@ -24,18 +95,28 @@ extern "C" uint8_t* ppc_alloc_ram(uint8_t** l2c) {
                     MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
   bool ok = fd >= 0 && ftruncate(fd, PPC_RAM_SIZE + PPC_MEM2_SIZE) == 0 &&
             base != MAP_FAILED;
-  auto map = [&](size_t at, size_t size, off_t in_file) {
-    return mmap(static_cast<uint8_t*>(base) + at, size, PROT_READ | PROT_WRITE,
-                MAP_SHARED | MAP_FIXED, fd, in_file) != MAP_FAILED;
-  };
-  for (size_t at : {size_t(0), size_t(0x80000000), size_t(0xC0000000)})
-    ok = ok && map(at, PPC_RAM_SIZE, 0) &&
-         map(at + PPC_MEM2, PPC_MEM2_SIZE, PPC_RAM_SIZE);
+  for (const Mirror& m : kMirrors)
+    ok = ok && mmap(static_cast<uint8_t*>(base) + m.at, m.size,
+                    PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd,
+                    off_t(m.offset)) != MAP_FAILED;
   if (fd >= 0) close(fd);
-  *l2c = static_cast<uint8_t*>(base) + PPC_L2C_BASE;
-  if (ok) return static_cast<uint8_t*>(base);
-  std::perror("cannot map the game's memory");
-  std::exit(1);
+  return ok ? static_cast<uint8_t*>(base) : nullptr;
+}
+
+#endif
+
+}  // namespace
+#endif
+
+extern "C" uint8_t* ppc_alloc_ram(uint8_t** l2c) {
+#if PPC_MIRRORED_RAM
+  uint8_t* const span = map_span();
+  if (!span) {
+    std::fputs("cannot map the game's memory\n", stderr);
+    std::exit(1);
+  }
+  *l2c = span + PPC_L2C_BASE;
+  return span;
 #else
   *l2c = static_cast<uint8_t*>(std::calloc(PPC_L2C_SIZE, 1));
   return static_cast<uint8_t*>(std::calloc(PPC_RAM_SIZE, 1));

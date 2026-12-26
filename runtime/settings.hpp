@@ -14,7 +14,9 @@ struct Settings {
   Glyphs glyphs = Glyphs::kAuto;
   std::string disc;  // the disc image chosen when launched without arguments
 
-  // ~/Library/Application Support/ppcrecomp/settings.ini
+  // What is kept for the player: ~/Library/Application Support/ppcrecomp on a
+  // Mac, %APPDATA%\ppcrecomp on Windows, ~/.local/share/ppcrecomp elsewhere.
+  static std::string directory();
   static std::string default_path();
   void load(const std::string& path);
   void save(const std::string& path) const;

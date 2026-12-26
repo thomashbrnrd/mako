@@ -41,13 +41,14 @@ class Control {
     std::string mark;
     std::vector<uint32_t> peek;
   };
+  size_t receive(char* out, size_t size);
   void read_commands();
   void parse(const std::string& line);
   void peek(const std::vector<uint32_t>& path) const;
 
   const uint8_t* ram_ = nullptr;
 
-  int fd_ = -1;
+  intptr_t pipe_ = -1;  // a descriptor, or a handle
   std::string partial_;
   std::deque<Step> steps_[4];
   uint32_t driven_ = 0;

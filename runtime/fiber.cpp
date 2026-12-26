@@ -9,6 +9,41 @@
 #define FIBER_SYM(name) #name
 #endif
 
+namespace {
+constexpr size_t kStack =
+    8 << 20;  // the renderer runs on the game thread that draws
+}
+
+#ifdef _WIN32
+
+#include <windows.h>
+
+void Fiber::start(void (*run)()) {
+  if (context_) DeleteFiber(context_);
+  context_ = CreateFiberEx(
+      1 << 16, kStack, FIBER_FLAG_FLOAT_SWITCH,
+      [](void* f) { reinterpret_cast<void (*)()>(f)(); },
+      reinterpret_cast<void*>(run));
+}
+
+void Fiber::switch_to(Fiber& from, Fiber& to) {
+  if (!IsThreadAFiber())
+    ConvertThreadToFiberEx(nullptr, FIBER_FLAG_FLOAT_SWITCH);
+  from.context_ = GetCurrentFiber();
+  SwitchToFiber(to.context_);
+}
+
+void jump_to(jmp_buf saved) {
+  // Without a frame, longjmp restores the registers and does not unwind.
+  reinterpret_cast<_JUMP_BUFFER*>(saved)->Frame = 0;
+  longjmp(saved, 1);
+}
+
+#else
+
+// Saves what a call must preserve on the current stack, stores its top in
+// *from_sp and goes on from the stack `to_sp`.
+extern "C" void fiber_switch(void** from_sp, void* to_sp);
 extern "C" void fiber_entry();
 
 #if defined(__aarch64__)
@@ -27,7 +62,7 @@ asm(".text\n.p2align 2\n.globl " FIBER_SYM(fiber_switch) "\n" FIBER_SYM(fiber_sw
     "  blr x19\n  brk #0\n");
 constexpr int kSaved = 20, kFunction = 0,
               kReturn = 11;  // the words above, the places of x19 and x30
-#elif defined(__x86_64__) && !defined(_WIN32)
+#elif defined(__x86_64__)
 asm(".text\n.p2align 4\n.globl " FIBER_SYM(fiber_switch) "\n" FIBER_SYM(fiber_switch) ":\n"
     "  pushq %rbp\n  pushq %rbx\n  pushq %r12\n  pushq %r13\n  pushq %r14\n  pushq %r15\n"
     "  movq %rsp, (%rdi)\n  movq %rsi, %rsp\n"
@@ -43,12 +78,21 @@ constexpr int
 #error "fiber_switch is not written for this system"
 #endif
 
-void* fiber_start(void* stack_end, void (*run)()) {
+void Fiber::start(void (*run)()) {
+  if (!stack_) stack_.reset(new uint8_t[kStack]);
   auto* end = reinterpret_cast<uint64_t*>(
-      reinterpret_cast<uintptr_t>(stack_end) & ~uintptr_t(15));
+      reinterpret_cast<uintptr_t>(stack_.get() + kStack) & ~uintptr_t(15));
   uint64_t* saved = end - kSaved;
   std::fill(saved, end, 0);
   saved[kFunction] = reinterpret_cast<uint64_t>(run);
   saved[kReturn] = reinterpret_cast<uint64_t>(&fiber_entry);
-  return saved;
+  context_ = saved;
 }
+
+void Fiber::switch_to(Fiber& from, Fiber& to) {
+  fiber_switch(&from.context_, to.context_);
+}
+
+void jump_to(jmp_buf saved) { _longjmp(saved, 1); }
+
+#endif

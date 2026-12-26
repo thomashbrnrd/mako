@@ -40,6 +40,19 @@ jobs:
       - name: Build a translated program as a game
         run: cmake build -DPPC_GEN_DIR=$PWD/build/tests/program && cmake --build build --target ppcrun_native
 
+  windows:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - run: vcpkg install zstd:x64-windows-static-md
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static-md" && cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - name: Build a translated program as a game
+        run: cmake build -DPPC_GEN_DIR=$PWD/build/tests/program && cmake --build build --target ppcrun_native
+
   checked:  # undefined behaviour and memory errors stop the tests; what they reach is shown on the run's page
     runs-on: ubuntu-latest
     steps:
