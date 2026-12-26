@@ -64,6 +64,7 @@ enveloppe et volumes avec rampes, mises à jour par milliseconde, bus aux A/B ve
 Pas fait : ITD, anti-clic, FIR, compresseur, rééchantillonnage polyphase.
 Fin d'un son sans boucle : l'adresse de lecture revient à l'adresse de boucle (un tampon de silence), comme sur la console. La bibliothèque audio de Nintendo (NW4R)
 reconnaît un son fini à cette adresse ; sans cela, Radiant Dawn gardait ses 16 emplacements de bruitages occupés et n'en jouait plus aucun (corrigé le 2026-12-26).
+Une voix arrêtée peut démarrer en cours de liste, par une mise à jour (mot 7 mis à 1) : c'est ainsi que MusyX joue ses notes ; ses mises à jour se lisent donc toujours (corrigé le 2026-12-26).
 `PPC_TRACE_AX=1` donne aussi une ligne au départ et à l'arrêt de chaque voix.
 Vérifié hors écoute : `--wav` + spectrogramme (`ffmpeg … showspectrumpic`) montrent un signal musical (notes
 nettes) ; une boucle de 4,5 s se répète à l'identique (musique séquencée rejouée ou défaut de flux : à écouter).

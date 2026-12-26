@@ -83,5 +83,9 @@ Service : un appui lance la balle, le second la frappe ~20 trames plus tard. Son
 (date de formatage 0 dans `MemoryCard::format`), et le jeu refuse alors son propre fichier. Date fixe non nulle depuis : fichier accepté, réglage
 « Surround » retrouvé après redémarrage. Le jeu écrit la carte en quittant un menu, pas à la fin d'un match rejoué aussitôt ; résultats d'un match et coupe : pas encore vérifiés.
 
+**Musique (2026-12-26)** : trouvée absente par l'utilisateur, alors que le son était « mesuré » (bips et public). Le moteur sonore du jeu est MusyX (Factor 5) : il démarre une note au
+milieu d'une liste, par une mise à jour de l'état de la voix à la milliseconde voulue ; `runtime/ax.cpp` écartait une voix arrêtée avant de lire ses mises à jour. Du titre au choix des
+personnages, le spectre est maintenant celui de Dolphin.
+
 Outils ajoutés : `PPC_WATCH=adresse` (interpréteur : chaque instruction qui modifie ce mot), `PPC_TRACE_TAIL=N`
 (interpréteur et natif : dernières instructions à l'arrêt), registres et pile du jeu affichés à tout arrêt.

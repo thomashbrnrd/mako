@@ -313,9 +313,14 @@ void AxMixer::process_voice(uint32_t addr) {
       for (const uint16_t word : pb) std::fprintf(stderr, " %04X", word);
       std::fprintf(stderr, "\n");
     }
-    voice_reached = &reached[addr];
+    if (state == 1) voice_reached = &reached[addr];
   }
-  if (state != 1) return;
+  // A stopped voice can start within this list, by an update (MusyX starts its
+  // notes so, to the millisecond).
+  if (state != 1 &&
+      (wii_ || std::all_of(&pb[kUpdNum], &pb[kUpdData],
+                           [](uint16_t count) { return count == 0; })))
+    return;
   uint16_t* const envelope =
       &pb[wii_ ? kWiiVeVolume
                : kVeVolume];  // volume, then its change per sample
@@ -363,7 +368,7 @@ void AxMixer::process_voice(uint32_t addr) {
       }
     }
   }
-  if (trace_voices) *voice_reached = get32(pb, kCurAddr);
+  if (voice_reached) *voice_reached = get32(pb, kCurAddr);
   pb[kFrac] = uint16_t(frac);
   pb[kLast + 2] = uint16_t(prev);
   pb[kLast + 3] = uint16_t(next);

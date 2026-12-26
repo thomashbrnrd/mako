@@ -97,6 +97,8 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
 - **Une carte « abîmée », et la stéréo au passage** (26 déc.) : Mario Power Tennis refusait au redémarrage la sauvegarde qu'il venait d'écrire, parce que notre carte neuve portait un numéro
   de série nul. Pour vérifier la correction, on change un réglage au hasard, le son : il revient sur « Mono ». La console disait mono à tous les jeux GameCube depuis le début, et
   deux jeux avaient été « validés à l'écoute » ainsi. Un seul bit à changer.
+- **La musique qui n'avait jamais joué** (26 déc.) : une heure après avoir écrit « le son se valide à l'oreille », l'utilisateur ouvre Mario Power Tennis et n'entend pas de musique. Nos mesures
+  avaient compté les bips et le public. La partition avançait, les notes étaient demandées, mais démarraient au milieu d'une tranche de 5 ms, là où nous ne regardions pas.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.
