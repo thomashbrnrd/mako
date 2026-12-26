@@ -7,7 +7,7 @@ set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 if [ -n "$VCPKG_ROOT" ]; then
   "$VCPKG_ROOT/vcpkg" install zstd:arm64-osx --overlay-triplets="$root/launcher/triplets" >&2
-  libraries="-DCMAKE_PREFIX_PATH=$VCPKG_ROOT/installed/arm64-osx -DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0"
+  libraries="-DCMAKE_PREFIX_PATH=$VCPKG_ROOT/installed/arm64-osx -DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DSDL_HIDAPI_LIBUSB=OFF"
 fi
 cmake -S "$root" -B "$2" -G Ninja -DCMAKE_BUILD_TYPE=Release -DAURORA_DIR="${AURORA_DIR:-$HOME/dev/_ext/aurora}" $libraries >&2
 cmake --build "$2" --target ppcrecomp game >&2
