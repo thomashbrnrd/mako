@@ -46,6 +46,8 @@ Dolphin translates the console's code while you play, and does it very well. Mak
 2. **Translate it**<br>The game's functions become native Apple silicon code, on your own machine. The result stays there. Until a game is ready, Mako plays it with Dolphin, if you have it.
 3. **Play**<br>Graphics go to Metal, at the resolution you choose. Sound, saves and controllers are handled by Mako.
 
+[How Mako is built, in two drawings](https://github.com/thomashbrnrd/mako/blob/main/docs/architecture.md)
+
 ## The technical question: can it beat a JIT?
 
 That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excellent, after years of careful work. Translating ahead of time (AOT) leaves a compiler more time to optimise. So far it often does better, though not in every game.

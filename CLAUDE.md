@@ -52,6 +52,7 @@ performances est aussi un but (CPU, énergie, GPU à résolution égale).
   (~622 Mo, vidéos) → il faudra un décodeur THP et un chemin audio. 5 langues (en, fr, de, es, it).
 
 ## Architecture visée
+Schéma de l'architecture actuelle : `docs/architecture.md` (demande de l'utilisateur, 2026-12-26), à changer dans le même commit que ce qu'il montre.
 1. `tools/` : extraction de l'ISO, analyse (fait : `extract_dol.py`).
 2. **Recompilateur** : charge le DOL, découvre les fonctions, résout les sauts indirects, génère le code natif (voir « Décisions »).
    Config par jeu en TOML (limites de fonctions manuelles, tables de saut, hooks, patches).
