@@ -34,7 +34,7 @@ conversion des données de la console est la même.
 5. **Compilateur chez le joueur** : à livrer avec Mako, sur les trois systèmes. Essai concluant sur Mac, ci-dessous.
 
 ## Compilateur embarqué : `mako-cc` (essai du 2026-12-26)
-Branche `embedded-compiler`, dossier `compiler/`. `mako-cc FICHIERS JEU SORTIE` compile, sur tous les cœurs, le C que `ppcrecomp emit` a écrit dans JEU, et en fait une bibliothèque ; le moteur la joue avec `--code SORTIE`.
+Dossier `compiler/`, sur `main` depuis le 2026-12-26 avec les écrans Install. `mako-cc FICHIERS JEU SORTIE` compile, sur tous les cœurs, le C que `ppcrecomp emit` a écrit dans JEU, et en fait une bibliothèque ; le moteur la joue avec `--code SORTIE`.
 - **De quoi il est fait** : clang et `lld`, l'éditeur de liens de LLVM, réduits au processeur de la machine. `compiler/get_llvm.sh` prend la source officielle (180 Mo, empreinte vérifiée), `compiler/build.sh` construit
   (10 min sur le M4) ; les fichiers qui l'accompagnent (`mako-cc-files` : quelques en-têtes, dont ceux de `ppc/`) vont avec la version du moteur. Rien d'autre n'est demandé à la machine, ni Xcode ni Visual Studio.
 - **Taille** (Mac) : 80 Mo, 20,5 Mo compressés (xz), éditeur de liens compris.

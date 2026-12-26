@@ -20,7 +20,7 @@ def change(scene, key):
 
 
 def overall(games):
-    playable = [g for g in games if g["state"] == "Playable"]
+    playable = [g for g in games if g["state"] in ("Perfect", "Playable")]
     rows = []
     for game in playable:
         scenes = game.get("speed", {}).get("values", {})

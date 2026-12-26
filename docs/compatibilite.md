@@ -21,6 +21,32 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |
 | Harry Potter et la Coupe de Feu | `GH4P69` | menu principal | non vérifié | — |
 
+## Quand un jeu est-il « Playable » ? (2026-12-26)
+Échelle de la page des jeux (`docs/games.json`), inspirée de [celle de Dolphin](https://dolphin-emu.org/compat/) :
+
+| Niveau | Ce qu'il faut |
+|---|---|
+| Perfect | Playable, et : fini ou longuement joué, aucun défaut connu, image comparée à Dolphin |
+| Playable | les cinq cases ci-dessous |
+| In game | on joue, mais il manque au moins une case |
+| Menus | bloqué avant de jouer |
+| Does not start | rien ne s'affiche |
+
+1. **Objectif** : un match, une course ou un chapitre va jusqu'à sa fin.
+2. **Sauvegarde** : faite par le jeu sur une carte neuve, puis relue **après un redémarrage** (Mario Power Tennis l'écrivait bien et la refusait ensuite).
+3. **Son** : musique **et** bruitages validés à l'oreille ; un volume mesuré ne suffit pas (Radiant Dawn jouait sans bruitages).
+4. **Vitesse** : 60 images/s (50 pour un jeu 50 Hz) dans la scène la plus lourde.
+5. **Joueur** : l'utilisateur y joue une dizaine de minutes sans gêne (`tools/play_session.py`).
+
+| Jeu | Objectif | Sauvegarde | Son | Vitesse | Joueur |
+|---|---|---|---|---|---|
+| Radiant Dawn | ✓ | ✓ | ✓ | ✓ | ✓ 12 min |
+| Mario Kart Wii | ✓ | ✓ | à confirmer | ✓ | ✓ 16 min |
+| Brawl | ✓ | ✓ | à confirmer | ✓ | ✓ 11 min |
+| Double Dash | ✓ | ✓ | ✓ | ✓ | une course, durée non notée |
+| Path of Radiance | ✓ | ✓ | ✓ | ✓ | à confirmer |
+| Mario Power Tennis | ✓ | ✓ | à confirmer | ✓ | en cours |
+
 « Mesuré » : un niveau sonore normal a été enregistré (`--wav`), sans écoute humaine.
 
 ## À quel point c'est générique (2026-12-25)
