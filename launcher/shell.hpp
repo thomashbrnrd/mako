@@ -43,6 +43,8 @@ bool fills_screen(int64_t process);  // has a window as large as the launcher's 
 void freeze(int64_t process, bool frozen);
 void ask_to_quit(int64_t process);                               // as closing its window does
 std::string dolphin();                                           // its executable; empty if it is not installed
+std::string dolphin_archive();                                   // how the name of its download for this system ends
+void place_dolphin(const std::filesystem::path& archive);        // among the player's apps; not from the main thread
 std::filesystem::path dolphin_data(const std::string& dolphin);  // the folder with its saves and settings
 void link_folder(const std::filesystem::path& target, const std::filesystem::path& link);
 std::vector<Box> writing(const std::filesystem::path& cover, Box part);  // where letters are; none if the system cannot tell

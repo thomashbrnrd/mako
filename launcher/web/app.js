@@ -271,14 +271,40 @@ function askForSave({ id, ...dates }) {
   );
 }
 
-function askForDolphin() {
+function askForDolphin(id) {
   show(
     '#problem',
-    element('h1', { textContent: 'This game needs Dolphin, a free app. Install it, open it once, then come back here.' }),
+    element('h1', { textContent: 'This game needs Dolphin, a free app. Mako can install it for you, from its official site.' }),
     choice('Not Now', () => hide('#problem')),
     ...(mac ? [] : [choice('I Have It', () => host('find-dolphin'))]),
-    choice('Get Dolphin', () => host('get-dolphin'), true),
+    choice('Install', () => install(id), true),
   );
+}
+
+function install(id) {
+  const cancel = () => {
+    host('cancel-install');
+    hide('#problem');
+  };
+  show('#problem', element('h1', { id: 'installing', textContent: 'Installing Dolphin…' }), choice('Cancel', cancel, true));
+  $('#installing').dataset.game = id;
+  host('install-dolphin');
+}
+
+function showInstall({ installing, installed }) {
+  const text = $('#installing'); // gone: the player does something else meanwhile
+  if (installing !== undefined && text) text.textContent = installing < 100 ? `Installing Dolphin… ${installing}%` : 'Almost ready…';
+  if (installed && text) {
+    hide('#problem');
+    host('play', text.dataset.game);
+  }
+  if (installed === false)
+    show(
+      '#problem',
+      element('h1', { textContent: 'Dolphin could not be installed. Check your internet connection, or get it from its site.' }),
+      choice('Open Its Site', () => host('get-dolphin')),
+      choice('OK', () => hide('#problem'), true),
+    );
 }
 
 async function closeGame() {
@@ -422,7 +448,8 @@ function receive(news) {
     state.playing = null;
   }
   if (news.problem) problem(news.problem);
-  if (news.needsDolphin) askForDolphin();
+  if (news.needsDolphin) askForDolphin(news.needsDolphin);
+  showInstall(news);
   if (news.twoSaves) askForSave(news.twoSaves);
 }
 

@@ -1,12 +1,12 @@
-// Tries Mako on a fresh Windows, as a new player would: no Dolphin, then a real one, with a PS4 controller
+// Tries Mako on a fresh Windows, as a new player would: no Dolphin, then the one that Mako installs, with a PS4 controller
 // (virtual, by ViGEm; Windows Server has no driver for an Xbox one) and a tiny disc of ours that only shows a plain colour.
-// node try.mjs <folder with Mako.exe> <folder with Dolphin> <folder for the pictures>
+// node try.mjs <folder with Mako.exe> <folder for the pictures>
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [mako, dolphin, pictures] = process.argv.slice(2);
-const { APPDATA, USERPROFILE } = process.env;
+const [mako, pictures] = process.argv.slice(2);
+const { APPDATA, LOCALAPPDATA, USERPROFILE } = process.env;
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const powershell = code => execFileSync('powershell', ['-NoProfile', '-Command', code], { encoding: 'utf8' }).trim();
 let failed = false;
@@ -146,15 +146,30 @@ await until('without Dolphin, the player is told', 60, async () =>
   (await page(`document.querySelector('#problem').innerText`))?.includes('needs Dolphin'),
 );
 picture('3-needs-dolphin');
-await hold(150, 'CIRCLE');
 
 // Dolphin writes which controllers it finds
 const theirs = join(APPDATA, 'Dolphin Emulator', 'Config');
 mkdirSync(theirs, { recursive: true });
 writeFileSync(join(theirs, 'Logger.ini'), '[Options]\nVerbosity = 4\nWriteToFile = True\n[Logs]\nCI = True\n');
-cpSync(dolphin, join(USERPROFILE, 'Downloads', 'dolphin-x64'), { recursive: true });
+// As if Microsoft's libraries were too old: its installer must be called, and answers that newer ones are there.
+powershell(`Set-ItemProperty 'HKLM:\\Software\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\X64' Minor 0`);
 await hold(150, 'CROSS');
-await until('Dolphin starts', 60, () => running('Dolphin'));
+let said;
+await until('Dolphin is installed, and starts', 120, async () => {
+  const text = await page(`document.querySelector('#installing')?.textContent`);
+  if (text !== said) console.log('    ', text);
+  said = text;
+  return running('Dolphin');
+});
+if (!running('Dolphin')) {
+  picture('4-not-installed');
+  process.exit(1);
+}
+check('among the apps', existsSync(join(LOCALAPPDATA, 'Programs', 'Dolphin-x64', 'Dolphin.exe')));
+check(
+  'nothing is left behind',
+  !existsSync(join(LOCALAPPDATA, 'Programs', 'Mako.part')) && !existsSync(join(APPDATA, 'Mako', 'Dolphin-x64.7z')),
+);
 const stage = () => page('document.body.dataset.stage');
 check('behind its picture', (await stage()) === 'loading', await stage());
 picture('4-curtain');

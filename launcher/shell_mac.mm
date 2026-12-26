@@ -235,6 +235,44 @@ std::string shell::dolphin() {
   return app ? [app URLByAppendingPathComponent:@"Contents/MacOS/Dolphin"].path.UTF8String : "";
 }
 
+std::string shell::dolphin_archive() { return "-universal.dmg"; }
+
+static bool run(NSString* tool, NSArray<NSString*>* words) {
+  NSTask* task = [NSTask new];
+  task.executableURL = [NSURL fileURLWithPath:tool];
+  task.arguments = words;
+  task.standardOutput = task.standardError = NSFileHandle.fileHandleWithNullDevice;
+  if (![task launchAndReturnError:nil]) return false;
+  [task waitUntilExit];
+  return task.terminationStatus == 0;
+}
+
+void shell::place_dolphin(const std::filesystem::path& archive) {
+  @autoreleasepool {
+    NSFileManager* files = NSFileManager.defaultManager;
+    NSString* image = text(archive.string());
+    NSString* open = [image stringByAppendingString:@".open"];
+    run(@"/usr/bin/hdiutil", @[ @"detach", open ]);  // left by an installation that Mako did not finish
+    if (!run(@"/usr/bin/hdiutil", @[ @"attach", image, @"-nobrowse", @"-readonly", @"-mountpoint", open ])) return;
+    NSString* apps = [files isWritableFileAtPath:@"/Applications"] ? @"/Applications"
+                                                                   : [NSHomeDirectory() stringByAppendingPathComponent:@"Applications"];
+    [files createDirectoryAtPath:apps withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString* part = [apps stringByAppendingPathComponent:@".Dolphin.part"];
+    NSString* app = [apps stringByAppendingPathComponent:@"Dolphin.app"];
+    [files removeItemAtPath:part error:nil];
+    // signed by the Dolphin project itself
+    const bool ok = run(@"/usr/bin/codesign",
+                        @[
+                          @"--verify", @"--strict", @"-R=anchor apple generic and certificate leaf[subject.OU] = \"97835T4369\"",
+                          [open stringByAppendingPathComponent:@"Dolphin.app"]
+                        ]) &&
+                    [files copyItemAtPath:[open stringByAppendingPathComponent:@"Dolphin.app"] toPath:part error:nil] &&
+                    [files moveItemAtPath:part toPath:app error:nil];
+    run(@"/usr/bin/hdiutil", @[ @"detach", open ]);
+    if (ok) LSRegisterURL((__bridge CFURLRef)[NSURL fileURLWithPath:app], true);
+  }
+}
+
 std::filesystem::path shell::dolphin_data(const std::string&) {
   return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/Dolphin"].UTF8String;
 }

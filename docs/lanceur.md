@@ -29,9 +29,11 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
     Le fichier créé par Aurora n'active que le port 1 : sans ce passage, une deuxième manette est ignorée.
   - Dolphin : dossier utilisateur `Mako/Dolphin` (`-u`), fait de liens vers celui du joueur (sauvegardes, cache), sauf `Config`, recopié à chaque
     lancement et où seules les manettes changent. Les touches réglées par le joueur pour ce modèle sont gardées, sinon une disposition par défaut.
-- **Sauvegardes Dolphin** (`saves.cpp`, 2026-12-25) : « Get Dolphin Save », sur la page d'un jeu natif quand Dolphin en a une. GameCube : les `.gci` du
-  jeu vont dans une carte neuve ; Wii : le dossier `data` est copié tel quel. L'ancienne sauvegarde va dans `Mako/Old Saves/<ID> <date>`, celle
-  de Dolphin n'est jamais modifiée. Vérifié en jeu : Fire Emblem (chapitre 10), Mario Kart Wii (licence), Double Dash et Brawl (acceptées).
+- **Sauvegardes communes** (`saves.cpp`, 2026-12-26, demande de l'utilisateur) : une seule partie par jeu, que Dolphin ou le jeu recompilé tourne. Avant et après
+  chaque jeu natif, `Saves::share` donne la sauvegarde la plus récente à l'autre côté. GameCube : les `.gci` de Dolphin et notre carte mémoire se convertissent dans les
+  deux sens ; Wii : le dossier `data` est copié. `Mako/Same Saves/<ID>` garde l'empreinte de la dernière version commune, ce qui dit lequel des deux côtés a changé.
+  Une sauvegarde remplacée va dans `Mako/Old Saves/<ID> <date>` ; une carte vide ou abîmée n'en remplace jamais une. Si les deux ont changé (jeu déjà joué des deux
+  côtés avant le partage), Mako demande laquelle garder, une seule fois.
 - **Son** (`web/sound.js`) : musique et bruitages originaux, calculés sur place ; rien de Nintendo. Se coupe pendant un jeu ; réglage « Sound ».
 - **Fluidité** : un effet coûteux (fond rayé, flou, ombres) sur un grand élément qui bouge fait perdre des images dans WebKit : calque à part, ou s'en
   passer.
@@ -42,6 +44,10 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   (`disc`, sinon celui de la bibliothèque) ; sinon Dolphin. `register_native.py` y met des liens pour les jeux « Playable » de `docs/games.json` :
   à relancer quand un état change. Le lanceur ne dit pas au joueur quel moteur tourne.
 - **Dolphin** : celui de l'utilisateur, avec ses sauvegardes ; quelques réglages passés par `-C`, sans toucher à sa configuration.
+- **Installer Dolphin** (`install_dolphin`, `shell::place_dolphin`) : au premier jeu qui en a besoin, un clic. L'adresse que lit le propre outil de mise à jour de Dolphin
+  (`dolphin-emu.org/update/latest/beta/`) donne la dernière version. Mac : signature de l'équipe Dolphin vérifiée, copie dans Applications. Windows : `tar.exe` du système
+  (il lit le `.7z`), dans `%LOCALAPPDATA%\Programs` ; si les bibliothèques C++ de Microsoft sont plus vieilles que le compilateur de Dolphin (écrit dans `Dolphin.exe`),
+  leur installeur officiel est lancé, et Windows demande l'accord du joueur. Rien de Dolphin n'est dans Mako. Ensuite, Dolphin se met à jour lui-même quand on l'ouvre.
 - **Écran** : chaque jeu s'ouvre sur l'écran où est Mako. Natif : variable `PPC_SCREEN=x,y` (un point de cet écran), lue par `runtime/render.cpp` ; un jeu
   compilé avant l'ignore et s'ouvre sur l'écran principal. Dolphin : place de sa fenêtre écrite dans notre copie de `Qt.ini` (`window_place`).
 - **Résolution** : celle de l'écran. Dolphin en « Auto » (`InternalResolution=0`) ; le natif suit la sienne (menu View, gardée dans ses réglages).
@@ -59,10 +65,29 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   écran d'une autre app. Sur Windows, la page reçoit une photo de l'écran. Si le joueur va vers une autre app pendant la pause, Mako ne reste pas au-dessus.
 - **Plein écran de Mako sur Mac** : une fenêtre sans cadre qui couvre l'écran, pas le plein écran de macOS (un bureau à part). Sinon Dolphin s'ouvre en fenêtre :
   macOS quitte ce bureau au moment où Dolphin veut passer en plein écran, et l'oublie. La 0.2.0 a ce défaut.
-- **Cap (utilisateur, 2026-12-26)** : on ne partage que Mako. Mako est le recompilateur ; Dolphin n'est que le secours, pour les jeux pas encore recompilés, et doit s'installer
-  tout seul, sans se voir. **Essai concluant sur Mac (2026-12-26)**, hors dépôt (GPL) : `~/dev/_ext/dolphin` (2609) sans interface, plus une plateforme qui dessine dans la
-  fenêtre d'un autre programme (`CAContext` chez lui, `CALayerHost` chez nous, API privées d'Apple). 18 Mo et 14 Mo de données, rien à installer. Rustine, fenêtre d'essai et
-  droits de signature : `~/dev/_ext/mako-engine/`. Reste : le vrai Mako, les manettes, les performances, les jeux natifs, Windows, le téléchargement, la licence.
+- **Deux moteurs interchangeables** (demande de l'utilisateur, 2026-12-26) : jeu recompilé ou Dolphin, Mako les traite pareil. Contrat essayé sur la branche `mako-engine`
+  pour un moteur qui dessine dans la fenêtre de Mako ; c'est un programme sans fenêtre qui :
+  1. reçoit `MAKO_SURFACE=<largeur>x<hauteur>@<échelle>` et dessine à cette taille dans un calque partagé (`CAContext`) ;
+  2. écrit `surface <numéro>` sur sa sortie, puis `picture` quand le jeu a dessiné sa première image ;
+  3. lit lui-même les manettes, dans l'ordre des joueurs donné par Mako ;
+  4. supporte d'être figé (SIGSTOP) et repris, enregistre et se ferme sur SIGTERM, et se ferme seul si Mako disparaît.
+  À faire pour les jeux recompilés, côté runtime. Les sauvegardes sont communes (ci-dessus).
+- **Dolphin reste indépendant (décision de l'utilisateur, 2026-12-26)** : Mako se branche toujours au Dolphin officiel, jamais modifié, le plus intégré possible sans
+  l'exiger (il garde sa fenêtre, comme dans la 0.4.0). Le 100 % intégré est exigé des seuls jeux recompilés. Les deux moteurs restent à peu près interchangeables :
+  même lancement, même menu HOME, mêmes sauvegardes. Et l'App Store ne doit pas être exclu : `CAContext` et `CALayerHost` sont des API privées d'Apple, donc à remplacer
+  avant d'y aller (piste : charger le jeu recompilé dans le programme de Mako).
+- **Pistes écartées** : un Dolphin à nous qui dessine dans Mako (essai concluant sur Mac : 11,1 M d'instructions par image contre 11,7 M, un passage ; rustine dans
+  `~/dev/_ext/mako-engine/`), pour l'entretien et la licence GPL ; le core libretro (`libretro/dolphin`, suivi de près, compilé pour Mac et Windows, Vulkan sur Mac),
+  non essayé, à reprendre si Dolphin devait un jour dessiner dans Mako.
+- **Priorité (utilisateur, 2026-12-26)** : proposer surtout des jeux recompilés. Dolphin reste un secours, et Mako un frontal pour le Dolphin officiel, rien de plus.
+
+## Les autres frontaux (relevé du 2026-12-26)
+- **Généralistes** : ES-DE (macOS, Windows, Linux, Android), Playnite (Windows, MIT), LaunchBox (Windows, payant), Pegasus, RetroBat (Windows), Steam ROM Manager. Tous
+  lancent Dolphin par une ligne de commande : `Dolphin -b -e <disque>`.
+- **Pour Dolphin** : Nostlan (payant, jaquettes, installe les émulateurs en un clic) ; Dolphin Consolizer (esprit console, mais demande un Dolphin modifié).
+- **S'y brancher** : pas de greffon à écrire, Mako peut être un « émulateur » de plus. Il lui manque une commande qui joue un disque et rend la main à la fin
+  (`Mako <disque>` : recompilé s'il l'est, Dolphin sinon). Puis une règle dans `es_find_rules.xml` et `es_systems.xml` pour ES-DE (d'abord chez soi, dans
+  `~/ES-DE/custom_systems`), un `emulator.yaml` pour Playnite. Proposer ces fichiers à leurs projets engage l'utilisateur : à faire avec son accord.
 
 ## Versions (macOS et Windows, 2026-12-25)
 
@@ -88,8 +113,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   est vérifié avec des manettes virtuelles SDL, jusque dans un jeu natif ; côté Dolphin, seulement les fichiers écrits.
 - Deux manettes du même modèle dans Dolphin : il ne les distingue que par un numéro d'ordre, qui peut être inversé. Le natif utilise le numéro de série.
 - Jeux Wii à la télécommande dans Dolphin : les touches sont celles que le joueur a réglées ; pas de disposition par défaut.
-- Les sauvegardes du natif et de Dolphin restent séparées après un import : ce qu'on joue ensuite d'un côté n'arrive pas de l'autre. Import
-  seulement depuis le dossier de fichiers `.gci` (réglage normal de Dolphin), pas depuis une image de carte `.raw`.
+- Le partage des sauvegardes lit le dossier de fichiers `.gci` (réglage normal de Dolphin), pas une image de carte `.raw`.
+- Sauvegardes communes : ne pas jouer au même jeu dans Mako et dans Dolphin en même temps (Dolphin réécrit la sienne en se fermant).
 - La batterie des manettes n'est pas donnée par SDL sur macOS : rien ne s'affiche.
 
 ## Ensuite

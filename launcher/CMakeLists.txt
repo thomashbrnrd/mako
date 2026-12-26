@@ -6,7 +6,7 @@ set(MAKO_VERSION 0.0.0-dev CACHE STRING "Shown in the settings")
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 
-add_executable(Mako WIN32 main.cpp players.cpp saves.cpp disc.cpp ../recomp/src/disc.cpp ../runtime/banner.cpp ../runtime/exi.cpp)
+add_executable(Mako WIN32 main.cpp players.cpp saves.cpp web.cpp disc.cpp ../recomp/src/disc.cpp ../runtime/banner.cpp ../runtime/exi.cpp)
 target_include_directories(Mako PRIVATE . ../recomp/src ../runtime ../ppc)
 target_compile_definitions(Mako PRIVATE MAKO_VERSION="${MAKO_VERSION} beta")
 

@@ -4,10 +4,12 @@
 #include <curl/curl.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <thread>
 
 #include "disc.h"
@@ -15,6 +17,7 @@
 #include "saves.h"
 #include "shell.hpp"
 #include "text.h"
+#include "web.h"
 
 namespace fs = std::filesystem;
 
@@ -58,22 +61,8 @@ static void send_settings() {
 static fs::path art(const std::string& name) { return data / "Art" / name; }
 
 static bool download_png(const std::string& address, const fs::path& to) {
-  std::string body;
-  CURL* curl = curl_easy_init();
-  curl_easy_setopt(curl, CURLOPT_URL, address.c_str());
-  curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "https");
-  curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
-  curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
-  curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
-  curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
-  curl_easy_setopt(
-      curl, CURLOPT_WRITEFUNCTION, +[](char* part, size_t, size_t size, void* to) {
-        static_cast<std::string*>(to)->append(part, size);
-        return size;
-      });
-  const bool ok = curl_easy_perform(curl) == CURLE_OK && body.size() > 24 && body.starts_with("\x89PNG");
-  curl_easy_cleanup(curl);
-  if (!ok) return false;
+  const std::string body = fetch(address);
+  if (body.size() <= 24 || !body.starts_with("\x89PNG")) return false;
   std::error_code error;
   fs::create_directories(to.parent_path(), error);
   return bool(std::ofstream(to, std::ios::binary) << body);
@@ -202,6 +191,39 @@ static void add_folder() {
         });
       },
       nullptr, nullptr, nullptr, false);
+}
+
+// The official Dolphin, from its own site: the address its own updater reads names the latest version.
+static std::shared_ptr<std::atomic<bool>> wanted;  // false once the player cancels
+
+static void install_dolphin(const std::atomic<bool>& wanted) {
+  static const std::string site = "https://dl.dolphin-emu.org/", kind = shell::dolphin_archive();
+  const std::string latest = fetch("https://dolphin-emu.org/update/latest/beta/");
+  const size_t end = latest.find(kind + '"'), start = latest.rfind('"', end);
+  if (end == std::string::npos || start == std::string::npos) return;
+  const std::string address = latest.substr(start + 1, end - start - 1) + kind;
+  if (!address.starts_with(site)) return;
+  int told = -1;
+  const std::string body = fetch(address, [&](double done) {
+    if (const int percent = int(100 * done); percent != told)
+      shell::on_main([percent] { send("installing:" + std::to_string(percent)); }), told = percent;
+    return wanted.load();
+  });
+  if (body.empty()) return;
+  const fs::path archive = data / ("Dolphin" + kind);
+  std::error_code error;
+  if (std::ofstream(archive, std::ios::binary) << body) shell::place_dolphin(archive);
+  fs::remove(archive, error);
+}
+
+static void start_install() {
+  wanted = std::make_shared<std::atomic<bool>>(true);
+  std::thread([wanted = wanted] {
+    install_dolphin(*wanted);
+    shell::on_main([wanted] {
+      if (*wanted) send(dolphin().empty() ? "installed:false" : "installed:true");
+    });
+  }).detach();
 }
 
 #ifdef _WIN32  // where Dolphin is a folder that can be anywhere
@@ -344,7 +366,7 @@ static void play(const std::string& id, Saves::Side keep) {
     return send("twoSaves:{id:" + json(id) + ",dolphin:" + std::to_string(saves().date(id, wii, Saves::Side::Dolphin)) +
                 ",mako:" + std::to_string(saves().date(id, wii, Saves::Side::Ours)) + "}");
   const auto words = command(id, game->second);
-  if (words.empty()) return send("needsDolphin:true");
+  if (words.empty()) return send("needsDolphin:" + json(id));
   std::vector<const char*> arguments;
   for (const auto& word : words) arguments.push_back(word.c_str());
   arguments.push_back(nullptr);
@@ -518,6 +540,10 @@ static void on_message(const std::string& message) {
     if (first == "fullscreen") shell::set_fullscreen(last == "On");
   } else if (word == "play")
     play(first, last == "dolphin" ? Saves::Side::Dolphin : last == "mako" ? Saves::Side::Ours : Saves::Side::None);
+  else if (word == "install-dolphin")
+    start_install();
+  else if (word == "cancel-install" && wanted)
+    *wanted = false;
   else if (word == "get-dolphin")
     SDL_OpenURL("https://dolphin-emu.org/download/");
 #ifdef _WIN32

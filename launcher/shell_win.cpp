@@ -9,6 +9,7 @@
 
 #include "shell.hpp"
 #include "text.h"
+#include "web.h"
 // after windows.h
 #include <shellapi.h>
 #include <shlobj.h>
@@ -392,6 +393,63 @@ std::string shell::dolphin() {
       if (std::error_code no; name.find("dolphin") != std::string::npos && it->is_directory(no)) look_in(look_in, it->path(), 2);
     }
   return best.string();
+}
+
+std::string shell::dolphin_archive() { return "-x64.7z"; }
+
+static DWORD wait_for(HANDLE process) {
+  DWORD code = 1;
+  WaitForSingleObject(process, INFINITE);
+  GetExitCodeProcess(process, &code);
+  CloseHandle(process);
+  return code;
+}
+
+// Dolphin needs Microsoft's C++ libraries, at least as new as the compiler that made it, which the program names.
+static bool has_libraries(const fs::path& exe) {
+  const std::string start = read_file(exe).substr(0, 4096);
+  const size_t header = start.size() < 64 ? start.size() : *reinterpret_cast<const uint32_t*>(&start[60]);
+  if (header + 28 > start.size()) return false;
+  DWORD minor = 0, size = sizeof minor;
+  RegGetValueW(HKEY_LOCAL_MACHINE, L"Software\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\X64", L"Minor", RRF_RT_REG_DWORD, nullptr,
+               &minor, &size);
+  return minor >= uint8_t(start[header + 27]);
+}
+
+static bool add_libraries(const fs::path& work) {
+  const fs::path setup = work / "vc_redist.x64.exe";
+  if (!(std::ofstream(setup, std::ios::binary) << fetch("https://aka.ms/vc14/vc_redist.x64.exe"))) return false;
+  SHELLEXECUTEINFOW how = {sizeof how};
+  how.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
+  how.lpVerb = L"runas";  // Windows asks the player
+  how.lpFile = setup.c_str();
+  how.lpParameters = L"/install /passive /norestart";
+  if (!ShellExecuteExW(&how) || !how.hProcess) return false;
+  const DWORD code = wait_for(how.hProcess);
+  return code == ERROR_SUCCESS || code == ERROR_SUCCESS_REBOOT_REQUIRED || code == ERROR_PRODUCT_VERSION;  // the last: has newer ones
+}
+
+void shell::place_dolphin(const fs::path& archive) {
+  const fs::path apps = folder(FOLDERID_LocalAppData) / "Programs", part = apps / "Mako.part", tar = folder(FOLDERID_System) / "tar.exe";
+  std::error_code error;
+  fs::remove_all(part, error);
+  fs::create_directories(part, error);
+  std::wstring words = L"tar -xf \"" + archive.wstring() + L"\" -C \"" + part.wstring() + L"\"";
+  STARTUPINFOW how = {sizeof how};
+  PROCESS_INFORMATION made;
+  bool ok = CreateProcessW(tar.c_str(), words.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &how, &made);
+  if (ok) {
+    CloseHandle(made.hThread);
+    ok = wait_for(made.hProcess) == 0;
+  }
+  const fs::path dolphin = part / "Dolphin-x64";
+  ok = ok && (has_libraries(dolphin / "Dolphin.exe") || add_libraries(part));
+  for (int tries = 20; ok && tries; --tries) {  // an antivirus holds new files for a moment
+    fs::rename(dolphin, apps / "Dolphin-x64", error);
+    if (!error) break;
+    Sleep(500);
+  }
+  fs::remove_all(part, error);
 }
 
 // In the order Dolphin itself follows.

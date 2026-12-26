@@ -6,19 +6,19 @@ Mako is a beta: expect rough edges. It comes without any game: you need your own
 
 You need a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 
-1. Install [Dolphin](https://dolphin-emu.org/download/), the free app that runs the games, and open it once.
-2. Download [Mako for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg), open it, and drag Mako into Applications.
-3. Open Mako. The first time, macOS blocks it, because this beta is not signed with an Apple developer account. Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Mako.
-4. Choose the folder with your games. The covers come by themselves.
+1. Download [Mako for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg), open it, and drag Mako into Applications.
+2. Open Mako. The first time, macOS blocks it, because this beta is not signed with an Apple developer account. Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Mako.
+3. Choose the folder with your games. The covers come by themselves.
+4. Start a game. The first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs the games, from its official site. If you already have it, Mako uses yours.
 
 ## On Windows
 
 You need Windows 11, on a PC with an Intel or AMD processor.
 
-1. Download [Dolphin](https://dolphin-emu.org/download/), the free app that runs the games. Extract it, for example in Downloads, and open it once.
-2. Download [Mako for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip). Right-click it, choose "Extract All", then open Mako in the new folder. Keep the files of that folder together.
-3. The first time, Windows warns you, because this beta is not signed. Click "More info", then "Run anyway".
-4. Choose the folder with your games. The covers come by themselves. If Mako does not find Dolphin, choose "I Have It" and show it Dolphin.exe.
+1. Download [Mako for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip). Right-click it, choose "Extract All", then open Mako in the new folder. Keep the files of that folder together.
+2. The first time, Windows warns you, because this beta is not signed. Click "More info", then "Run anyway".
+3. Choose the folder with your games. The covers come by themselves.
+4. Start a game. The first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs the games, from its official site. Windows may ask your permission, for libraries from Microsoft that Dolphin needs. If you already have Dolphin and Mako does not find it, choose "I Have It" and show it Dolphin.exe.
 
 The Windows version is brand new, and has been tried on few computers.
 
@@ -33,6 +33,6 @@ To pause a game, hold the two small middle buttons for a second (Create and Opti
 - **Wii games:** those that accept a GameCube controller work straight away, like GameCube games. Those that need a Wii Remote must first be set up in Dolphin.
 - **Saves:** they are Dolphin's own, in their usual place.
 - **Native games:** the games Mako translates itself are not in the download yet. Everything runs with Dolphin for now.
-- **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, and reads a list of logos on GitHub. It sends nothing else.
+- **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, and reads a list of logos on GitHub. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
 
 Something does not work? [Tell me on GitHub](https://github.com/thomashbrnrd/mako/issues), with the version shown at the bottom of Mako's settings.
