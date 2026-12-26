@@ -27,6 +27,19 @@ endif()
 
 add_compile_options(-Wall -Wextra)
 
+# Writes a digest of `sources` in <build>/<name>, renewed when one of them changes, and sets `version` to it.
+function(write_version name)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${ARGN})
+  foreach(source ${ARGN})
+    file(SHA256 ${source} digest)
+    string(APPEND digests ${digest})
+  endforeach()
+  string(SHA256 version "${digests}")
+  string(SUBSTRING ${version} 0 12 version)
+  file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/${name} CONTENT "${version}\n")
+  set(version ${version} PARENT_SCOPE)
+endfunction()
+
 add_subdirectory(ppc)
 add_subdirectory(recomp)
 add_subdirectory(runtime)

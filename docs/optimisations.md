@@ -191,7 +191,7 @@ Instructions par image, nous / Dolphin : Tennis 38 / 45, Four Swords 44 → 41 /
 - **Code chargé en jeu** : Twilight Princess 94 → 85, Mario Party 6 32 → 28.
 Écartés : Mario Party 6 (26 / 38, mais Dolphin y tourne à 50 images/s) et Gauntlet (autre cadence aussi), Astérix (passage de Dolphin perturbé).
 Combats et matchs ne sont pas les mêmes des deux côtés (hasard, adversaires) : Brawl passe de 30,7 à 32,7 parce que le combat a changé (personnage invoqué, caméra
-reculée) ; seuls des écarts nets, au-delà de 7 %, y veulent dire quelque chose.
+reculée) ; seuls des écarts nets y veulent dire quelque chose.
 
 ### Twilight Princess et Melee (2026-12-26)
 Quatre gaspillages, tous génériques : Twilight Princess 73 → 63,9 (Dolphin 65,2), Melee 27,5 → 23,7 (Dolphin 26,7, de 25,2 à 27,9
@@ -203,6 +203,10 @@ selon le passage) ; trois passages chacun. À surveiller : la pire image de Twil
 - **Description d'un pipeline** (Aurora) : ~2,5 Ko remis à zéro, recopiés et hachés à chaque changement d'état, pour 16 étages TEV quand le jeu en utilise 2 ou 3. Seuls les
   étages utilisés sont touchés ; ce que le shader lit (`ShaderInfo`) est gardé par pipeline ; les uniformes (3,8 Mo par image) sont écrits directement à leur place.
 - **Écritures BP redondantes** : reconnues avant d'entrer dans le décodeur complet, dont le prologue coûtait plus que le travail.
+
+Brawl en profite sans rien d'autre : 30,9 M contre 32,2 pour Dolphin (trois passages, plages séparées : 30,8–30,9 et 31,8–32,3), menu 10,9 contre 14,1. Avance
+mince, dans des combats qui ne sont pas les mêmes ; à égalité sans limite de vitesse (30,9 / 30,7, et plus d'énergie chez nous : 13,1 mJ contre 10,3). Essayés sur lui,
+sans effet : un profil de jeu refait, et les textures à palette (0,2 Mo hachés par image sur 4). Le reste est étalé : sa fonction la plus lourde pèse 1,8 %.
 
 Preuve d'équivalence : journal matériel (1,5 M d'accès, horloge comprise) et son identiques à l'octet près, avant et après, sur Fire Emblem et Mario Kart.
 Écarté : ne pas renvoyer des uniformes identiques (5 % seulement le sont). Reste, si besoin : 30 matrices par tracé, presque toutes inutilisées, et le coût de Dawn par

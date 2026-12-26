@@ -13,14 +13,7 @@ target_link_libraries(ppcrecomp_core PUBLIC ppc)
 # translated by another version does not build (runtime/CMakeLists.txt).
 file(GLOB version_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*)
 list(APPEND version_sources ${CMAKE_SOURCE_DIR}/ppc/ppc_runtime.h)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${version_sources})
-foreach(source ${version_sources})
-  file(SHA256 ${source} digest)
-  string(APPEND digests ${digest})
-endforeach()
-string(SHA256 version "${digests}")
-string(SUBSTRING ${version} 0 12 version)
-file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/recompiler.txt CONTENT "${version}\n")
+write_version(recompiler.txt ${version_sources})
 set_source_files_properties(src/emit_c.cpp PROPERTIES COMPILE_DEFINITIONS RECOMPILER_VERSION="${version}")
 
 find_package(zstd CONFIG REQUIRED)  # RVZ disc images

@@ -12,7 +12,7 @@ Play your GameCube and Wii games on your Mac or PC, the way you remember them: p
 
 - **4 games playable**<br>Out of 16 tried as native programs; 8 more get into the game. There are still flaws to fix.
 - **−41% processor energy**<br>For each frame, compared with Dolphin: the average of the 10 games measured.
-- **−14% processor instructions**<br>For each frame too, in the same 10 games.
+- **−15% processor instructions**<br>For each frame too, in the same 10 games.
 
 <!-- /games -->
 

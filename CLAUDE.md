@@ -106,6 +106,8 @@ Direction proposée par Claude, **à confirmer** :
   en Python : il serait jeté).
 - Envisager une représentation intermédiaire avec un **interpréteur de référence** (tests différentiels contre
   Dolphin) et, si utile, un backend C lisible pour déboguer.
+- **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26), pas commencés ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
+  qui s'y oppose : ce qui dépend du système ou du processeur reste isolé, avec une version C ordinaire.
 - **Portabilité** : adresses 32 bits, accès mémoire via des macros / fonctions dédiées, pas d'astuces
   d'allocation virtuelle propres au natif → garde la porte ouverte à une cible WebAssembly plus tard.
 - Formats de disque à gérer à terme : ISO brut (fait), **RVZ** (format de Dolphin, déjà présent chez
@@ -397,7 +399,7 @@ correctement. Notes, commandes de construction, pièges et défauts connus : **`
 build `build/cmake-rmc`, code généré dans `build/gen-rmc` avec `--module` (le jeu est surtout dans un `.rel`).
 
 ## Super Smash Bros. Brawl (RSBE01, USA Rev 2), commencé le 2026-12-25
-**Un combat se joue** à la manette GameCube, à 60 images/s ; décors et personnages traduits depuis le 2026-12-26 (code chargé en jeu) ; à peu près à égalité avec Dolphin (32,7 M d'instructions par image contre 30,7, selon le combat ; derrière sans limite de vitesse) : **`docs/RSBE01.md`**. Sur manette PlayStation, rond = B et carré = X
+**Un combat se joue** à la manette GameCube, à 60 images/s ; décors et personnages traduits depuis le 2026-12-26 (code chargé en jeu) ; devant Dolphin de peu depuis le 2026-12-26 (30,9 M d'instructions par image contre 32,2 ; à égalité sans limite de vitesse) : **`docs/RSBE01.md`**. Sur manette PlayStation, rond = B et carré = X
 dans **tous** les jeux (décidé avec l'utilisateur le 2026-12-25 : pas d'exception pour Smash Bros.). Jeu en ligne, voies
 étudiées : `docs/wii.md`. Dépôts dont s'inspirer, et ce que leurs licences permettent : `docs/references.md`.
 
@@ -420,7 +422,7 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
   `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DPPC_GEN_DIR=$PWD/build/gen -DAURORA_DIR=$HOME/dev/_ext/aurora`
   et `cmake --build build/cmake` (Aurora `f77492f`, cloné hors du dépôt).
 - Après un changement du recompilateur : `python3 tools/rebuild.py [ID …]` retraduit et reconstruit les jeux (tous : ~12 min ; l'inchangé n'est pas recompilé). Chaque
-  traduction garde la version du recompilateur (`recompiler.txt`, empreinte de ses sources, calculée par CMake) : `--check` liste les jeux à refaire, et un jeu traduit
+  traduction garde la version du recompilateur (`recompiler.txt`, empreinte de ses sources, calculée par CMake), et chaque programme celle de tout le moteur (`engine.txt`) : `--check` liste les jeux à refaire, et un jeu traduit
   par une autre version refuse de se construire.
 - **Code chargé en cours de partie** : ce que le jeu charge et exécute hors de son programme est retenu en jouant (avec `--render`) dans
   `~/Library/Application Support/ppcrecomp/<ID>/code/`, puis traduit au `rebuild.py <ID>` suivant. Pour un jeu à modules : jouer son trajet, puis le reconstruire (`docs/optimisations.md`).

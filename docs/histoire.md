@@ -38,7 +38,7 @@ Instructions par image (en millions), même scène des deux côtés ; Dolphin en
 | Path of Radiance, carte | 19,4 → 16,1 → 15,5 (42,9) |
 | Double Dash, course | 52,7 → 42,3 → 38,8 → 37,8 (43,2) |
 | Mario Kart Wii, menu | 65 → 37,4 (41,1) |
-| Brawl, combat | 66,9 → 38,3 → 37,3 → 30,7 (30,1 puis 32,6) : à égalité |
+| Brawl, combat | 66,9 → 38,3 → 37,3 → 30,7 → 30,9 dans un combat plus chargé (32,2) |
 | Radiant Dawn, carte | 40,8 → 25,2 (29,4) |
 | Radiant Dawn, combat | 40,1 → 25,2 (30,8) |
 | Twilight Princess, scène | 93 → 72,9 → 63,9 (65,2) |
@@ -79,6 +79,9 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
   une graine fixe, a donné deux parties qui se figent à chaque fois ; le profil de la partie figée a montré la vraie boucle : « lecture finie ? », demandé à
   travers un pointeur de fonction, que le recompilateur ne prenait pas pour une attente.
 - **Un profil qui ne s'enregistrait pas** (26 déc.) : pour cinq jeux, l'outil jouait la version normale au lieu de la version instrumentée.
+
+- **Un contrôle qui se fiait aux dates** (26 déc.) : demander à ninja quels jeux sont périmés semblait plus simple, mais un `git pull` change les dates et tout paraissait
+  à refaire. On compare le contenu des sources.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

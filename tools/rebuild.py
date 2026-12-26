@@ -2,7 +2,7 @@
 """Translates games again and rebuilds them, after a change to the recompiler. What has not changed is not compiled again.
 
     python3 tools/rebuild.py [ID …]     # every game with a build by default
-    python3 tools/rebuild.py --check    # only says which ones another version of the recompiler translated
+    python3 tools/rebuild.py --check    # only says which ones another version of the engine made (recompiler, runtime, Aurora)
 """
 import subprocess
 import sys
@@ -20,8 +20,8 @@ def translation(game):
     return build, ROOT / next(line.split("=", 1)[1] for line in cache if line.startswith("PPC_GEN_DIR"))
 
 
-def version(directory):
-    path = directory / "recompiler.txt"
+def version(directory, name="recompiler.txt"):
+    path = directory / name
     return path.read_text().strip() if path.exists() else "unknown"
 
 
@@ -40,8 +40,10 @@ if __name__ == "__main__":
     built = [g for g in known if (paths(g)[2].parent / "CMakeCache.txt").exists()]
     if sys.argv[1:] == ["--check"]:
         for game in built:
-            found, current = version(translation(game)[1]), version(RECOMPILER)
-            print(game, "up to date" if found == current else f"to rebuild: translated by {found}, now {current}")
+            build, gen = translation(game)
+            translated = version(gen) == version(RECOMPILER)
+            fresh = translated and version(build / "runtime", "engine.txt") == version(RECOMPILER, "engine.txt")
+            print(game, "up to date" if fresh else "to rebuild: older runtime" if translated else "to rebuild: older translation")
         sys.exit()
     for game in sys.argv[1:] or built:
         start = time.time()
