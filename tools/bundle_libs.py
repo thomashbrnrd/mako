@@ -5,6 +5,7 @@ References to Homebrew (or @rpath) libraries become @rpath/<name>, and the execu
 Contents/Frameworks, so the app no longer needs Homebrew. Signatures are redone ad hoc afterwards.
 Usage: tools/bundle_libs.py <path to .app>
 """
+
 import os
 import shutil
 import subprocess
@@ -14,15 +15,17 @@ SEARCH = ["/opt/homebrew/lib"]
 
 
 def deps(path):
-    out = subprocess.run(["otool", "-L", path], check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["otool", "-L", path], check=True, capture_output=True, text=True
+    ).stdout
     names = [line.split(" (")[0].strip() for line in out.splitlines()[1:]]
-    return [n for n in names if n.startswith("/opt/homebrew/") or n.startswith("@rpath/")]
+    return [n for n in names if n.startswith(("/opt/homebrew/", "@rpath/"))]
 
 
 def resolve(name):
     if name.startswith("@rpath/"):
         for d in SEARCH:
-            candidate = os.path.join(d, name[len("@rpath/"):])
+            candidate = os.path.join(d, name[len("@rpath/") :])
             if os.path.exists(candidate):
                 return candidate
         sys.exit(f"cannot resolve {name}")
@@ -56,7 +59,9 @@ def main():
                 pending.append(target)
             run("install_name_tool", "-change", name, f"@rpath/{base}", image)
 
-    rpaths = subprocess.run(["otool", "-l", exe], check=True, capture_output=True, text=True).stdout
+    rpaths = subprocess.run(
+        ["otool", "-l", exe], check=True, capture_output=True, text=True
+    ).stdout
     for d in SEARCH:
         if f"path {d} " in rpaths:
             run("install_name_tool", "-delete_rpath", d, exe)

@@ -10,20 +10,21 @@ priority 0x2D0, queue 0x2DC, linkActive next 0x2FC.
 
 import struct
 import sys
+from pathlib import Path
 
 STATES = {0: "exited?", 1: "ready", 2: "running", 4: "waiting", 8: "moribund"}
 
 
 def main():
-    ram = open(sys.argv[1], "rb").read()
+    ram = Path(sys.argv[1]).read_bytes()
 
     def u32(addr):
         a = addr & 0x01FFFFFF
-        return struct.unpack(">I", ram[a:a + 4])[0] if a + 4 <= len(ram) else 0
+        return struct.unpack(">I", ram[a : a + 4])[0] if a + 4 <= len(ram) else 0
 
     def u16(addr):
         a = addr & 0x01FFFFFF
-        return struct.unpack(">H", ram[a:a + 2])[0]
+        return struct.unpack(">H", ram[a : a + 2])[0]
 
     current = u32(0x800000E4)
     thread, seen = u32(0x800000DC), set()
@@ -32,8 +33,10 @@ def main():
         state = u16(thread + 0x2C8)
         queue = u32(thread + 0x2DC)
         mark = " (current)" if thread == current else ""
-        print(f"thread {thread:08X}{mark}: {STATES.get(state, state)}, priority {u32(thread + 0x2D0)}, "
-              f"waits on {queue:08X}, pc {u32(thread + 0x198):08X}")
+        print(
+            f"thread {thread:08X}{mark}: {STATES.get(state, state)}, priority {u32(thread + 0x2D0)}, "
+            f"waits on {queue:08X}, pc {u32(thread + 0x198):08X}"
+        )
         # EABI frames: back chain at 0(r1), the caller's saved LR at 4 of the next frame.
         sp, calls = u32(thread + 0x04), []
         while sp and len(calls) < 12:

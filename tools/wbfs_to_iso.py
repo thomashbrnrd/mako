@@ -19,7 +19,9 @@ def main():
         if magic != b"WBFS":
             sys.exit("not a WBFS image")
         block = 1 << block_shift
-        f.seek((1 << sector_shift) + 0x100)  # the first disc: a copy of its header, then where each block is
+        f.seek(
+            (1 << sector_shift) + 0x100
+        )  # the first disc: a copy of its header, then where each block is
         count = -(-DISC_SIZE // block)
         for i, at in enumerate(struct.unpack(f">{count}H", f.read(2 * count))):
             if at:

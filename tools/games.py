@@ -28,18 +28,28 @@ GAMES = {
         "build": ROOT / "build" / "cmake-gm4",
     },
     "GOME01": {
-        "iso": Path.home() / "roms" / "wii" / "Mario Power Tennis (USA) (Rev 1).nkit.iso",  # GameCube, NKit
+        "iso": Path.home()
+        / "roms"
+        / "wii"
+        / "Mario Power Tennis (USA) (Rev 1).nkit.iso",  # GameCube, NKit
         "build": ROOT / "build" / "cmake-gome",
     },
     "RMCP01": {  # Mario Kart Wii
         "iso": WII / "RMCP01.rvz",
         "build": ROOT / "build" / "cmake-rmc",
-        "modules": ["rel/StaticR.rel@805102E0,809BD6E0"],  # where the game loads it, and its bss
+        "modules": [
+            "rel/StaticR.rel@805102E0,809BD6E0"
+        ],  # where the game loads it, and its bss
     },
     "RSBE01": {  # Super Smash Bros. Brawl
-        "iso": Path.home() / "roms" / "wii" / "Super Smash Bros. Brawl (USA) (Rev 2).nkit.iso",
+        "iso": Path.home()
+        / "roms"
+        / "wii"
+        / "Super Smash Bros. Brawl (USA) (Rev 2).nkit.iso",
         "build": ROOT / "build" / "games" / "RSBE01" / "cmake",
-        "modules": ["module/sora_melee.rel@8070A940,80B84DC0"],  # always loaded there, unlike stages and characters
+        "modules": [
+            "module/sora_melee.rel@8070A940,80B84DC0"
+        ],  # always loaded there, unlike stages and characters
     },
     "RFEP01": {  # Fire Emblem: Radiant Dawn
         "iso": WII / "Fire Emblem - Radiant Dawn (Europe) (En,Fr,De,Es,It).rvz",
@@ -66,16 +76,35 @@ def disc_id(disc):
 
 def discs():
     """Every disc image of ROMS, of its neighbour for the Wii and of WII, whose converted discs win: ID -> path."""
-    return {disc_id(p).decode("ascii", "replace"): p for folder in (ROMS, ROMS.with_name("wii"), WII) if folder.exists()
-            for p in sorted(folder.iterdir()) if p.suffix in (".iso", ".gcm", ".rvz")}
+    return {
+        disc_id(p).decode("ascii", "replace"): p
+        for folder in (ROMS, ROMS.with_name("wii"), WII)
+        if folder.exists()
+        for p in sorted(folder.iterdir())
+        if p.suffix in (".iso", ".gcm", ".rvz")
+    }
 
 
 def paths(game_id):
     """Returns (iso, dol, runtime directory) and the list of those that are missing."""
     if game_id not in GAMES:
-        iso = Path(os.environ.get(f"PPC_ISO_{game_id}") or discs().get(game_id, ROMS / game_id))
-        runtime = Path(os.environ.get(f"PPC_BUILD_{game_id}", ROOT / "build" / "games" / game_id / "cmake")) / "runtime"
-        return iso, iso, runtime, [p for p in (iso, runtime / "ppcrun_native") if not p.exists()]
+        iso = Path(
+            os.environ.get(f"PPC_ISO_{game_id}") or discs().get(game_id, ROMS / game_id)
+        )
+        runtime = (
+            Path(
+                os.environ.get(
+                    f"PPC_BUILD_{game_id}", ROOT / "build" / "games" / game_id / "cmake"
+                )
+            )
+            / "runtime"
+        )
+        return (
+            iso,
+            iso,
+            runtime,
+            [p for p in (iso, runtime / "ppcrun_native") if not p.exists()],
+        )
     g = GAMES[game_id]
     iso = Path(os.environ.get(f"PPC_ISO_{game_id}", g["iso"]))
     build = Path(os.environ.get(f"PPC_BUILD_{game_id}", g["build"]))
@@ -83,7 +112,11 @@ def paths(game_id):
     if not dol.exists():
         dol = iso  # its main executable is read from it
     runtime = build / "runtime"
-    missing = [p for p in (iso, dol, runtime / "ppcrun", runtime / "ppcrun_native") if not p.exists()]
+    missing = [
+        p
+        for p in (iso, dol, runtime / "ppcrun", runtime / "ppcrun_native")
+        if not p.exists()
+    ]
     return iso, dol, runtime, missing
 
 
@@ -97,6 +130,9 @@ def save_result(game_id, kind, value):
     """Records a measure in docs/games.json, which the site and the README show."""
     path = ROOT / "docs" / "games.json"
     games = json.loads(path.read_text())
-    games.setdefault(game_id, {})[kind] = {"date": time.strftime("%Y-%m-%d"), "values": value}
+    games.setdefault(game_id, {})[kind] = {
+        "date": time.strftime("%Y-%m-%d"),
+        "values": value,
+    }
     path.write_text(json.dumps(games, indent=1, ensure_ascii=False) + "\n")
     readme.update()

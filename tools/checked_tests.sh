@@ -3,7 +3,8 @@
 #     tools/checked_tests.sh BUILD_DIR
 set -e
 cd "$(dirname "$0")/.."
-flags="-fsanitize=address,undefined -fno-sanitize-recover=all -fprofile-instr-generate -fcoverage-mapping"
+# function: a translated function is C, called from C++, whose types differ.
+flags="-fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -fprofile-instr-generate -fcoverage-mapping"
 # The 4 GiB the guest's memory is laid out in do not suit the address sanitizer: plain memory instead.
 cmake -S . -B "$1" -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="$flags -O1 -DPPC_MIRRORED_RAM=0" \
   -DCMAKE_CXX_FLAGS="$flags -O1 -DPPC_MIRRORED_RAM=0" >&2

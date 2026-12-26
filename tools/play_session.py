@@ -21,13 +21,17 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from games import CARDS, ROOT, is_wii, paths  # noqa: E402
+from games import CARDS, ROOT, is_wii, paths
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("game")
-    parser.add_argument("--from", dest="save", type=Path, help="memory card, or folder of Wii storage")
+    parser.add_argument(
+        "--from", dest="save", type=Path, help="memory card, or folder of Wii storage"
+    )
     args = parser.parse_args()
     iso, dol, runtime, missing = paths(args.game)
     if missing:
@@ -36,25 +40,52 @@ def main():
     suffix = "" if wii else ".raw"
     sessions = CARDS / args.game / "sessions"
     own = CARDS / "nand" if wii else CARDS / args.game / "MemoryCardA.raw"
-    save = args.save or max(sessions.glob(f"*/end{suffix}"), default=own)  # folders are named by date
+    save = args.save or max(
+        sessions.glob(f"*/end{suffix}"), default=own
+    )  # folders are named by date
     folder = sessions / time.strftime("%Y-%m-%d-%H%M%S")
     folder.mkdir(parents=True)
     start, end = folder / f"start{suffix}", folder / f"end{suffix}"
     if save.exists():
         for target in (start, end):
             shutil.copytree(save, target) if wii else shutil.copy(save, target)
-    commit = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    (folder / "route.txt").write_text(f"# Played on {folder.name}, commit {commit}.\ngame {args.game}\n"
-                                      + (f"card {start}\n" if save.exists() else "")
-                                      + "replay tape.txt\nreplay-end\ncapture end\n")
+    commit = subprocess.run(
+        ["git", "describe", "--always", "--dirty"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    (folder / "route.txt").write_text(
+        f"# Played on {folder.name}, commit {commit}.\ngame {args.game}\n"
+        + (f"card {start}\n" if save.exists() else "")
+        + "replay tape.txt\nreplay-end\ncapture end\n"
+    )
     print(folder, flush=True)
     with open(folder / "log.txt", "w") as log:
-        code = subprocess.run([runtime / "ppcrun_native", dol, "--disc", iso, "--render", "--record", folder / "tape.txt",
-                               "--frame-times", folder / "frame-times.txt", "--nand" if wii else "--memcard", end],
-                              stdout=subprocess.DEVNULL, stderr=log).returncode
+        code = subprocess.run(
+            [
+                runtime / "ppcrun_native",
+                dol,
+                "--disc",
+                iso,
+                "--render",
+                "--record",
+                folder / "tape.txt",
+                "--frame-times",
+                folder / "frame-times.txt",
+                "--nand" if wii else "--memcard",
+                end,
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=log,
+            check=False,
+        ).returncode
     times = sorted(float(t) for t in (folder / "frame-times.txt").read_text().split())
-    print(f"exit code {code}; {sum(times) / 60000:.1f} minutes, frame times: median {times[len(times) // 2]:.1f} ms, "
-          f"99th percentile {times[len(times) * 99 // 100]:.1f} ms, longest {times[-1]:.0f} ms")
+    print(
+        f"exit code {code}; {sum(times) / 60000:.1f} minutes, frame times: median {times[len(times) // 2]:.1f} ms, "
+        f"99th percentile {times[len(times) * 99 // 100]:.1f} ms, longest {times[-1]:.0f} ms"
+    )
 
 
 if __name__ == "__main__":

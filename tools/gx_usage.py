@@ -1,8 +1,10 @@
 """Static survey of how a GameCube DOL talks to the GPU FIFO (write-gather pipe at 0xCC008000)."""
+
 import argparse
 import json
 import struct
 from collections import Counter
+from pathlib import Path
 
 WGPIPE_HI = 0xCC01  # lis rX, 0xCC01 ; then stores at -0x8000(rX) hit 0xCC008000
 
@@ -13,7 +15,7 @@ def text_sections(dol: bytes):
     sizes = struct.unpack(">7I", dol[0x90:0xAC])
     for o, a, s in zip(offs, addrs, sizes):
         if s:
-            yield a, dol[o:o + s]
+            yield a, dol[o : o + s]
 
 
 def function_starts(words):
@@ -30,12 +32,12 @@ def main():
     p.add_argument("dol")
     p.add_argument("--json", help="write per-function counts here")
     args = p.parse_args()
-    dol = open(args.dol, "rb").read()
+    dol = Path(args.dol).read_bytes()
 
     words = []
     for base, data in text_sections(dol):
         for i in range(0, len(data) - 3, 4):
-            words.append((base + i, struct.unpack(">I", data[i:i + 4])[0]))
+            words.append((base + i, struct.unpack(">I", data[i : i + 4])[0]))
 
     starts = function_starts(words)
     import bisect
@@ -72,7 +74,9 @@ def main():
     for f, n in by_func.most_common(15):
         print(f"  {f:#010x}  {n}")
     if args.json:
-        json.dump({f"{f:#010x}": n for f, n in by_func.items()}, open(args.json, "w"), indent=1)
+        Path(args.json).write_text(
+            json.dumps({f"{f:#010x}": n for f, n in by_func.items()}, indent=1)
+        )
 
 
 if __name__ == "__main__":

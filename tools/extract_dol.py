@@ -12,6 +12,7 @@ The opcode counts are raw statistics over the DOL text sections, NOT a
 disassembly: treat them as orders of magnitude, with some false positives.
 Only raw .iso images are supported (not RVZ / NKit / CISO): convert them first.
 """
+
 import argparse
 import collections
 import json
@@ -30,13 +31,15 @@ def parse_dol_header(d):
     sections = []
     for i in range(18):
         if sz[i]:
-            sections.append({
-                "kind": "text" if i < 7 else "data",
-                "index": i if i < 7 else i - 7,
-                "file_offset": tf[i],
-                "address": ad[i],
-                "size": sz[i],
-            })
+            sections.append(
+                {
+                    "kind": "text" if i < 7 else "data",
+                    "index": i if i < 7 else i - 7,
+                    "file_offset": tf[i],
+                    "address": ad[i],
+                    "size": sz[i],
+                }
+            )
     dol_size = max(s["file_offset"] + s["size"] for s in sections)
     return sections, bss_addr, bss_size, entry, dol_size
 
@@ -45,8 +48,8 @@ def code_stats(dol, sections):
     words = []
     for s in sections:
         if s["kind"] == "text":
-            seg = dol[s["file_offset"]:s["file_offset"] + s["size"]]
-            words += struct.unpack(">%dI" % (len(seg) // 4), seg)
+            seg = dol[s["file_offset"] : s["file_offset"] + s["size"]]
+            words += struct.unpack(f">{len(seg) // 4}I", seg)
 
     def spr(w):
         return (((w >> 11) & 0x1F) << 5) | ((w >> 16) & 0x1F)
@@ -60,8 +63,10 @@ def code_stats(dol, sections):
         "psq_load_store": sum(1 for w in words if (w >> 26) in (56, 57, 60, 61)),
         "fp_arith_59_63": sum(1 for w in words if (w >> 26) in (59, 63)),
         "mtspr_gqr": sum(
-            1 for w in words
-            if (w >> 26) == 31 and ((w >> 1) & 0x3FF) == 467 and 912 <= spr(w) <= 919),
+            1
+            for w in words
+            if (w >> 26) == 31 and ((w >> 1) & 0x3FF) == 467 and 912 <= spr(w) <= 919
+        ),
         "sc_likely_false_positive": sum(1 for w in words if w == 0x44000002),
     }
 
@@ -72,14 +77,14 @@ def parse_fst(fst):
 
     def name(o):
         end = fst.index(b"\0", names_off + o)
-        return fst[names_off + o:end].decode("shift-jis", "replace")
+        return fst[names_off + o : end].decode("shift-jis", "replace")
 
     files = []
     dirstack = [(0, n, "")]
     for i in range(1, n):
         is_dir = fst[i * 12]
-        name_off = struct.unpack(">I", b"\0" + fst[i * 12 + 1:i * 12 + 4])[0]
-        a, b = struct.unpack(">II", fst[i * 12 + 4:i * 12 + 12])
+        name_off = struct.unpack(">I", b"\0" + fst[i * 12 + 1 : i * 12 + 4])[0]
+        a, b = struct.unpack(">II", fst[i * 12 + 4 : i * 12 + 12])
         while dirstack and i >= dirstack[-1][1]:
             dirstack.pop()
         parent = dirstack[-1][2] if dirstack else ""
@@ -92,7 +97,9 @@ def parse_fst(fst):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("iso")
     ap.add_argument("--out", default="build")
     ap.add_argument("--list-files", action="store_true")
@@ -102,7 +109,9 @@ def main():
         h = f.read(0x440)
         magic = struct.unpack(">I", h[0x1C:0x20])[0]
         if magic != GC_MAGIC:
-            sys.exit("Not a raw GameCube ISO (GC magic missing). RVZ/NKit/CISO must be converted first.")
+            sys.exit(
+                "Not a raw GameCube ISO (GC magic missing). RVZ/NKit/CISO must be converted first."
+            )
         game_id = h[0:6].decode("ascii", "replace")
         title = h[0x20:0x60].split(b"\0")[0].decode("ascii", "replace")
         dol_off, fst_off, fst_size, _ = struct.unpack(">IIII", h[0x420:0x430])
@@ -127,7 +136,11 @@ def main():
         e = os.path.splitext(x["path"])[1].lower()
         by_ext[e] += 1
         bytes_by_ext[e] += x["size"]
-    exec_like = [x["path"] for x in files if x["path"].lower().endswith((".rel", ".dol", ".rso", ".sel"))]
+    exec_like = [
+        x["path"]
+        for x in files
+        if x["path"].lower().endswith((".rel", ".dol", ".rso", ".sel"))
+    ]
 
     report = {
         "game_id": game_id,
@@ -151,7 +164,9 @@ def main():
 
     print(f"{game_id} - {title}")
     print(f"DOL: {dol_size} bytes -> {dol_path} (entry {entry:#010x})")
-    print(f"FST: {len(files)} files; executable-like files besides the main DOL: {exec_like or 'none'}")
+    print(
+        f"FST: {len(files)} files; executable-like files besides the main DOL: {exec_like or 'none'}"
+    )
     for k, v in report["code_stats"].items():
         print(f"  {k}: {v}")
     if args.list_files:
