@@ -77,6 +77,7 @@ class Gx {
  private:
   // Decodes one command at `p` (at most `n` bytes); returns its size, or 0 if it is not complete yet.
   size_t command(const uint8_t* p, size_t n);
+  size_t decode(const uint8_t* p, size_t n);
   void display_list(uint32_t addr, uint32_t size);
   void bp_write(uint32_t value);
   uint32_t cp32(uint32_t off) const;

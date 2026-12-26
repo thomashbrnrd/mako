@@ -33,7 +33,11 @@ namespace fifo = aurora::gx::fifo;
 
 namespace {
 
-uint32_t be32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3]; }
+uint32_t be32(const uint8_t* p) {
+  uint32_t v;
+  std::memcpy(&v, p, 4);
+  return __builtin_bswap32(v);
+}
 
 void log_callback(AuroraLogLevel level, const char* module, const char* message, unsigned int) {
   if (level < (std::getenv("PPC_AURORA_DEBUG") ? LOG_DEBUG : LOG_WARNING)) return;

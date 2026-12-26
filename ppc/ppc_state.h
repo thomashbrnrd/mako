@@ -47,12 +47,14 @@ typedef struct PPCHost {
   void (*icache_invalidate)(PPCState* s, uint32_t addr);
 } PPCHost;
 
-/* Gather pipe: stores to 0xCC008000, handed over in 32-byte bursts. */
+/* Gather pipe: stores to 0xCC008000. The console sends them in 32-byte bursts; here they go together, at the latest when
+ * the game next looks at the clock or at the hardware, which cannot tell the difference. */
 #define PPC_PIPE_BASE 0xCC008000u
+#define PPC_PIPE_SIZE 1024u
 typedef struct PPCPipe {
-  uint8_t data[40];
+  uint8_t data[PPC_PIPE_SIZE + 8];
   uint32_t len;
-  void (*burst)(void* user); /* takes the first 32 bytes */
+  void (*burst)(void* user); /* takes the whole 32-byte bursts, and leaves the rest at the front */
   void* user;
 } PPCPipe;
 
@@ -240,21 +242,15 @@ PPC_SEM void ppc_write64(PPCState* s, uint32_t ea, uint64_t v) {
   memcpy(ram + p, &v, 8);
 }
 
-/* Whether the pipe now holds a whole burst. */
+/* Whether the pipe is full. */
 static inline int ppc_pipe_append(PPCPipe* pipe, uint32_t v, int size) {
   v = __builtin_bswap32(v << (32 - 8 * size));
   memcpy(pipe->data + pipe->len, &v, 4);
-  return (pipe->len += (uint32_t)size) >= 32;
-}
-
-static inline void ppc_pipe_burst(PPCPipe* pipe) {
-  pipe->burst(pipe->user);
-  pipe->len -= 32;
-  memcpy(pipe->data, pipe->data + 32, 4);
+  return (pipe->len += (uint32_t)size) >= PPC_PIPE_SIZE;
 }
 
 static inline void ppc_pipe_store(PPCPipe* pipe, uint32_t v, int size) {
-  if (ppc_pipe_append(pipe, v, size)) ppc_pipe_burst(pipe);
+  if (ppc_pipe_append(pipe, v, size)) pipe->burst(pipe->user);
 }
 
 #ifdef __cplusplus

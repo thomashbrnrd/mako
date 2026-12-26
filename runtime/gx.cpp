@@ -29,7 +29,13 @@ enum : uint32_t { kBpDrawDone = 0x45, kBpToken = 0x47, kBpTokenInt = 0x48 };
 // LOAD_CP_REG registers: vertex descriptor (VCD) and attribute tables (VAT A/B/C, one per vertex format).
 enum : uint32_t { kCpVcdLo = 0x50, kCpVcdHi = 0x60, kCpVatA = 0x70, kCpVatB = 0x80, kCpVatC = 0x90 };
 
-uint32_t be32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3]; }
+const bool g_trace = std::getenv("PPC_TRACE_GX") != nullptr;
+
+uint32_t be32(const uint8_t* p) {
+  uint32_t v;
+  std::memcpy(&v, p, 4);
+  return __builtin_bswap32(v);
+}
 
 uint32_t component_size(uint32_t format) { return format <= 1 ? 1 : format <= 3 ? 2 : 4; }
 
@@ -62,6 +68,16 @@ void Gx::set_cp32(uint32_t off, uint32_t value) {
 
 uint32_t Gx::read_pointer() const {
   return pending_chunks_.empty() ? cp32(kCpWrite) : pending_chunks_.front() + uint32_t(chunk_offset_);
+}
+
+// Writing a state register the value it holds changes nothing: games resend most of their state for each material
+// (Mario Kart: 60 % of the BP writes). Told apart here, before the full decoder and its cost.
+inline size_t Gx::command(const uint8_t* p, size_t n) {
+  if (n >= 5 && p[0] == 0x61 && !bp_masked_ && !g_trace && !desynced_) {
+    const uint32_t value = be32(p + 1);
+    if (bp_sent_[value >> 24] == value) return 5;
+  }
+  return decode(p, n);
 }
 
 // Decodes what the CPU has written, while reading is enabled and linked, up to the FIFO breakpoint
@@ -185,7 +201,7 @@ void Gx::fifo_written(const uint8_t* bytes, size_t count, uint32_t addr, uint64_
   uint32_t next = addr + uint32_t(count);
   if (next >= (end & 0x1FFFFFE0)) next = cp32(0x20);
   set_cp32(kCpWrite, next);
-  pending_chunks_.push_back(addr & 0x1FFFFFE0);
+  for (uint32_t at = 0; at < count; at += kChunk) pending_chunks_.push_back((addr & 0x1FFFFFE0) + at);
   if (tail_ + count > pending_.size()) pending_.resize(pending_.size() * 2 + count);
   std::memcpy(pending_.data() + tail_, bytes, count);
   tail_ += count;
@@ -213,8 +229,6 @@ uint64_t hash_bytes(const uint8_t* p, size_t n) {
   std::memcpy(w, p, n);
   return mix(w[0] ^ 0xE7037ED1A0B428DBull, w[1] ^ h);
 }
-
-const bool g_trace = std::getenv("PPC_TRACE_GX") != nullptr;
 
 }  // namespace
 
@@ -408,17 +422,14 @@ uint32_t Gx::vertex_size(uint32_t vat) {
   return vertex_sizes_[vat];
 }
 
-size_t Gx::command(const uint8_t* p, size_t n) {
+size_t Gx::decode(const uint8_t* p, size_t n) {
   if (!n || desynced_) return 0;
   const uint8_t op = p[0];
   size_t size;
-  // Writing a state register the value it holds changes nothing: games resend most of their state for each material
-  // (Mario Kart: 60 % of the BP writes). Registers that act when written always go through: draw done and tokens,
-  // copies, palette loads, cache invalidation, the write mask and the write it applies to, and texture addresses
-  // (the texels may have changed).
+  // Registers that act when written always go through: draw done and tokens, copies, palette loads, cache
+  // invalidation, the write mask and the write it applies to, and texture addresses (the texels may have changed).
   if (op == 0x61 && n >= 5 && !g_trace) {
     const uint32_t value = be32(p + 1), reg = value >> 24;
-    if (bp_sent_[reg] == value && !bp_masked_) return 5;
     const bool state = reg <= 0x43 || reg == 0x59 || (reg >= 0x80 && reg < 0x94) || (reg >= 0xA0 && reg < 0xB4) ||
                        (reg >= 0xC0 && reg < 0xFE);
     bp_sent_[reg] = state && !bp_masked_ ? value : ~value;  // ~value: another register's, never matched

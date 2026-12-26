@@ -116,7 +116,7 @@ extern "C" [[gnu::used]] void RARE_CALL_BODY(ppc_write_elsewhere)(PPCState* s, u
 
 extern "C" PPC_RARE_CALL void ppc_rare_pipe_burst(PPCPipe* pipe);
 RARE_CALL_OVER(ppc_rare_pipe_burst);
-extern "C" [[gnu::used]] void RARE_CALL_BODY(ppc_rare_pipe_burst)(PPCPipe* pipe) { ppc_pipe_burst(pipe); }
+extern "C" [[gnu::used]] void RARE_CALL_BODY(ppc_rare_pipe_burst)(PPCPipe* pipe) { pipe->burst(pipe->user); }
 
 namespace {
 

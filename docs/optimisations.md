@@ -193,6 +193,21 @@ Instructions par image, nous / Dolphin : Tennis 38 / 45, Four Swords 44 → 41 /
 Combats et matchs ne sont pas les mêmes des deux côtés (hasard, adversaires) : Brawl passe de 30,7 à 32,7 parce que le combat a changé (personnage invoqué, caméra
 reculée) ; seuls des écarts nets, au-delà de 7 %, y veulent dire quelque chose.
 
+### Twilight Princess et Melee (2026-12-26)
+Quatre gaspillages, tous génériques : Twilight Princess 73 → 63,9 (Dolphin 65,2), Melee 27,5 → 23,7 (Dolphin 26,7, de 25,2 à 27,9
+selon le passage) ; trois passages chacun. À surveiller : la pire image de Twilight Princess, 50 ms contre 39 chez Dolphin (p99 meilleur chez nous, 35 contre 38).
+- **Points sûrs tranquilles** (`quiet_until_`, `runtime/hw.cpp`) : une boucle d'attente qui travaille interroge le matériel des milliers de fois par image (15 % du
+  fil principal de Melee). On retient l'heure du prochain événement ; avant elle, et tant que personne ne touche au matériel, la réponse est « rien ».
+- **Commandes GX par paquets** (`PPC_PIPE_SIZE`) : elles partaient par 32 octets comme sur la console. Elles partent ensemble, au plus tard quand le jeu regarde
+  l'horloge ou le matériel (`Hardware::sync`) : il ne peut pas voir la différence.
+- **Description d'un pipeline** (Aurora) : ~2,5 Ko remis à zéro, recopiés et hachés à chaque changement d'état, pour 16 étages TEV quand le jeu en utilise 2 ou 3. Seuls les
+  étages utilisés sont touchés ; ce que le shader lit (`ShaderInfo`) est gardé par pipeline ; les uniformes (3,8 Mo par image) sont écrits directement à leur place.
+- **Écritures BP redondantes** : reconnues avant d'entrer dans le décodeur complet, dont le prologue coûtait plus que le travail.
+
+Preuve d'équivalence : journal matériel (1,5 M d'accès, horloge comprise) et son identiques à l'octet près, avant et après, sur Fire Emblem et Mario Kart.
+Écarté : ne pas renvoyer des uniformes identiques (5 % seulement le sont). Reste, si besoin : 30 matrices par tracé, presque toutes inutilisées, et le coût de Dawn par
+tracé (~10 000 instructions, un tiers du total de Twilight Princess).
+
 ## Pistes, par gain attendu
 
 | # | Piste | Gain attendu | Coût | Quand |

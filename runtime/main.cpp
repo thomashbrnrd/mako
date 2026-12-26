@@ -185,7 +185,7 @@ void host_spr_written(PPCState* s, uint32_t spr) {
   if (spr == PPC_SPR_DEC) g_run.hw->set_decrementer(s->spr[PPC_SPR_DEC]);
   if (spr == PPC_SPR_DMAL) locked_cache_dma(s);
   if (spr == PPC_SPR_SRR0) g_run.hw->context_loaded();  // only OSLoadContext writes it
-  if (spr == PPC_SPR_WPAR) g_run.hw->pipe()->len = 0;  // drops the bytes short of a burst
+  if (spr == PPC_SPR_WPAR) g_run.hw->reset_pipe();
 }
 
 // Interpreter only: takes a pending exception before the instruction at s->pc.

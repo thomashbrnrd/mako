@@ -30,6 +30,7 @@ class Hardware {
   void write(uint32_t addr, uint32_t value, int size);
 
   uint64_t read_timebase();
+  void reset_pipe();      // drops the bytes short of a burst
   void context_loaded();  // switch to another thread, or return from an interrupt
   uint64_t now() const { return now_; }
   uint32_t decrementer() const;
@@ -84,6 +85,10 @@ class Hardware {
   uint64_t aid_block_ticks() const;
   void write_ai(uint32_t reg, uint32_t value);
   void flush_pipe();
+  // Before the clock or a register is looked at: the GPU has all that was written before.
+  void sync() {
+    if (pipe_.len >= kBurst) flush_pipe();
+  }
 
   uint8_t* ram_;
   uint64_t ticks_per_second_ = 40500000;  // timebase: bus clock / 4
@@ -103,6 +108,7 @@ class Hardware {
   uint32_t ai_base_ = 0;  // sample counter when ai_start_ was taken
   uint64_t ai_start_ = 0;
   bool ai_polled_ = false;
+  uint64_t quiet_until_ = 0;  // no interrupt is pending, and none can be before then unless the hardware is touched
   bool found_no_work_ = false;  // the last safe point was the head of an endless loop
   uint64_t aid_end_ = UINT64_MAX;  // end of the audio DMA block being played
   AudioSink audio_sink_;

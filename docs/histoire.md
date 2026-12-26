@@ -41,6 +41,8 @@ Instructions par image (en millions), même scène des deux côtés ; Dolphin en
 | Brawl, combat | 66,9 → 38,3 → 37,3 → 30,7 (30,1 puis 32,6) : à égalité |
 | Radiant Dawn, carte | 40,8 → 25,2 (29,4) |
 | Radiant Dawn, combat | 40,1 → 25,2 (30,8) |
+| Twilight Princess, scène | 93 → 72,9 → 63,9 (65,2) |
+| Melee, combat | 32 → 27,5 → 23,7 (26,7) |
 
 ## Le code que le jeu charge en jouant (26 déc.)
 Mario Tennis décompresse du code pendant la partie : il restait interprété, et Mako était 2,6 fois plus lourd que Dolphin. Mako retient désormais ce code en jouant,

@@ -34,6 +34,8 @@ constexpr uint16_t kDiInt = 0x8000, kDiEnable = 0x1000;
 // Hardware registers are 16-bit; a 32-bit access covers two of them, high half first.
 // The Wii has its own at 0xCD000000 (and 0xCD800000), and moved some of the GameCube's there, at the same offsets.
 uint32_t Hardware::read(uint32_t addr, int size) {
+  sync();
+  quiet_until_ = 0;
   if (addr >> 24 == 0xCD) {
     if ((addr & 0xFFF000) == 0x006000) return read(addr - 0x01000000, size);
     return ios_ && size == 4 ? ios_->read32(addr & 0x7FFFFF) : 0;
@@ -46,14 +48,15 @@ uint32_t Hardware::read(uint32_t addr, int size) {
 }
 
 void Hardware::write(uint32_t addr, uint32_t value, int size) {
+  if ((addr & 0xFFFFF000) == PPC_PIPE_BASE) return ppc_pipe_store(&pipe_, value, size);
+  sync();
+  quiet_until_ = 0;
   if (addr >> 24 == 0xCD) {
     if ((addr & 0xFFF000) == 0x006000) return write(addr - 0x01000000, value, size);
     if (ios_ && size == 4) ios_->write32(addr & 0x7FFFFF, value, now_);
     return;
   }
-  if ((addr & 0xFFFFF000) == 0xCC008000) {
-    ppc_pipe_store(&pipe_, value, size);
-  } else if ((addr & 0xFFFFFF00) == 0xCC006400 && size == 4) {
+  if ((addr & 0xFFFFFF00) == 0xCC006400 && size == 4) {
     si_.write32(addr & 0xFF, value, now_);
   } else if ((addr & 0xFFFFFFC0) == 0xCC006800 && size == 4) {
     exi_.write32(addr & 0x3F, value);
@@ -215,12 +218,23 @@ void Hardware::flush_pipe() {
   auto reg32 = [&](uint32_t off) { return uint32_t(pi_[off / 2]) << 16 | pi_[off / 2 + 1]; };
   const uint32_t base = reg32(kPiFifoBase) & 0x1FFFFFE0, end = reg32(kPiFifoEnd) & 0x1FFFFFE0;
   uint32_t write = reg32(kPiFifoWrite);
-  const uint32_t ptr = write & (fifo_wrap_ - 32);
-  if (ppc_is_ram(ptr, kBurst)) std::memcpy(ram_ + ptr, pipe_.data, kBurst);
-  write = ptr == end ? base | fifo_wrap_ : (write & fifo_wrap_) | (ptr + kBurst);
-  pi_[kPiFifoWrite / 2] = uint16_t(write >> 16);
-  pi_[kPiFifoWrite / 2 + 1] = uint16_t(write);
-  gx_.fifo_written(pipe_.data, kBurst, ptr, now_ + ticks_per_second_ / kGpuDelaysPerSecond);
+  const uint32_t whole = pipe_.len & ~(kBurst - 1);
+  for (uint32_t done = 0, count; done < whole; done += count) {
+    const uint32_t ptr = write & (fifo_wrap_ - 32);
+    count = ptr <= end ? std::min(whole - done, end + kBurst - ptr) : whole - done;  // up to where the FIFO wraps
+    if (ppc_is_ram(ptr, count)) std::memcpy(ram_ + ptr, pipe_.data + done, count);
+    write = ptr + count == end + kBurst ? base | fifo_wrap_ : (write & fifo_wrap_) | (ptr + count);
+    pi_[kPiFifoWrite / 2] = uint16_t(write >> 16);
+    pi_[kPiFifoWrite / 2 + 1] = uint16_t(write);
+    gx_.fifo_written(pipe_.data + done, count, ptr, now_ + ticks_per_second_ / kGpuDelaysPerSecond);
+  }
+  std::memmove(pipe_.data, pipe_.data + whole, pipe_.len -= whole);
+  quiet_until_ = 0;
+}
+
+void Hardware::reset_pipe() {
+  sync();
+  pipe_.len = 0;
 }
 
 void Hardware::pace() {
@@ -237,9 +251,13 @@ void Hardware::pace() {
   std::this_thread::sleep_until(due);
 }
 
-void Hardware::context_loaded() { now_ += kContextLoadTicks; }
+void Hardware::context_loaded() {
+  sync();
+  now_ += kContextLoadTicks;
+}
 
 uint64_t Hardware::read_timebase() {
+  sync();
   now_ += kTimebaseReadTicks;
   run_events();
   return now_;
@@ -251,6 +269,7 @@ void Hardware::set_decrementer(uint32_t value) {
   dec_value_ = value;
   dec_base_ = now_;
   dec_armed_ = !(value & 0x80000000);
+  quiet_until_ = 0;
 }
 
 uint64_t Hardware::decrementer_event() const { return dec_armed_ ? dec_base_ + dec_value_ + 1 : UINT64_MAX; }
@@ -260,6 +279,8 @@ uint64_t Hardware::next_event() const {
 }
 
 void Hardware::run_events() {
+  if (now_ < quiet_until_) return;
+  quiet_until_ = 0;
   while (field_start_ + field_ticks_ <= now_) {
     field_start_ += field_ticks_;
     ++field_count_;
@@ -290,6 +311,11 @@ void Hardware::run_events() {
 uint32_t Hardware::pending_exception(const PPCState* s, Wait loop) {
   const bool idle = loop == Wait::kIdle || (loop == Wait::kEndless && found_no_work_);
   found_no_work_ = loop == Wait::kEndless;
+  sync();
+  if (!idle) {
+    now_ += kSafePointTicks;
+    if (now_ < quiet_until_) return 0;
+  }
   // An interrupt already pending is taken before any time passes.
   const bool wait = idle && !((s->msr & 0x8000) && ((interrupt_cause() & pi_[0x06 / 2]) || dec_pending_));
   if (wait) {
@@ -300,13 +326,13 @@ uint32_t Hardware::pending_exception(const PPCState* s, Wait loop) {
       next = std::min(next, ai_start_ + (uint64_t(ai_samples() - ai_base_ + 1) * ticks_per_second_ + rate - 1) / rate);
     }
     now_ = std::max(now_, next);
-  } else if (!idle) {
-    now_ += kSafePointTicks;
   }
   ai_polled_ = false;
   run_events();
+  const bool interrupt = interrupt_cause() & pi_[0x06 / 2];
+  if (!interrupt && !dec_pending_ && !idle) quiet_until_ = next_event();
   if (!(s->msr & 0x8000)) return 0;  // MSR[EE]
-  if (interrupt_cause() & pi_[0x06 / 2]) return 0x500;
+  if (interrupt) return 0x500;
   if (dec_pending_) {
     dec_pending_ = false;
     return 0x900;
