@@ -6,6 +6,8 @@ on:
     branches: [main, mako-windows]
     paths: &files
       - .github/workflows/mako.yml
+      - compiler/**
+      - docs/games.json
       - docs/install.md
       - launcher/**
       - ppc/ppc_state.h
@@ -100,9 +102,46 @@ jobs:
           name: pictures
           path: pictures
 
+  installer:  # what Mako downloads to install games: our compiler, the recompiler and the engine
+    runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: 15.0
+      AURORA_DIR: ${{ github.workspace }}/aurora
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with:
+          path: |
+            llvm
+            llvm-build
+          key: installer-llvm-${{ hashFiles('compiler/get_llvm.sh', 'compiler/build.sh') }}
+      - run: |
+          command -v ninja || brew install ninja
+          [ -d llvm ] || compiler/get_llvm.sh llvm
+          compiler/build.sh llvm llvm-build
+          tools/get_aurora.sh aurora
+          git clone -q --depth 1 https://github.com/microsoft/vcpkg vcpkg && vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          VCPKG_ROOT=$PWD/vcpkg launcher/installer.sh llvm-build/bin/mako-cc build Installer
+      - name: Check that it needs nothing but macOS 15
+        run: |
+          for file in ppcrecomp mako-cc game.dylib; do
+            otool -L "Installer/$file" && vtool -show-build "Installer/$file" | grep minos
+            ! otool -L "Installer/$file" | tail -n +2 | grep -vE '^\s(/usr/lib/|/System/|@rpath/game)'
+            vtool -show-build "Installer/$file" | grep -q 'minos 15.0'
+          done
+      - name: Install our demo disc with it
+        run: |
+          python3 tests/demo_disc.py demo && Installer/ppcrecomp emit demo/demo.dol demo/gen
+          Installer/mako-cc Installer/mako-cc-files demo/gen demo/game.dylib && ls -l demo/game.dylib
+      - run: tar -C Installer -cJf Mako-Installer-Mac.tar.xz . && ls -lh Mako-Installer-Mac.tar.xz
+      - uses: actions/upload-artifact@v5
+        with:
+          name: installer
+          path: Mako-Installer-Mac.tar.xz
+
   publish:
     if: inputs.publish
-    needs: [version, build]
+    needs: [version, build, installer]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -114,7 +153,7 @@ jobs:
       - run: |  # the same names each time, for the links of docs/install.md
           mv Mako-*.dmg Mako-Mac.dmg
           mv Mako-*.zip Mako-Windows.zip
-          gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+          gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip Mako-Installer-Mac.tar.xz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"  # for docs/changelog.html
         env:
           GH_TOKEN: ${{ github.token }}
