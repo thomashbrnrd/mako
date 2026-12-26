@@ -45,11 +45,12 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   n'apparaît qu'une fois. `disc.cpp` réutilise `recomp/src/disc.cpp` et `runtime/banner.cpp`.
 - **Installer un jeu** (essai du 2026-12-26, branche `install-game`, Mac ; écrans choisis avec l'utilisateur) : pour un jeu vérifié, un seul bouton, « Install », qui devient
   « Start » ; la progression fait le tour du bouton, et un second appui arrête tout. Pas de « Start » avant : ces jeux n'ont jamais besoin de Dolphin. « Native » est un badge, pas un bouton.
-  - `Installer/` (fait par `installer.sh`) contient `ppcrecomp`, `mako-cc`, le moteur commun, la liste des jeux proposés (`games.txt` : « Playable », GameCube) et leur `version`. Sans ce
-    dossier, rien n'est proposé. Le jeu fini est dans `Installed/<ID>-<version>.dylib` : une autre version du moteur, et il est à réinstaller. Un build de `Native/` passe devant.
+  - `Installer/` contient `ppcrecomp`, `mako-cc`, le moteur commun et leur `version`. Fait par `installer.sh` sur GitHub (`mako.yml`, sans rien de Homebrew), joint à chaque version de Mako
+    (`Mako-Installer-Mac.tar.xz`), téléchargé au premier « Install » : les 40 premiers % de l'anneau. Jeux proposés : « Playable » et GameCube dans `docs/games.json`, lus à la construction de Mako.
+  - Le jeu fini est dans `Installed/<ID>-<version>.dylib` : une autre version du moteur, et il est à réinstaller. Un build de `Native/` passe devant.
   - `tend_installs` : une installation à la fois, les autres attendent ; aucune pendant une partie (elle repart de zéro après). Échec : message, puis « Start » avec Dolphin jusqu'au prochain lancement.
   - Mesuré sur M4 : Double Dash en 30 s environ, menu fluide pendant ce temps (99 % des images en 19 ms ou moins) ; une priorité réduite n'apporte rien et double presque la durée.
-  - Reste : télécharger `Installer/` au premier « Install » (100 Mo, dont 94 pour `mako-cc`), sans les bibliothèques Homebrew du moteur ; les jeux Wii (modules) ; désinstaller ; Windows.
+  - Reste : renouveler `Installer/` quand Mako change de version (aujourd'hui, le premier téléchargé reste) ; les jeux Wii (modules) ; désinstaller ; Windows.
 - **Moteur** (un éclair sur la vignette d'un jeu natif ; un badge « Native » sur son écran ; rien pour les autres) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
   (`disc`, sinon celui de la bibliothèque) ; sinon Dolphin. `register_native.py` y met des liens pour les jeux « Playable » de `docs/games.json` :
   à relancer quand un état change. Le lanceur ne dit pas au joueur quel moteur tourne.
