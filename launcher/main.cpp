@@ -151,7 +151,7 @@ static fs::path native_game(const std::string& id) {
   return native / (fs::exists(native / "game.dylib") ? "game.dylib" : "game");
 }
 
-// Gathered by installer.sh: what installs games, and the engine that plays them all.
+// What installs games, and the engine that plays them all: made by installer.sh, downloaded for the first game installed.
 static fs::path installer(const char* file) { return data / "Installer" / file; }
 
 // The code of a game that Mako installed, for this very engine.
@@ -173,7 +173,7 @@ static std::vector<std::string> not_installed;  // it failed: Dolphin runs them,
 
 static bool can_install(const std::string& id, const Game& game) {
   return !is_native(id, game) && std::ranges::find(not_installed, id) == not_installed.end() && game.native_readable &&
-         read_file(installer("games.txt")).find(id) != std::string::npos;
+         std::string_view(INSTALLABLE).find(id) != std::string_view::npos;
 }
 
 // The one the player showed, or the one the system finds.
@@ -234,18 +234,19 @@ static void add_folder() {
 
 static std::shared_ptr<std::atomic<bool>> wanted;  // false once the player cancels
 
-// Downloads a file, and hands it over.
-static bool install(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, bool (*place)(const fs::path&)) {
+static bool download(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, void (*tell)(int percent)) {
   int told = -1;
   const std::string body = fetch(address, [&](double done) {
-    if (const int percent = int(100 * done); percent != told)
-      shell::on_main([percent] { send("installing:" + std::to_string(percent)); }), told = percent;
+    if (const int percent = int(100 * done); percent != told) shell::on_main([percent, tell] { tell(percent); }), told = percent;
     return wanted.load();
   });
-  if (body.empty()) return false;
+  return !body.empty() && bool(std::ofstream(file, std::ios::binary) << body);
+}
+
+// Downloads a file, and hands it over.
+static bool install(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, bool (*place)(const fs::path&)) {
+  const bool placed = download(address, file, wanted, [](int percent) { send("installing:" + std::to_string(percent)); }) && place(file);
   std::error_code error;
-  const bool written = bool(std::ofstream(file, std::ios::binary) << body);  // closed before it is read
-  const bool placed = written && place(file);
   fs::remove(file, error);
   return placed;
 }
@@ -651,10 +652,11 @@ static void watch_game() {
 
 static struct {
   std::vector<std::string> games;  // the first one is under way
-  SDL_Process* process = nullptr;
-  bool compiling;
-  uint64_t size;  // of the code to compile
-  int percent;
+  enum { Nothing, Downloading, Unpacking, Translating, Compiling } step;
+  SDL_Process* process;                         // at any step but the download
+  std::shared_ptr<std::atomic<bool>> download;  // false once nobody wants it
+  uint64_t size;                                // of the code to compile
+  int start, percent;                           // where the compilation starts, and how far all of it is
 } installs;
 
 static fs::path workshop() { return data / "Installing"; }
@@ -665,7 +667,12 @@ static void send_installs() {
   send("installs:{" + list + "}");
 }
 
-static bool run_installer(const std::vector<std::string>& words) {
+static void tell_install(int percent) {
+  if (percent != installs.percent) installs.percent = percent, send_installs();
+}
+
+static bool run_step(decltype(installs.step) step, const std::vector<std::string>& words) {
+  installs.step = step;
   std::vector<const char*> arguments;
   for (const auto& word : words) arguments.push_back(word.c_str());
   arguments.push_back(nullptr);
@@ -673,13 +680,16 @@ static bool run_installer(const std::vector<std::string>& words) {
 }
 
 static void drop_install() {
+  if (installs.download) *installs.download = false;
   if (installs.process) {
     SDL_KillProcess(installs.process, true);
     SDL_WaitProcess(installs.process, true, nullptr);
     SDL_DestroyProcess(installs.process);
   }
+  installs.download = nullptr;
   installs.process = nullptr;
-  installs.percent = 0;
+  installs.step = installs.Nothing;
+  installs.start = installs.percent = 0;
   std::error_code error;
   fs::remove_all(workshop(), error);
 }
@@ -714,36 +724,70 @@ static int compiled() {
   std::error_code error;
   for (const auto& entry : fs::directory_iterator(workshop() / "code", error))
     if (fs::exists(workshop() / "game.dylib.objects" / (entry.path().filename().string() + ".o"))) done += entry.file_size(error);
-  return installs.size ? int(std::min<uint64_t>(99, 100 * done / installs.size)) : 0;
+  return installs.size ? int(std::min<uint64_t>(99, installs.start + (100 - installs.start) * done / installs.size)) : installs.start;
+}
+
+static fs::path installer_archive() { return workshop() / "Mako-Installer-Mac.tar.xz"; }
+
+static void download_installer() {
+  installs.step = installs.Downloading;
+  installs.start = 40;
+  installs.download = std::make_shared<std::atomic<bool>>(true);
+  std::thread([wanted = installs.download, file = installer_archive()] {
+    const std::string address = kReleases + "/download/v" + version + "/" + file.filename().string();
+    const bool done = download(address, file, *wanted, [](int percent) {
+      if (installs.step == installs.Downloading) tell_install(installs.start * percent / 100);
+    });
+    shell::on_main([wanted, done, file] {
+      if (!*wanted) return;
+      const fs::path to = workshop() / "installer";
+      fs::create_directory(to);
+      if (!done || !run_step(installs.Unpacking, {"tar", "-xf", file.string(), "-C", to.string()})) end_install(false);
+    });
+  }).detach();
+}
+
+static void next_install_step() {
+  const std::string code = (workshop() / "code").string();
+  std::error_code error;
+  if (installs.step == installs.Unpacking) {
+    if (!fs::exists(workshop() / "installer" / "version")) return end_install(false);
+    fs::remove_all(data / "Installer", error);
+    fs::rename(workshop() / "installer", data / "Installer", error);
+    if (error) return end_install(false);
+  }
+  if (installs.step == installs.Translating) {
+    installs.size = 0;
+    for (const auto& entry : fs::directory_iterator(code)) installs.size += entry.file_size();
+    if (!run_step(installs.Compiling,
+                  {installer("mako-cc").string(), installer("mako-cc-files").string(), code, (workshop() / "game.dylib").string()}))
+      end_install(false);
+  } else if (installs.step == installs.Compiling) {
+    end_install(true);
+  } else {
+    const auto game = games.find(installs.games[0]);
+    if (game == games.end()) return;  // the folders are being read
+    fs::create_directories(code);
+    if (!fs::exists(installer("version")))
+      download_installer();
+    else if (!run_step(installs.Translating, {installer("ppcrecomp").string(), "emit", game->second.disc.string(), code}))
+      end_install(false);
+  }
 }
 
 static void tend_installs() {
-  if (installs.games.empty()) return;
+  if (installs.games.empty() || (installs.step == installs.Downloading && !playing_now())) return;
   if (playing_now()) return drop_install();
-  const std::string& id = installs.games[0];
-  const std::string code = (workshop() / "code").string();
-  if (!installs.process) {
-    const auto game = games.find(id);
-    if (game == games.end()) return;  // the folders are being read
-    fs::create_directories(code);
-    installs.compiling = false;
-    if (!run_installer({installer("ppcrecomp").string(), "emit", game->second.disc.string(), code})) end_install(false);
-    return;
-  }
   int failed = 0;
-  if (SDL_WaitProcess(installs.process, false, &failed)) {
+  if (installs.process) {
+    if (!SDL_WaitProcess(installs.process, false, &failed)) {
+      if (installs.step == installs.Compiling) tell_install(compiled());
+      return;
+    }
     SDL_DestroyProcess(installs.process);
     installs.process = nullptr;
-    if (failed || installs.compiling) return end_install(!failed);
-    installs.compiling = true;
-    installs.size = 0;
-    for (const auto& entry : fs::directory_iterator(code)) installs.size += entry.file_size();
-    if (!run_installer({installer("mako-cc").string(), installer("mako-cc-files").string(), code, (workshop() / "game.dylib").string()}))
-      end_install(false);
-  } else if (installs.compiling) {
-    const int percent = compiled();
-    if (percent != installs.percent) installs.percent = percent, send_installs();
   }
+  failed ? end_install(false) : next_install_step();
 }
 
 static bool asks_for_menu(SDL_Gamepad* pad) {
