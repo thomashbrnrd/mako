@@ -8,7 +8,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 
 add_executable(Mako WIN32 main.cpp players.cpp saves.cpp web.cpp disc.cpp ../recomp/src/disc.cpp ../runtime/banner.cpp ../runtime/exi.cpp)
 target_include_directories(Mako PRIVATE . ../recomp/src ../runtime ../ppc)
-target_compile_definitions(Mako PRIVATE MAKO_VERSION="${MAKO_VERSION} beta")
+target_compile_definitions(Mako PRIVATE MAKO_VERSION="${MAKO_VERSION}")
 
 find_package(SDL3 CONFIG REQUIRED)
 find_package(zstd CONFIG REQUIRED)

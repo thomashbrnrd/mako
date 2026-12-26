@@ -1,13 +1,13 @@
 # Install Mako
 
-Mako is a beta: expect rough edges. It comes without any game: you need your own copies, as .iso, .gcm, .rvz or .wbfs files.
+Mako is young: expect rough edges. It comes without any game: you need your own copies, as .iso, .gcm, .rvz or .wbfs files.
 
 ## On a Mac
 
 You need a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 
 1. Download [Mako for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg), open it, and drag Mako into Applications.
-2. Open Mako. The first time, macOS blocks it, because this beta is not signed with an Apple developer account. Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Mako.
+2. Open Mako. The first time, macOS blocks it, because Mako is not signed with an Apple developer account. Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Mako.
 3. Choose the folder with your games. The covers come by themselves.
 4. Start a game. The first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs the games, from its official site. If you already have it, Mako uses yours.
 
@@ -16,7 +16,7 @@ You need a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 You need Windows 11, on a PC with an Intel or AMD processor.
 
 1. Download [Mako for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip). Right-click it, choose "Extract All", then open Mako in the new folder. Keep the files of that folder together.
-2. The first time, Windows warns you, because this beta is not signed. Click "More info", then "Run anyway".
+2. The first time, Windows warns you, because Mako is not signed. Click "More info", then "Run anyway".
 3. Choose the folder with your games. The covers come by themselves.
 4. Start a game. The first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs the games, from its official site. Windows may ask your permission, for libraries from Microsoft that Dolphin needs. If you already have Dolphin and Mako does not find it, choose "I Have It" and show it Dolphin.exe.
 

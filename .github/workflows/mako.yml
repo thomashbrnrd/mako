@@ -113,7 +113,7 @@ jobs:
       - run: |  # the same names each time, for the links of docs/install.md
           mv Mako-*.dmg Mako-Mac.dmg
           mv Mako-*.zip Mako-Windows.zip
-          gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Mako $VERSION beta" --notes-file notes.md
+          gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}

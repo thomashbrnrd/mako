@@ -2,9 +2,9 @@
 
 Play your GameCube and Wii games on your Mac or PC, the way you remember them: plug it into the TV, pick up a controller, choose a game.
 
-**[Download the beta](https://thomashbrnrd.github.io/mako/install.html)**
+**[Download Mako](https://thomashbrnrd.github.io/mako/install.html)**
 
-*A personal experiment, in beta, for Apple silicon Macs and Windows 11. For now, the download runs every game with Dolphin, which it can install for you.*
+*A personal experiment, for Apple silicon Macs and Windows 11. For now, the download runs every game with Dolphin, which it can install for you.*
 
 ## A console menu, on your Mac
 
