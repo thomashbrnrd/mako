@@ -220,6 +220,21 @@ const choice = (label, onclick, autofocus = false) => element('button', { classN
 /// The menu's own bar, with other things on it.
 const bar = (...content) => element('footer', {}, $('#menu footer > svg').cloneNode(true), ...content);
 
+/// A question or a message: the bar comes up with it, over what is on the screen.
+function ask(title, note, ...choices) {
+  const shape = $('#menu footer > svg').cloneNode(true);
+  const line = 'M0 40H150C230 40 230 2 330 2H670C770 2 770 40 850 40H1000';
+  shape.querySelector('path').setAttribute('d', `${line}V170H0Z`);
+  shape.querySelector('.line').setAttribute('d', line);
+  show(
+    '#problem',
+    shape,
+    element('h1', { textContent: title }),
+    element('p', { textContent: note }),
+    element('div', { className: 'answers' }, ...choices),
+  );
+}
+
 /// From its tile to the whole screen, and back.
 function zoom(backwards) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
@@ -258,19 +273,19 @@ function askForSave({ id, ...dates }) {
     host('play', id, side);
   };
   const newest = dates.dolphin > dates.mako ? 'dolphin' : 'mako';
+  const save = (label, side) => {
+    const made = choice(label, keep(side), newest === side);
+    made.append(element('span', { textContent: day(side) }));
+    return made;
+  };
   play('open');
-  show(
-    '#problem',
-    element('h1', { textContent: 'You have two saves for this game. Which one do you want to play? The other one will be kept aside.' }),
-    choice(`From Dolphin, ${day('dolphin')}`, keep('dolphin'), newest === 'dolphin'),
-    choice(`From Mako, ${day('mako')}`, keep('mako'), newest === 'mako'),
-  );
+  ask('Which save do you want to play?', 'The other one is kept aside.', save('Mako', 'mako'), save('Dolphin', 'dolphin'));
 }
 
 function askForDolphin(id) {
-  show(
-    '#problem',
-    element('h1', { textContent: 'This game needs Dolphin, a free app. Mako can install it for you, from its official site.' }),
+  ask(
+    'This game needs Dolphin, a free app',
+    'Mako can install it for you, from its official site.',
     choice('Not Now', () => hide('#problem')),
     ...(mac ? [] : [choice('I Have It', () => host('find-dolphin'))]),
     choice('Install', () => install(id), true),
@@ -282,22 +297,22 @@ function install(id) {
     host('cancel-install');
     hide('#problem');
   };
-  show('#problem', element('h1', { id: 'installing', textContent: 'Installing Dolphin…' }), choice('Cancel', cancel, true));
-  $('#installing').dataset.game = id;
+  ask('Installing Dolphin…', '', choice('Cancel', cancel, true));
+  Object.assign($('#problem p'), { id: 'installing' }).dataset.game = id;
   host('install-dolphin');
 }
 
 function showInstall({ installing, installed }) {
   const text = $('#installing'); // gone: the player does something else meanwhile
-  if (installing !== undefined && text) text.textContent = installing < 100 ? `Installing Dolphin… ${installing}%` : 'Almost ready…';
+  if (installing !== undefined && text) text.textContent = installing < 100 ? `${installing}%` : 'Almost ready…';
   if (installed && text) {
     hide('#problem');
     host('play', text.dataset.game);
   }
   if (installed === false)
-    show(
-      '#problem',
-      element('h1', { textContent: 'Dolphin could not be installed. Check your internet connection, or get it from its site.' }),
+    ask(
+      'Dolphin could not be installed',
+      'Check your internet connection, or get it from its site.',
       choice('Open Its Site', () => host('get-dolphin')),
       choice('OK', () => hide('#problem'), true),
     );
@@ -493,9 +508,9 @@ function receive(news) {
 window.receive = receive; // called by the app
 
 const problem = text =>
-  show(
-    '#problem',
-    element('h1', { textContent: text }),
+  ask(
+    text,
+    '',
     choice('OK', () => hide('#problem')),
   );
 

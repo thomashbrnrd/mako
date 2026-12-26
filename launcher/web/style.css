@@ -225,7 +225,7 @@ footer {
   gap: 1.7rem;
   color: var(--soft);
 }
-footer > svg {
+:is(footer, #problem) > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -343,7 +343,7 @@ section footer {
 [data-stage] #game .picture > :not(.cover) {
   translate: none;
 }
-footer .choice {
+:is(footer, #problem) .choice {
   position: relative;
   width: 21rem;
   height: 5.4rem;
@@ -353,7 +353,7 @@ footer .choice {
     inset 0 0 0 0.2rem var(--edge),
     0 0.25rem 0.6rem #0003;
 }
-footer .choice:focus {
+:is(footer, #problem) .choice:focus {
   box-shadow:
     inset 0 0 0 0.35rem var(--focus),
     0 0 1.4rem color-mix(in srgb, var(--focus), transparent 45%);
@@ -615,15 +615,49 @@ footer .choice:focus {
     0 0.4rem 1.2rem #0008;
 }
 
+/* The bar, come up with a question. The game's logo makes room for it. */
 #problem {
-  background: #000d;
+  --from: 100%;
+  inset: auto 0 0;
   z-index: 3;
+  height: 25rem;
+  padding-top: 1.5rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  animation: slide 0.35s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
-#problem .choice {
-  width: auto;
-  min-width: 18rem;
-  padding: 0 2.6rem;
-  white-space: nowrap;
+#problem > :not(svg) {
+  position: relative;
+}
+#problem h1 {
+  max-width: 66rem;
+  font-size: 2.3rem;
+  text-wrap: balance;
+}
+#problem p {
+  color: var(--soft);
+  font-size: 1.5rem;
+}
+.answers {
+  display: flex;
+  gap: 2.4rem;
+  margin-top: 1.4rem;
+}
+#problem .choice:has(span) {
+  height: 7.4rem;
+  border-radius: 1.7rem;
+}
+.choice span {
+  display: block;
+  color: var(--soft);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+#game:has(~ #problem:not([hidden])) .picture > :not(.cover) {
+  translate: 0 -9rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

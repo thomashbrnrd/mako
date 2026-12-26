@@ -59,6 +59,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   série : ses requêtes parallèles s'attendent sans fin. Sans image : bannière du disque, sinon titre.
 - **Style** proche du menu de la Wii (demande de l'utilisateur), dessiné par nous, sans logo ni son de Nintendo. Clair par défaut. Barre du bas :
   Réglages à gauche, heure au centre, Quitter à droite ; on y descend depuis la dernière rangée.
+- **Allure** (utilisateur, 2026-12-26) : la Wii remise au goût du jour, sobre. Tous les écrans gardent la barre du menu ; une question ou un
+  message la fait monter (`ask` dans `app.js`). Pas de nom de jeu près des vignettes : le logo suffit.
 - **Menu HOME** : bouton PS / Xbox, ou les deux petits boutons du milieu (Create + Options), ou L1 + R1 + Start, tenus une seconde. Mako apparaît par-dessus le jeu, puis
   le fige (`shell::freeze` : SIGSTOP, `NtSuspendProcess`). « Continue » attend que le bouton soit relâché, sinon le jeu le prendrait pour lui. « Quit Game » le réveille et
   lui demande de se fermer (SIGTERM, WM_CLOSE) ; ⌘Q au clavier. macOS se sert aussi du bouton PS (« Game Overlay »).
