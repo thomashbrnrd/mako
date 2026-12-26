@@ -1,9 +1,12 @@
-/* Gekko instruction list and field accessors, shared by the recompiler, the interpreter and generated code. */
+/* Gekko instruction list and field accessors, shared by the recompiler, the
+ * interpreter and generated code. */
 #pragma once
 
 #include <stdint.h>
 
-/* Every Gekko (PowerPC 750CL) instruction. Record (Rc) and overflow (OE) bits are fields, not separate ops. */
+/* Every Gekko (PowerPC 750CL) instruction. Record (Rc) and overflow (OE) bits
+ * are fields, not separate ops. */
+// clang-format off
 #define PPC_OPS(X)                                                                                   \
   X(invalid)                                                                                         \
   /* integer arithmetic */                                                                           \
@@ -41,8 +44,10 @@
   X(ps_res) X(ps_rsqrte) X(ps_sel) X(ps_neg) X(ps_abs) X(ps_nabs) X(ps_mr)                           \
   X(ps_merge00) X(ps_merge01) X(ps_merge10) X(ps_merge11)                                            \
   X(ps_cmpu0) X(ps_cmpu1) X(ps_cmpo0) X(ps_cmpo1)
+// clang-format on
 
-/* Field accessors. PowerPC numbers bits from the MSB; these use shifts on the raw word. */
+/* Field accessors. PowerPC numbers bits from the MSB; these use shifts on the
+ * raw word. */
 static inline uint32_t ppc_opcd(uint32_t w) { return w >> 26; }
 static inline uint32_t ppc_rD(uint32_t w) { return (w >> 21) & 31; }
 static inline uint32_t ppc_rS(uint32_t w) { return (w >> 21) & 31; }
@@ -59,13 +64,16 @@ static inline uint32_t ppc_bo(uint32_t w) { return (w >> 21) & 31; }
 static inline uint32_t ppc_bi(uint32_t w) { return (w >> 16) & 31; }
 static inline uint32_t ppc_crfD(uint32_t w) { return (w >> 23) & 7; }
 static inline uint32_t ppc_crfS(uint32_t w) { return (w >> 18) & 7; }
-static inline uint32_t ppc_spr(uint32_t w) { return ((w >> 6) & 0x3E0) | ((w >> 16) & 0x1F); }
+static inline uint32_t ppc_spr(uint32_t w) {
+  return ((w >> 6) & 0x3E0) | ((w >> 16) & 0x1F);
+}
 static inline uint32_t ppc_sh(uint32_t w) { return (w >> 11) & 31; }
 static inline uint32_t ppc_mb(uint32_t w) { return (w >> 6) & 31; }
 static inline uint32_t ppc_me(uint32_t w) { return (w >> 1) & 31; }
 
 /* Target of b / bc, given the instruction address. */
 static inline uint32_t ppc_branch_target(uint32_t w, uint32_t pc) {
-  int32_t disp = ppc_opcd(w) == 18 ? ((int32_t)(w << 6) >> 6) & ~3 : (int32_t)(int16_t)(w & 0xFFFC);
+  int32_t disp = ppc_opcd(w) == 18 ? ((int32_t)(w << 6) >> 6) & ~3
+                                   : (int32_t)(int16_t)(w & 0xFFFC);
   return ppc_aa(w) ? (uint32_t)disp : pc + (uint32_t)disp;
 }

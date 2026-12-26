@@ -1,5 +1,6 @@
-// Semantics checks on cases where hosts and PowerPC differ or the encoding is easy to get wrong.
-// Expected values come from the PowerPC 750 manual, not from another emulator.
+// Semantics checks on cases where hosts and PowerPC differ or the encoding is
+// easy to get wrong. Expected values come from the PowerPC 750 manual, not from
+// another emulator.
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -12,15 +13,16 @@ namespace {
 
 int g_failures = 0;
 
-#define CHECK_EQ(actual, expected)                                                                          \
-  do {                                                                                                      \
-    auto a_ = (actual);                                                                                     \
-    auto e_ = (expected);                                                                                   \
-    if (!(a_ == e_)) {                                                                                      \
-      std::printf("FAIL %s:%d: %s == 0x%llx, expected 0x%llx\n", __FILE__, __LINE__, #actual,              \
-                  (unsigned long long)a_, (unsigned long long)e_);                                          \
-      ++g_failures;                                                                                         \
-    }                                                                                                       \
+#define CHECK_EQ(actual, expected)                                         \
+  do {                                                                     \
+    auto a_ = (actual);                                                    \
+    auto e_ = (expected);                                                  \
+    if (!(a_ == e_)) {                                                     \
+      std::printf("FAIL %s:%d: %s == 0x%llx, expected 0x%llx\n", __FILE__, \
+                  __LINE__, #actual, (unsigned long long)a_,               \
+                  (unsigned long long)e_);                                 \
+      ++g_failures;                                                        \
+    }                                                                      \
   } while (0)
 
 struct Cpu {
@@ -112,11 +114,15 @@ void memory() {
 }
 
 void floating() {
-  CHECK_EQ(ppc_single_to_double_bits(0x00000001), 0x36A0000000000000ull);  // smallest denormal, 2^-149
+  CHECK_EQ(ppc_single_to_double_bits(0x00000001),
+           0x36A0000000000000ull);  // smallest denormal, 2^-149
   CHECK_EQ(ppc_double_to_single_bits(0x36A0000000000000ull), 0x00000001u);
-  CHECK_EQ(ppc_single_to_double_bits(0x7F800001), 0x7FF0000020000000ull);  // signalling NaN kept as is
-  CHECK_EQ(bits(ppc_round_c(ppc_bits_f64(0x3FF0000008000000ull))), 0x3FF0000010000000ull);
-  CHECK_EQ(bits(ppc_round_c(ppc_bits_f64(0x3FF0000007FFFFFFull))), 0x3FF0000000000000ull);
+  CHECK_EQ(ppc_single_to_double_bits(0x7F800001),
+           0x7FF0000020000000ull);  // signalling NaN kept as is
+  CHECK_EQ(bits(ppc_round_c(ppc_bits_f64(0x3FF0000008000000ull))),
+           0x3FF0000010000000ull);
+  CHECK_EQ(bits(ppc_round_c(ppc_bits_f64(0x3FF0000007FFFFFFull))),
+           0x3FF0000000000000ull);
 
   Cpu c;
   c.s.ps[2][0] = -2.7;
@@ -127,7 +133,8 @@ void floating() {
   CHECK_EQ(bits(c.s.ps[1][0]) & 0xFFFFFFFF, 0x7FFFFFFFull);
 }
 
-// In RAM, in the locked cache (where video decoders work), and through the uncached view.
+// In RAM, in the locked cache (where video decoders work), and through the
+// uncached view.
 void paired_singles(uint32_t address) {
   Cpu c;
   c.s.gpr[3] = address;
@@ -154,16 +161,22 @@ void paired_singles(uint32_t address) {
   CHECK_EQ(at[0], 255);  // clamped
 }
 
-// The fast conversions (host ones, two slots at once) give the architecture's bits for any input.
+// The fast conversions (host ones, two slots at once) give the architecture's
+// bits for any input.
 void conversions() {
   Cpu c;
   c.s.gpr[3] = 0x80000300;
   uint64_t seed = 0x9E3779B97F4A7C15ull;
-  auto next = [&] { return seed ^= seed << 13, seed ^= seed >> 7, seed ^= seed << 17; };
-  const uint32_t singles[] = {0x7F800001, 0xFFBFFFFF, 0x7FC00000, 0x7F800000, 0x00000001, 0x807FFFFF, 0x80000000, 0};
-  const uint32_t top[] = {0x36900000, 0x38000000, 0x47F00000, 0x7FF00000};  // exponents around the edges of singles
+  auto next = [&] {
+    return seed ^= seed << 13, seed ^= seed >> 7, seed ^= seed << 17;
+  };
+  const uint32_t singles[] = {0x7F800001, 0xFFBFFFFF, 0x7FC00000, 0x7F800000,
+                              0x00000001, 0x807FFFFF, 0x80000000, 0};
+  const uint32_t top[] = {0x36900000, 0x38000000, 0x47F00000,
+                          0x7FF00000};  // exponents around the edges of singles
   for (int i = 0; i < 200000; ++i) {
-    uint32_t v[2] = {i < 8 ? singles[i] : uint32_t(next()), i < 64 ? singles[i / 8] : uint32_t(next())};
+    uint32_t v[2] = {i < 8 ? singles[i] : uint32_t(next()),
+                     i < 64 ? singles[i / 8] : uint32_t(next())};
     ppc_write32(&c.s, 0x80000300, v[0]);
     ppc_write32(&c.s, 0x80000304, v[1]);
     c.run(0xC0430000);  // lfs f2,0(r3)
@@ -173,8 +186,12 @@ void conversions() {
     CHECK_EQ(bits(c.s.ps[1][1]), ppc_single_to_double_bits(v[1]));
     uint64_t d[2] = {next(), next()};
     for (uint64_t& u : d)
-      if (i & 1) u = (u & 0x800FFFFFFFFFFFFFull) + (uint64_t(top[next() & 3]) << 32) + ((next() & 31) << 52);
-    if (i & 2) d[0] = ppc_single_to_double_bits(v[1]), d[1] = ppc_single_to_double_bits(v[0]);
+      if (i & 1)
+        u = (u & 0x800FFFFFFFFFFFFFull) + (uint64_t(top[next() & 3]) << 32) +
+            ((next() & 31) << 52);
+    if (i & 2)
+      d[0] = ppc_single_to_double_bits(v[1]),
+      d[1] = ppc_single_to_double_bits(v[0]);
     std::memcpy(c.s.ps[1], d, sizeof d);
     c.run(0xF0230000);  // psq_st f1,0(r3),0,qr0
     c.run(0xD0230008);  // stfs f1,8(r3)
@@ -191,7 +208,8 @@ int main() {
   branches();
   memory();
   floating();
-  for (uint32_t address : {0x80000200u, 0xE0000200u, 0xC0000200u}) paired_singles(address);
+  for (uint32_t address : {0x80000200u, 0xE0000200u, 0xC0000200u})
+    paired_singles(address);
   conversions();
   if (g_failures) {
     std::printf("%d check(s) failed\n", g_failures);

@@ -2,10 +2,11 @@
 
 #include <cstdint>
 
-// High-level stand-in for the AX audio microcode: runs the command lists the AX library sends every 5 ms
-// (160 samples at 32 kHz; 3 ms and 96 on Wii). Voice parameter blocks (PB) are read from and written back to main RAM,
-// sample data comes from ARAM (from main RAM on Wii). Layout and commands were read off the games' own lists and PBs
-// (docs/audio.md).
+// High-level stand-in for the AX audio microcode: runs the command lists the AX
+// library sends every 5 ms (160 samples at 32 kHz; 3 ms and 96 on Wii). Voice
+// parameter blocks (PB) are read from and written back to main RAM, sample data
+// comes from ARAM (from main RAM on Wii). Layout and commands were read off the
+// games' own lists and PBs (docs/audio.md).
 class AxMixer {
  public:
   AxMixer(uint8_t* ram, uint8_t* aram) : ram_(ram), aram_(aram) {}
@@ -14,7 +15,21 @@ class AxMixer {
   void set_wii() { wii_ = true, samples_ = 96; }
 
  private:
-  enum Bus { kMainL, kMainR, kMainS, kAuxAL, kAuxAR, kAuxAS, kAuxBL, kAuxBR, kAuxBS, kAuxCL, kAuxCR, kAuxCS, kBuses };
+  enum Bus {
+    kMainL,
+    kMainR,
+    kMainS,
+    kAuxAL,
+    kAuxAR,
+    kAuxAS,
+    kAuxBL,
+    kAuxBR,
+    kAuxBS,
+    kAuxCL,
+    kAuxCR,
+    kAuxCS,
+    kBuses
+  };
 
   void run_wii_list(const uint8_t* p, const uint8_t* end);
   void aux(Bus first, uint32_t write, uint32_t read, int32_t volume);

@@ -1,7 +1,9 @@
-// Code a game loads while it runs (overlays, modules placed anywhere): the console must be told of it, by invalidating
-// the instruction cache where it was written. Functions translated from an earlier session are used when memory holds
-// exactly the instructions they were translated from. Unknown code is interpreted, and kept in a directory from which
-// the recompiler translates it next time (ppcrecomp emit … --loaded DIR).
+// Code a game loads while it runs (overlays, modules placed anywhere): the
+// console must be told of it, by invalidating the instruction cache where it
+// was written. Functions translated from an earlier session are used when
+// memory holds exactly the instructions they were translated from. Unknown code
+// is interpreted, and kept in a directory from which the recompiler translates
+// it next time (ppcrecomp emit … --loaded DIR).
 #pragma once
 
 #include <cstdint>

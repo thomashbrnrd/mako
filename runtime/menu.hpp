@@ -6,9 +6,9 @@
 
 #include "settings.hpp"
 
-// Settings in the macOS menu bar: "View" (resolution, full screen) and "Game" (speed, button icons). English
-// for now; other languages later.
-// Each choice calls its action; the menus show the current choice with a check mark.
+// Settings in the macOS menu bar: "View" (resolution, full screen) and "Game"
+// (speed, button icons). English for now; other languages later. Each choice
+// calls its action; the menus show the current choice with a check mark.
 struct MenuActions {
   std::function<void(float)> scale;
   std::function<void(bool)> fullscreen;
@@ -25,5 +25,7 @@ std::string choose_disc();
 void show_error(const std::string& message);
 // Shows the game's banner (RGBA, see Banner) as the Dock icon while it runs.
 void set_app_icon(const uint32_t* rgba, int width, int height);
-// Writes the same icon as a 1024x1024 PNG (for the app bundle built from the player's disc).
-bool write_app_icon(const uint32_t* rgba, int width, int height, const std::string& png_path);
+// Writes the same icon as a 1024x1024 PNG (for the app bundle built from the
+// player's disc).
+bool write_app_icon(const uint32_t* rgba, int width, int height,
+                    const std::string& png_path);

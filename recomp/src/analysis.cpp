@@ -20,35 +20,78 @@ bool is_code(const Dol& dol, uint32_t addr) {
 
 bool branch_always(uint32_t w) { return (ppc_bo(w) & 0x14) == 0x14; }
 
-// Register written by an instruction, or -1. Only the ops that matter for jump-table matching.
+// Register written by an instruction, or -1. Only the ops that matter for
+// jump-table matching.
 int dest_reg(Op op, uint32_t w) {
   switch (op) {
-    case Op::addi: case Op::addis: case Op::addic: case Op::addic_rc: case Op::subfic: case Op::mulli:
-    case Op::add: case Op::subf: case Op::neg: case Op::mullw: case Op::divw: case Op::divwu:
-    case Op::lbz: case Op::lhz: case Op::lha: case Op::lwz: case Op::lbzx: case Op::lhzx: case Op::lhax:
-    case Op::lwzx: case Op::mfspr:
+    case Op::addi:
+    case Op::addis:
+    case Op::addic:
+    case Op::addic_rc:
+    case Op::subfic:
+    case Op::mulli:
+    case Op::add:
+    case Op::subf:
+    case Op::neg:
+    case Op::mullw:
+    case Op::divw:
+    case Op::divwu:
+    case Op::lbz:
+    case Op::lhz:
+    case Op::lha:
+    case Op::lwz:
+    case Op::lbzx:
+    case Op::lhzx:
+    case Op::lhax:
+    case Op::lwzx:
+    case Op::mfspr:
       return int(ppc_rD(w));
-    case Op::ori: case Op::oris: case Op::xori: case Op::xoris: case Op::andi_rc: case Op::andis_rc:
-    case Op::and_: case Op::andc: case Op::or_: case Op::orc: case Op::xor_: case Op::nand: case Op::nor:
-    case Op::eqv: case Op::extsb: case Op::extsh: case Op::cntlzw: case Op::rlwimi: case Op::rlwinm:
-    case Op::rlwnm: case Op::slw: case Op::srw: case Op::sraw: case Op::srawi:
+    case Op::ori:
+    case Op::oris:
+    case Op::xori:
+    case Op::xoris:
+    case Op::andi_rc:
+    case Op::andis_rc:
+    case Op::and_:
+    case Op::andc:
+    case Op::or_:
+    case Op::orc:
+    case Op::xor_:
+    case Op::nand:
+    case Op::nor:
+    case Op::eqv:
+    case Op::extsb:
+    case Op::extsh:
+    case Op::cntlzw:
+    case Op::rlwimi:
+    case Op::rlwinm:
+    case Op::rlwnm:
+    case Op::slw:
+    case Op::srw:
+    case Op::sraw:
+    case Op::srawi:
       return int(ppc_rA(w));
     default:
       return -1;
   }
 }
 
-// The address `reg` holds before the instruction at `a`, built with lis, addi and mr in straight code; often a pool of
-// data that the function keeps in a saved register, whose restoring by an early return does not count.
-std::optional<uint32_t> constant(const Dol& dol, int reg, uint32_t a, uint32_t func_start) {
+// The address `reg` holds before the instruction at `a`, built with lis, addi
+// and mr in straight code; often a pool of data that the function keeps in a
+// saved register, whose restoring by an early return does not count.
+std::optional<uint32_t> constant(const Dol& dol, int reg, uint32_t a,
+                                 uint32_t func_start) {
   uint32_t sum = 0;
   while (a > func_start) {
     const uint32_t w = *dol.read32(a -= 4);
     const Op op = decode(w);
     if (dest_reg(op, w) != reg || (op == Op::lwz && ppc_rA(w) == 1)) continue;
-    if (op == Op::addi) sum += uint32_t(ppc_simm(w));
-    else if (op == Op::addis) sum += ppc_uimm(w) << 16;
-    else if (op != Op::or_ || ppc_rS(w) != ppc_rB(w)) return std::nullopt;
+    if (op == Op::addi)
+      sum += uint32_t(ppc_simm(w));
+    else if (op == Op::addis)
+      sum += ppc_uimm(w) << 16;
+    else if (op != Op::or_ || ppc_rS(w) != ppc_rB(w))
+      return std::nullopt;
     reg = int(op == Op::or_ ? ppc_rS(w) : ppc_rA(w));
     if (!reg && op != Op::or_) return sum;
   }
@@ -59,10 +102,12 @@ std::optional<uint32_t> constant(const Dol& dol, int reg, uint32_t a, uint32_t f
 //   cmplwi rI, N ; bgt default ; rT = tbl ; slwi rO, rI, 2 ;
 //   lwzx rC, rT, rO ; mtctr rC ; bctr
 // GCC's tables hold distances from the table: add rC, rC, rT before mtctr.
-std::optional<JumpTable> find_jump_table(const Dol& dol, uint32_t bctr, uint32_t func_start) {
+std::optional<JumpTable> find_jump_table(const Dol& dol, uint32_t bctr,
+                                         uint32_t func_start) {
   constexpr int kWindow = 32;
   std::vector<uint32_t> back;  // back[0] is the instruction just before bctr
-  for (int i = 1; i <= kWindow && bctr - 4 * i >= func_start; ++i) back.push_back(*dol.read32(bctr - 4 * i));
+  for (int i = 1; i <= kWindow && bctr - 4 * i >= func_start; ++i)
+    back.push_back(*dol.read32(bctr - 4 * i));
 
   // Nearest instruction at or after `from` (going backwards) that writes `reg`.
   auto def = [&](int reg, size_t from) -> std::optional<size_t> {
@@ -76,24 +121,30 @@ std::optional<JumpTable> find_jump_table(const Dol& dol, uint32_t bctr, uint32_t
     if (decode(back[i]) == Op::mtspr && ppc_spr(back[i]) == kSprCtr) mtctr = i;
   if (!mtctr) return std::nullopt;
   auto load = def(int(ppc_rS(back[*mtctr])), *mtctr + 1);
-  const std::optional<size_t> add = load && decode(back[*load]) == Op::add ? load : std::nullopt;
+  const std::optional<size_t> add =
+      load && decode(back[*load]) == Op::add ? load : std::nullopt;
   if (add) {
     load = def(int(ppc_rA(back[*add])), *add + 1);
-    if (!load || decode(back[*load]) != Op::lwzx) load = def(int(ppc_rB(back[*add])), *add + 1);
+    if (!load || decode(back[*load]) != Op::lwzx)
+      load = def(int(ppc_rB(back[*add])), *add + 1);
   }
   if (!load || decode(back[*load]) != Op::lwzx) return std::nullopt;
 
   const int ra = int(ppc_rA(back[*load])), rb = int(ppc_rB(back[*load]));
   for (auto [base, off] : {std::pair{ra, rb}, std::pair{rb, ra}}) {
     const auto shift = def(off, *load + 1);
-    if (!shift || decode(back[*shift]) != Op::rlwinm || ppc_sh(back[*shift]) != 2) continue;
-    const auto table = constant(dol, base, bctr - 4 * uint32_t(*load + 1), func_start);
+    if (!shift || decode(back[*shift]) != Op::rlwinm ||
+        ppc_sh(back[*shift]) != 2)
+      continue;
+    const auto table =
+        constant(dol, base, bctr - 4 * uint32_t(*load + 1), func_start);
     if (!table) continue;
 
     const int idx = int(ppc_rS(back[*shift]));
     std::optional<uint32_t> bound;
     for (size_t i = 0; i < back.size() && !bound; ++i)
-      if (decode(back[i]) == Op::cmpli && int(ppc_rA(back[i])) == idx) bound = ppc_uimm(back[i]);
+      if (decode(back[i]) == Op::cmpli && int(ppc_rA(back[i])) == idx)
+        bound = ppc_uimm(back[i]);
     if (!bound) continue;
 
     JumpTable jt{bctr, *table, {}};
@@ -124,28 +175,33 @@ class Analyzer {
         trace_to_fixpoint();
       }
 
-    // Code nothing calls, found between functions. Some games keep data in their text section: a start whose
-    // flow runs into an invalid word is data that happens to decode, and is left out (if it was code after all,
-    // the runtime interprets it).
+    // Code nothing calls, found between functions. Some games keep data in
+    // their text section: a start whose flow runs into an invalid word is data
+    // that happens to decode, and is left out (if it was code after all, the
+    // runtime interprets it).
     for (const auto& s : dol_.sections) {
       if (!s.is_text) continue;
       for (uint32_t a = s.address; a < s.address + s.size; a += 4)
-        if (!covered(a) && is_code(dol_, a) && !trace(a, Origin::gap).hit_invalid) {
+        if (!covered(a) && is_code(dol_, a) &&
+            !trace(a, Origin::gap).hit_invalid) {
           seed(a, Origin::gap);
           trace_to_fixpoint();
         }
     }
 
-    // Final pass: every function sees the complete set of starts, so tail calls are classified consistently.
+    // Final pass: every function sees the complete set of starts, so tail calls
+    // are classified consistently.
     result_.functions.clear();
-    for (const auto& [start, origin] : starts_) result_.functions.emplace(start, trace(start, origin));
+    for (const auto& [start, origin] : starts_)
+      result_.functions.emplace(start, trace(start, origin));
     compute_coverage();
     return std::move(result_);
   }
 
  private:
   void seed(uint32_t addr, Origin origin) {
-    if (is_code(dol_, addr) && starts_.emplace(addr, origin).second) pending_.push_back(addr);
+    if (is_code(dol_, addr) && starts_.emplace(addr, origin).second)
+      pending_.push_back(addr);
   }
 
   void trace_to_fixpoint() {
@@ -243,13 +299,15 @@ class Analyzer {
       for (uint32_t a = s.address; a < s.address + s.size; a += 4) {
         const uint32_t w = *dol_.read32(a);
         const Op op = decode(w);
-        if ((op == Op::b || op == Op::bc) && ppc_lk(w)) out.push_back(ppc_branch_target(w, a));
+        if ((op == Op::b || op == Op::bc) && ppc_lk(w))
+          out.push_back(ppc_branch_target(w, a));
       }
     }
     return out;
   }
 
-  // Code addresses stored in data sections or built with lis/addi: function pointers, vtables, callbacks.
+  // Code addresses stored in data sections or built with lis/addi: function
+  // pointers, vtables, callbacks.
   std::vector<uint32_t> pointer_candidates() const {
     std::set<uint32_t> out;
     for (const auto& s : dol_.sections) {
@@ -265,7 +323,9 @@ class Analyzer {
           if (!n) break;
           const Op op = decode(*n);
           if ((op == Op::addi || op == Op::ori) && ppc_rA(*n) == ppc_rD(w)) {
-            const uint32_t v = op == Op::addi ? (ppc_uimm(w) << 16) + uint32_t(ppc_simm(*n)) : (ppc_uimm(w) << 16) | ppc_uimm(*n);
+            const uint32_t v =
+                op == Op::addi ? (ppc_uimm(w) << 16) + uint32_t(ppc_simm(*n))
+                               : (ppc_uimm(w) << 16) | ppc_uimm(*n);
             if (is_code(dol_, v)) out.insert(v);
             break;
           }
@@ -299,30 +359,60 @@ class Analyzer {
 
 }  // namespace
 
-// The instructions a busy-wait loop may contain: loads, compares, simple arithmetic.
+// The instructions a busy-wait loop may contain: loads, compares, simple
+// arithmetic.
 bool may_busy_wait(Op op, uint32_t w) {
   switch (op) {
-    case Op::lbz: case Op::lhz: case Op::lha: case Op::lwz: case Op::lbzx: case Op::lhzx: case Op::lhax: case Op::lwzx:
-    case Op::cmp: case Op::cmpl: case Op::cmpi: case Op::cmpli:
-    case Op::rlwinm: case Op::rlwimi: case Op::andi_rc: case Op::andis_rc: case Op::ori: case Op::oris:
-    case Op::extsb: case Op::extsh: case Op::cntlzw: case Op::and_: case Op::or_: case Op::xor_:
-    case Op::addi: case Op::addis: case Op::add: case Op::subf:
+    case Op::lbz:
+    case Op::lhz:
+    case Op::lha:
+    case Op::lwz:
+    case Op::lbzx:
+    case Op::lhzx:
+    case Op::lhax:
+    case Op::lwzx:
+    case Op::cmp:
+    case Op::cmpl:
+    case Op::cmpi:
+    case Op::cmpli:
+    case Op::rlwinm:
+    case Op::rlwimi:
+    case Op::andi_rc:
+    case Op::andis_rc:
+    case Op::ori:
+    case Op::oris:
+    case Op::extsb:
+    case Op::extsh:
+    case Op::cntlzw:
+    case Op::and_:
+    case Op::or_:
+    case Op::xor_:
+    case Op::addi:
+    case Op::addis:
+    case Op::add:
+    case Op::subf:
       return true;
-    case Op::b: return !ppc_lk(w);
-    case Op::bc: return !ppc_lk(w) && (ppc_bo(w) & 4);  // no CTR decrement: not a counted loop
-    default: return false;
+    case Op::b:
+      return !ppc_lk(w);
+    case Op::bc:
+      return !ppc_lk(w) &&
+             (ppc_bo(w) & 4);  // no CTR decrement: not a counted loop
+    default:
+      return false;
   }
 }
 
-// Whether code changes nothing the game can see: what a busy-wait loop, and the functions it calls, are made of.
+// Whether code changes nothing the game can see: what a busy-wait loop, and the
+// functions it calls, are made of.
 class IdleScan {
  public:
   explicit IdleScan(const Dol& dol) : dol_(dol) {}
 
-  // The code from `a` up to and including `last`. A register, or a stack slot, that carries a value from one pass to
-  // the next counts something: not idle.
+  // The code from `a` up to and including `last`. A register, or a stack slot,
+  // that carries a value from one pass to the next counts something: not idle.
   bool loop(uint32_t a, uint32_t last) {
-    return code(a, last, 0) && !(read_first_ & written_ & kGprs & ~reg_bit(1));  // r1 comes back after each call
+    return code(a, last, 0) && !(read_first_ & written_ & kGprs &
+                                 ~reg_bit(1));  // r1 comes back after each call
   }
 
  private:
@@ -344,15 +434,19 @@ class IdleScan {
         read_first_ |= reg_bit(int(ppc_rS(w))) & ~written_;
         continue;
       }
-      // A function saves registers in its own frame, and its return address: nothing its caller sees.
-      if (depth && (op == Op::stw || op == Op::stwu) && ppc_rA(w) == 1) continue;
-      if (depth && (op == Op::mfspr || op == Op::mtspr) && ppc_spr(w) == kSprLr) {
+      // A function saves registers in its own frame, and its return address:
+      // nothing its caller sees.
+      if (depth && (op == Op::stw || op == Op::stwu) && ppc_rA(w) == 1)
+        continue;
+      if (depth && (op == Op::mfspr || op == Op::mtspr) &&
+          ppc_spr(w) == kSprLr) {
         if (op == Op::mfspr) written_ |= reg_bit(int(ppc_rD(w)));
         continue;
       }
       if (depth && op == Op::bclr) continue;
       RegSet reads, writes;
-      if (!may_busy_wait(op, w) || !register_effects(op, w, &reads, &writes)) return false;
+      if (!may_busy_wait(op, w) || !register_effects(op, w, &reads, &writes))
+        return false;
       if (op == Op::lwz && ppc_rA(w) == 1 && !depth) stack_read_ = true;
       read_first_ |= reads & ~written_;
       written_ |= writes;
@@ -360,18 +454,22 @@ class IdleScan {
     return true;
   }
 
-  // A short function without loops. It ends with the first return, or jump to another function, that no branch skips.
+  // A short function without loops. It ends with the first return, or jump to
+  // another function, that no branch skips.
   bool function(uint32_t start, int depth) {
     if (depth > kMaxDepth) return false;
     uint32_t furthest = start;
     for (uint32_t a = start; a < start + 4 * kMaxCallee; a += 4) {
       const uint32_t w = dol_.read32(a).value_or(0);
       const Op op = decode(w);
-      if (op == Op::bclr && branch_always(w) && a >= furthest) return a == start || code(start, a, depth);
+      if (op == Op::bclr && branch_always(w) && a >= furthest)
+        return a == start || code(start, a, depth);
       if ((op != Op::b && op != Op::bc) || ppc_lk(w)) continue;
       const uint32_t target = ppc_branch_target(w, a);
-      if (op == Op::b && a >= furthest && (target < start || target >= start + 4 * kMaxCallee))
-        return (a == start || code(start, a - 4, depth)) && function(target, depth + 1);
+      if (op == Op::b && a >= furthest &&
+          (target < start || target >= start + 4 * kMaxCallee))
+        return (a == start || code(start, a - 4, depth)) &&
+               function(target, depth + 1);
       if (target <= a) return false;
       furthest = std::max(furthest, target);
     }
@@ -383,29 +481,42 @@ class IdleScan {
   bool stack_read_ = false;
 };
 
-// while (variable) work(): the variable, at a fixed address, is loaded and compared just before the branch back.
+// while (variable) work(): the variable, at a fixed address, is loaded and
+// compared just before the branch back.
 bool waits_for_variable(const Dol& dol, uint32_t head, uint32_t branch) {
   if (branch - head < 12 || decode(*dol.read32(branch)) != Op::bc) return false;
-  const uint32_t compare = *dol.read32(branch - 4), load = *dol.read32(branch - 8);
+  const uint32_t compare = *dol.read32(branch - 4),
+                 load = *dol.read32(branch - 8);
   const Op compare_op = decode(compare), load_op = decode(load);
-  if ((compare_op != Op::cmpi && compare_op != Op::cmpli) || ppc_rA(compare) != ppc_rD(load)) return false;
-  if (load_op != Op::lbz && load_op != Op::lhz && load_op != Op::lha && load_op != Op::lwz) return false;
+  if ((compare_op != Op::cmpi && compare_op != Op::cmpli) ||
+      ppc_rA(compare) != ppc_rD(load))
+    return false;
+  if (load_op != Op::lbz && load_op != Op::lhz && load_op != Op::lha &&
+      load_op != Op::lwz)
+    return false;
   const uint32_t base = ppc_rA(load), before = *dol.read32(branch - 12);
-  bool fixed = base == 2 || base == 13 || base >= 14 || (decode(before) == Op::addis && ppc_rD(before) == base && !ppc_rA(before));
+  bool fixed = base == 2 || base == 13 || base >= 14 ||
+               (decode(before) == Op::addis && ppc_rD(before) == base &&
+                !ppc_rA(before));
   bool calls = false;
   for (uint32_t a = head; a < branch; a += 4) {
     const uint32_t w = *dol.read32(a);
     RegSet reads, writes;
-    if (ppc_lk(w) && decode(w) == Op::b) calls = true;
-    else if (base >= 14 && register_effects(decode(w), w, &reads, &writes) && (writes >> base & 1)) fixed = false;
+    if (ppc_lk(w) && decode(w) == Op::b)
+      calls = true;
+    else if (base >= 14 && register_effects(decode(w), w, &reads, &writes) &&
+             (writes >> base & 1))
+      fixed = false;
   }
   return fixed && calls;
 }
 
-// while (object->busy()): asks through a pointer, and does nothing else, until the answer changes. The function called is
-// not known here: it may work, so time passes little by little.
+// while (object->busy()): asks through a pointer, and does nothing else, until
+// the answer changes. The function called is not known here: it may work, so
+// time passes little by little.
 bool asks_through_pointer(const Dol& dol, uint32_t head, uint32_t branch) {
-  constexpr RegSet kKept = 0xFFFFC000;  // r14 to r31: what one pass could leave to the next
+  constexpr RegSet kKept =
+      0xFFFFC000;  // r14 to r31: what one pass could leave to the next
   if (decode(*dol.read32(branch)) != Op::bc) return false;
   bool calls = false;
   for (uint32_t a = head; a <= branch; a += 4) {
@@ -417,7 +528,9 @@ bool asks_through_pointer(const Dol& dol, uint32_t head, uint32_t branch) {
       continue;
     }
     RegSet reads, writes;
-    if (!may_busy_wait(op, w) || !register_effects(op, w, &reads, &writes) || (writes & kKept)) return false;
+    if (!may_busy_wait(op, w) || !register_effects(op, w, &reads, &writes) ||
+        (writes & kKept))
+      return false;
   }
   return calls;
 }
@@ -429,8 +542,10 @@ bool never_ends(const Dol& dol, uint32_t head, uint32_t branch) {
   for (uint32_t a = head; a < branch; a += 4) {
     const uint32_t w = *dol.read32(a);
     const Op op = decode(w);
-    if (op == Op::b && ppc_lk(w)) calls = true;
-    else if (op == Op::b || op == Op::bc || op == Op::bclr || op == Op::bcctr) return false;
+    if (op == Op::b && ppc_lk(w))
+      calls = true;
+    else if (op == Op::b || op == Op::bc || op == Op::bclr || op == Op::bcctr)
+      return false;
   }
   return calls;
 }
@@ -443,15 +558,18 @@ void find_wait_loops(const Dol& dol, Analysis& an) {
       if ((op != Op::b && op != Op::bc) || ppc_lk(w)) continue;
       const uint32_t t = ppc_branch_target(w, a);
       if (t < f.start || !loops_back(a, t)) continue;
-      if (IdleScan(dol).loop(t, a)) an.wait_loops[t] = PPC_WAIT_IDLE;
-      else if (never_ends(dol, t, a)) an.wait_loops.emplace(t, PPC_WAIT_ENDLESS);
+      if (IdleScan(dol).loop(t, a))
+        an.wait_loops[t] = PPC_WAIT_IDLE;
+      else if (never_ends(dol, t, a))
+        an.wait_loops.emplace(t, PPC_WAIT_ENDLESS);
       else if (waits_for_variable(dol, t, a) || asks_through_pointer(dol, t, a))
         an.wait_loops.emplace(t, PPC_WAIT_WORKING);
     }
   }
 }
 
-bool has_words(const Dol& dol, const Function& f, std::initializer_list<uint32_t> words) {
+bool has_words(const Dol& dol, const Function& f,
+               std::initializer_list<uint32_t> words) {
   for (uint32_t a = f.start; a + 4 * words.size() <= f.end; a += 4) {
     bool match = true;
     uint32_t off = 0;
@@ -466,12 +584,19 @@ bool has_words(const Dol& dol, const Function& f, std::initializer_list<uint32_t
 
 void find_os_functions(const Dol& dol, Analysis& an) {
   for (const auto& [start, f] : an.functions) {
-    if (*dol.read32(start) == 0xBDA30034) an.os.save_context = start;  // stmw r13, 0x34(r3)
-    // lwz r4, 0x198(r3); mtsrr0 r4; lwz r4, 0x19C(r3); mtsrr1 r4  (SRR0/SRR1 slots of OSContext)
-    if (has_words(dol, f, {0x80830198, 0x7C9A03A6, 0x8083019C, 0x7C9B03A6})) an.os.load_context = start;
-    // mflr r5; mfcr r6; stw r5, 0(r3); stw r6, 4(r3); stw r1, 8(r3), and the opposite
-    if (has_words(dol, f, {0x7CA802A6, 0x7CC00026, 0x90A30000, 0x90C30004, 0x90230008})) an.os.save_jump = start;
-    if (has_words(dol, f, {0x80A30000, 0x80C30004, 0x7CA803A6})) an.os.load_jump = start;
+    if (*dol.read32(start) == 0xBDA30034)
+      an.os.save_context = start;  // stmw r13, 0x34(r3)
+    // lwz r4, 0x198(r3); mtsrr0 r4; lwz r4, 0x19C(r3); mtsrr1 r4  (SRR0/SRR1
+    // slots of OSContext)
+    if (has_words(dol, f, {0x80830198, 0x7C9A03A6, 0x8083019C, 0x7C9B03A6}))
+      an.os.load_context = start;
+    // mflr r5; mfcr r6; stw r5, 0(r3); stw r6, 4(r3); stw r1, 8(r3), and the
+    // opposite
+    if (has_words(dol, f,
+                  {0x7CA802A6, 0x7CC00026, 0x90A30000, 0x90C30004, 0x90230008}))
+      an.os.save_jump = start;
+    if (has_words(dol, f, {0x80A30000, 0x80C30004, 0x7CA803A6}))
+      an.os.load_jump = start;
   }
 }
 
@@ -484,10 +609,14 @@ Analysis analyze(const Dol& dol) {
 
 const char* origin_name(Origin o) {
   switch (o) {
-    case Origin::entry: return "entry";
-    case Origin::call: return "call";
-    case Origin::pointer: return "pointer";
-    case Origin::gap: return "gap";
+    case Origin::entry:
+      return "entry";
+    case Origin::call:
+      return "call";
+    case Origin::pointer:
+      return "pointer";
+    case Origin::gap:
+      return "gap";
   }
   return "?";
 }

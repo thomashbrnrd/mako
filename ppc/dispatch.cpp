@@ -6,7 +6,8 @@
 
 namespace {
 
-PPCFunc* g_table = nullptr;  // indexed by (addr - g_base) / 4; from calloc, so that only the pages used take memory
+PPCFunc* g_table = nullptr;  // indexed by (addr - g_base) / 4; from calloc, so
+                             // that only the pages used take memory
 uint32_t g_base = 0, g_count = 0;
 PPCFuncEntry g_contexts[4] = {};  // the functions kept out of the table
 
@@ -14,7 +15,9 @@ PPCFuncEntry g_contexts[4] = {};  // the functions kept out of the table
 
 PPCCallTable ppc_call_table = {nullptr, 0, 0};
 
-extern "C" void ppc_register_functions(const PPCFuncEntry* list, size_t count, const PPCLoadedFunction* loaded, size_t loaded_count) {
+extern "C" void ppc_register_functions(const PPCFuncEntry* list, size_t count,
+                                       const PPCLoadedFunction* loaded,
+                                       size_t loaded_count) {
   uint32_t lo = UINT32_MAX, hi = 0;
   for (size_t i = 0; i < count; ++i) {
     lo = std::min(lo, list[i].addr);
@@ -32,7 +35,8 @@ extern "C" void ppc_register_functions(const PPCFuncEntry* list, size_t count, c
 
 extern "C" void ppc_enable_direct_calls(const PPCContextFunctions* contexts) {
   PPCFuncEntry* kept = g_contexts;
-  for (uint32_t addr : {contexts->save_context, contexts->load_context, contexts->save_jump, contexts->load_jump}) {
+  for (uint32_t addr : {contexts->save_context, contexts->load_context,
+                        contexts->save_jump, contexts->load_jump}) {
     *kept++ = {addr, ppc_lookup(addr)};
     ppc_set_function(addr, nullptr);
   }

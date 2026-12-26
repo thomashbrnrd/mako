@@ -5,14 +5,19 @@
 
 #include "disc.hpp"
 
-// DVD interface (DI, 0xCC006000), after YAGCD. Reads come from the user's disc image.
-// A command completes a fixed delay after it starts, as the SDK arms its timeout before the interrupt can come.
+// DVD interface (DI, 0xCC006000), after YAGCD. Reads come from the user's disc
+// image. A command completes a fixed delay after it starts, as the SDK arms its
+// timeout before the interrupt can come.
 class Dvd {
  public:
   explicit Dvd(uint8_t* ram) : ram_(ram) {}
 
-  bool open(const std::string& path, std::string* error) { return disc_.open(path, error); }
-  bool read(uint64_t offset, void* out, uint32_t size) const { return disc_.read(offset, out, size); }
+  bool open(const std::string& path, std::string* error) {
+    return disc_.open(path, error);
+  }
+  bool read(uint64_t offset, void* out, uint32_t size) const {
+    return disc_.read(offset, out, size);
+  }
 
   const ppc::Disc& disc() const { return disc_; }
 

@@ -1,9 +1,12 @@
-// Recompiled code at run time: calls the recompiler could not bind, OS threads as fibers, interrupts.
+// Recompiled code at run time: calls the recompiler could not bind, OS threads
+// as fibers, interrupts.
 //
-// A guest call is a native call, so each OS thread needs its own native stack: a fiber. Only one fiber runs at
-// a time, which keeps runs deterministic. A thread is suspended where its context is saved (OSSaveContext, or
-// an interrupt taken at a safe point) and resumed by OSLoadContext with a longjmp back to that point. The game's own
-// setjmp and longjmp work the same way: some games (Mario Party) switch between stacks of their own with them.
+// A guest call is a native call, so each OS thread needs its own native stack:
+// a fiber. Only one fiber runs at a time, which keeps runs deterministic. A
+// thread is suspended where its context is saved (OSSaveContext, or an
+// interrupt taken at a safe point) and resumed by OSLoadContext with a longjmp
+// back to that point. The game's own setjmp and longjmp work the same way: some
+// games (Mario Party) switch between stacks of their own with them.
 #include <setjmp.h>
 
 #include <cstdio>
@@ -21,18 +24,26 @@
 
 namespace {
 
-bool saves_context(uint32_t f) { return f && (f == ppc_gen_contexts.save_context || f == ppc_gen_contexts.save_jump); }
-bool loads_context(uint32_t f) { return f && (f == ppc_gen_contexts.load_context || f == ppc_gen_contexts.load_jump); }
+bool saves_context(uint32_t f) {
+  return f && (f == ppc_gen_contexts.save_context ||
+               f == ppc_gen_contexts.save_jump);
+}
+bool loads_context(uint32_t f) {
+  return f && (f == ppc_gen_contexts.load_context ||
+               f == ppc_gen_contexts.load_jump);
+}
 
-constexpr size_t kFiberStack = 8 << 20;  // the renderer (Metal through WebGPU) runs on the game thread that draws
+constexpr size_t kFiberStack = 8 << 20;  // the renderer (Metal through WebGPU)
+                                         // runs on the game thread that draws
 
 struct Fiber {
   void* sp = nullptr;
   std::unique_ptr<uint8_t[]> stack;
 };
 
-// Where a saved OSContext continues: the fiber, the guest pc of the save point and a jump buffer in a frame
-// of that fiber that stays live while the thread is suspended.
+// Where a saved OSContext continues: the fiber, the guest pc of the save point
+// and a jump buffer in a frame of that fiber that stays live while the thread
+// is suspended.
 struct Resume {
   Fiber* fiber;
   uint32_t pc;
@@ -44,7 +55,7 @@ Fiber g_main;
 Fiber* g_current = &g_main;
 std::vector<std::unique_ptr<Fiber>> g_fibers;
 std::map<uint32_t, Resume> g_resumes;  // by address of the OSContext or jmp_buf
-Resume* g_pending = nullptr;           // where the fiber being switched to continues
+Resume* g_pending = nullptr;  // where the fiber being switched to continues
 
 [[noreturn]] void fatal(const char* what, uint32_t value) {
   std::fprintf(stderr, "fatal: %s %08X\n", what, value);
@@ -70,7 +81,8 @@ Resume* bind(uint32_t ctx, uint32_t pc) {
   _longjmp(r->buf, 1);
 }
 
-// A new OS thread: its registers are loaded, it starts at its entry point and returns into OSExitThread.
+// A new OS thread: its registers are loaded, it starts at its entry point and
+// returns into OSExitThread.
 void thread_main() {
   PPCState* s = g_state;
   ppc_call(s, s->pc, s->lr);
@@ -80,9 +92,11 @@ void thread_main() {
 
 [[noreturn]] void start_thread() {
   Fiber* f = nullptr;
-  for (auto& candidate : g_fibers) {  // reuse a fiber no saved context refers to any more
+  for (auto& candidate :
+       g_fibers) {  // reuse a fiber no saved context refers to any more
     bool bound = candidate.get() == g_current;
-    for (const auto& [_, r] : g_resumes) bound = bound || r.fiber == candidate.get();
+    for (const auto& [_, r] : g_resumes)
+      bound = bound || r.fiber == candidate.get();
     if (!bound) f = candidate.get();
   }
   if (!f) {
@@ -100,7 +114,8 @@ void thread_main() {
   _longjmp(r->buf, 1);
 }
 
-// Interrupt taken in interpreted code: the handler runs on in the interpreter loop of the caller.
+// Interrupt taken in interpreted code: the handler runs on in the interpreter
+// loop of the caller.
 uint32_t pending_vector(PPCState* s, Wait wait) {
   check_limits(s);
   return hardware().pending_exception(s, wait);
@@ -110,15 +125,19 @@ uint32_t pending_vector(PPCState* s, Wait wait) {
 
 extern "C" void ppc_load_context(PPC_NOESCAPE PPCState* s, uint32_t function) {
   const uint32_t ctx = s->gpr[3];
-  // The game's own code restores the registers: OSLoadContext, recompiled with its final rfi only setting PC and MSR,
-  // or longjmp, which returns to the LR it restored.
+  // The game's own code restores the registers: OSLoadContext, recompiled with
+  // its final rfi only setting PC and MSR, or longjmp, which returns to the LR
+  // it restored.
   ppc_lookup(function)(s);
   s->pc = function == ppc_gen_contexts.load_jump ? s->lr & ~3u : s->npc;
   auto it = g_resumes.find(ctx);
-  static const bool trace = std::getenv("PPC_TRACE_CONTEXTS") != nullptr;  // read once: runs per thread switch
+  static const bool trace = std::getenv("PPC_TRACE_CONTEXTS") !=
+                            nullptr;  // read once: runs per thread switch
   if (trace)
     std::fprintf(stderr, "load context %08X srr0 %08X: %s\n", ctx, s->pc,
-                 it == g_resumes.end() ? "unknown" : it->second.pc == s->pc ? "resume" : "stale");
+                 it == g_resumes.end()    ? "unknown"
+                 : it->second.pc == s->pc ? "resume"
+                                          : "stale");
   if (it != g_resumes.end() && it->second.pc == s->pc) {
     if (it->second.fiber == g_current) _longjmp(it->second.buf, 1);
     switch_to(it->second.fiber, &it->second);
@@ -128,7 +147,10 @@ extern "C" void ppc_load_context(PPC_NOESCAPE PPCState* s, uint32_t function) {
   start_thread();
 }
 
-extern "C" jmp_buf* ppc_save_point(PPC_NOESCAPE PPCState* s, uint32_t resume_pc) { return &bind(s->gpr[3], resume_pc)->buf; }
+extern "C" jmp_buf* ppc_save_point(PPC_NOESCAPE PPCState* s,
+                                   uint32_t resume_pc) {
+  return &bind(s->gpr[3], resume_pc)->buf;
+}
 
 extern "C" void ppc_safepoint(PPC_NOESCAPE PPCState* s, uint32_t pc, int wait) {
   const uint32_t vector = pending_vector(s, Wait(wait));
@@ -140,7 +162,8 @@ extern "C" void ppc_safepoint(PPC_NOESCAPE PPCState* s, uint32_t pc, int wait) {
   ppc_call(s, s->npc, pc);
 }
 
-// PPC_TRACE_TAIL=N: the last N interpreted instructions (pc, r1, lr), printed when the run stops.
+// PPC_TRACE_TAIL=N: the last N interpreted instructions (pc, r1, lr), printed
+// when the run stops.
 namespace {
 struct TailStep {
   uint32_t pc, r1, lr;
@@ -153,15 +176,20 @@ extern "C" void native_print_tail() {
   for (size_t i = 0; i < g_tail.size(); ++i) {
     const TailStep& t = g_tail[(g_tail_next + i) % g_tail.size()];
     if (!t.pc) continue;
-    const char* kind = t.pc & 1 ? "native call" : t.pc & 2 ? "returned to" : "interpreted";
-    std::fprintf(stderr, "  %-12s %08X  r1 %08X  %s %08X\n", kind, t.pc & ~3u, t.r1, t.pc & 2 ? "ctr" : "lr", t.lr);
+    const char* kind = t.pc & 1   ? "native call"
+                       : t.pc & 2 ? "returned to"
+                                  : "interpreted";
+    std::fprintf(stderr, "  %-12s %08X  r1 %08X  %s %08X\n", kind, t.pc & ~3u,
+                 t.r1, t.pc & 2 ? "ctr" : "lr", t.lr);
   }
 }
 
-// The SDK's exception vector, the same in every game but for three words: the exception number and the default
-// handler's address. Run natively when RAM holds exactly this code. It runs each time the CPU wakes up, with cold
+// The SDK's exception vector, the same in every game but for three words: the
+// exception number and the default handler's address. Run natively when RAM
+// holds exactly this code. It runs each time the CPU wakes up, with cold
 // caches, where the interpreter's scattered code costs several microseconds.
 namespace {
+// clang-format off
 #define SDK_VECTOR(X)                                                                                              \
   X(0, mtspr, 0x7C9043A6) X(1, lwz, 0x808000C0) X(2, stw, 0x9064000C) X(3, mfspr, 0x7C7042A6)                       \
   X(4, stw, 0x90640010) X(5, stw, 0x90A40014) X(6, lhz, 0xA06401A2) X(7, ori, 0x60630002) X(8, sth, 0xB06401A2)     \
@@ -170,17 +198,23 @@ namespace {
   X(17, mfspr, 0x7C7A02A6) X(18, stw, 0x90640198) X(19, mfspr, 0x7C7B02A6) X(20, stw, 0x9064019C)                   \
   X(21, or, 0x7C651B78) X(22, ori, 0x60000000) X(23, mfmsr, 0x7C6000A6) X(24, ori, 0x60630030)                      \
   X(25, mtspr, 0x7C7B03A6)
-constexpr uint32_t kVectorTail[] = {0x808000D4, 0x54A507BD, 0x40820014, 0, 0, 0x7CBA03A6, 0x4C000064,
-                                    0x546515BA, 0x80A53000, 0x7CBA03A6, 0x4C000064};  // from word 27
+// clang-format on
+constexpr uint32_t kVectorTail[] = {0x808000D4, 0x54A507BD, 0x40820014,
+                                    0,          0,          0x7CBA03A6,
+                                    0x4C000064, 0x546515BA, 0x80A53000,
+                                    0x7CBA03A6, 0x4C000064};  // from word 27
 
 bool run_sdk_vector(PPCState* s) {
   uint32_t code[27 + std::size(kVectorTail)];
-  for (uint32_t i = 0; i < std::size(code); ++i) code[i] = ppc_read32(s, s->pc + 4 * i);
-  bool same = code[26] >> 16 == 0x3860 && code[30] >> 16 == 0x3CA0 && code[31] >> 16 == 0x38A5;  // li r3; lis, addi r5
+  for (uint32_t i = 0; i < std::size(code); ++i)
+    code[i] = ppc_read32(s, s->pc + 4 * i);
+  bool same = code[26] >> 16 == 0x3860 && code[30] >> 16 == 0x3CA0 &&
+              code[31] >> 16 == 0x38A5;  // li r3; lis, addi r5
 #define X(i, op, word) same &= code[i] == word;
   SDK_VECTOR(X)
 #undef X
-  for (uint32_t i = 0; i < std::size(kVectorTail); ++i) same &= code[27 + i] == kVectorTail[i] || i == 3 || i == 4;
+  for (uint32_t i = 0; i < std::size(kVectorTail); ++i)
+    same &= code[27 + i] == kVectorTail[i] || i == 3 || i == 4;
   if (!same) return false;
 #define X(i, op, word) ppc_op_##op(s, word);
 #define ppc_op_or ppc_op_or_
@@ -204,25 +238,29 @@ bool run_sdk_vector(PPCState* s) {
 }
 }  // namespace
 
-extern "C" void ppc_call(PPC_NOESCAPE PPCState* s, uint32_t target, uint32_t return_pc) {
+extern "C" void ppc_call(PPC_NOESCAPE PPCState* s, uint32_t target,
+                         uint32_t return_pc) {
   static const bool tail_init = [] {
-    if (const char* n = std::getenv("PPC_TRACE_TAIL")) g_tail.resize(std::strtoul(n, nullptr, 0));
+    if (const char* n = std::getenv("PPC_TRACE_TAIL"))
+      g_tail.resize(std::strtoul(n, nullptr, 0));
     return true;
   }();
   (void)tail_init;
   g_state = s;
   if (loads_context(target)) ppc_load_context(s, target);
-  if (saves_context(target)) fatal("context saved through a pointer, from", return_pc);
+  if (saves_context(target))
+    fatal("context saved through a pointer, from", return_pc);
   if (PPCFunc fn = ppc_lookup(target)) {
     fn(s);
     return;
   }
-  // Interpret until the code returns. The stack pointer check keeps a recursive call through the same return
-  // address from stopping early.
+  // Interpret until the code returns. The stack pointer check keeps a recursive
+  // call through the same return address from stopping early.
   const uint32_t sp = s->gpr[1];
   s->pc = target;
   volatile uint32_t from = 0;  // the instruction before
-  volatile bool after_rfi = false;  // also set when a saved context resumes here, as after its rfi
+  volatile bool after_rfi =
+      false;  // also set when a saved context resumes here, as after its rfi
   for (;;) {
     if (s->pc == return_pc && s->gpr[1] >= sp) return;
     if (loads_context(s->pc)) ppc_load_context(s, s->pc);
@@ -230,7 +268,8 @@ extern "C" void ppc_call(PPC_NOESCAPE PPCState* s, uint32_t target, uint32_t ret
       after_rfi = true;
       continue;
     }
-    if (const Wait wait = wait_loop(from, s->pc); wait != Wait::kNo && !after_rfi) {
+    if (const Wait wait = wait_loop(from, s->pc);
+        wait != Wait::kNo && !after_rfi) {
       if (const uint32_t vector = pending_vector(s, wait)) {
         if (_setjmp(bind(current_os_context(s), s->pc)->buf)) {
           after_rfi = true;
@@ -241,12 +280,17 @@ extern "C" void ppc_call(PPC_NOESCAPE PPCState* s, uint32_t target, uint32_t ret
         s->pc = s->npc;
       }
     }
-    // Interpreted code (exception vectors, handlers) calling recompiled code runs it natively; its blr returns
-    // here, with LR holding where execution continues.
+    // Interpreted code (exception vectors, handlers) calling recompiled code
+    // runs it natively; its blr returns here, with LR holding where execution
+    // continues.
     if (PPCFunc fn = ppc_lookup(s->pc)) {
-      if (!g_tail.empty()) g_tail[g_tail_next++ % g_tail.size()] = {s->pc | 1, s->gpr[1], s->lr};  // native call
+      if (!g_tail.empty())
+        g_tail[g_tail_next++ % g_tail.size()] = {s->pc | 1, s->gpr[1],
+                                                 s->lr};  // native call
       fn(s);
-      if (!g_tail.empty()) g_tail[g_tail_next++ % g_tail.size()] = {s->lr | 2, s->gpr[1], s->ctr};  // its return
+      if (!g_tail.empty())
+        g_tail[g_tail_next++ % g_tail.size()] = {s->lr | 2, s->gpr[1],
+                                                 s->ctr};  // its return
       s->pc = s->lr & ~3u;
       from = 0;
       after_rfi = false;
@@ -259,7 +303,8 @@ extern "C" void ppc_call(PPC_NOESCAPE PPCState* s, uint32_t target, uint32_t ret
     code_interpreted(s, s->pc);
     const uint32_t w = ppc_read32(s, s->pc);
     from = s->pc;
-    if (!g_tail.empty()) g_tail[g_tail_next++ % g_tail.size()] = {s->pc, s->gpr[1], s->lr};
+    if (!g_tail.empty())
+      g_tail[g_tail_next++ % g_tail.size()] = {s->pc, s->gpr[1], s->lr};
     ppc::execute(s, w);
     after_rfi = is_rfi(w);
     if (is_mtmsr(w)) {

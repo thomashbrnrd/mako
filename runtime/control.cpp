@@ -19,23 +19,26 @@ uint16_t button_bits(const std::string& names) {
   static const struct {
     const char* name;
     uint16_t bit;
-  } kButtons[] = {{"left", 0x0001}, {"right", 0x0002}, {"down", 0x0004}, {"up", 0x0008}, {"z", 0x0010},
-                  {"r", 0x0020},    {"l", 0x0040},     {"a", 0x0100},    {"b", 0x0200},  {"x", 0x0400},
-                  {"y", 0x0800},    {"start", 0x1000}};
+  } kButtons[] = {{"left", 0x0001}, {"right", 0x0002}, {"down", 0x0004},
+                  {"up", 0x0008},   {"z", 0x0010},     {"r", 0x0020},
+                  {"l", 0x0040},    {"a", 0x0100},     {"b", 0x0200},
+                  {"x", 0x0400},    {"y", 0x0800},     {"start", 0x1000}};
   uint16_t bits = 0;
   std::stringstream in(names);
   for (std::string name; std::getline(in, name, '+');) {
     bool known = false;
     for (const auto& b : kButtons)
       if (name == b.name) bits |= b.bit, known = true;
-    if (!known) std::fprintf(stderr, "control: unknown button '%s'\n", name.c_str());
+    if (!known)
+      std::fprintf(stderr, "control: unknown button '%s'\n", name.c_str());
   }
   return bits;
 }
 
 }  // namespace
 
-bool Control::open(const std::string& path, const uint8_t* ram, Setting speed, Setting scale) {
+bool Control::open(const std::string& path, const uint8_t* ram, Setting speed,
+                   Setting scale) {
   ram_ = ram;
   speed_ = std::move(speed);
   scale_ = std::move(scale);
@@ -47,7 +50,8 @@ bool Control::open(const std::string& path, const uint8_t* ram, Setting speed, S
 
 void Control::read_commands() {
   char buf[512];
-  for (ssize_t n; (n = read(fd_, buf, sizeof buf)) > 0;) partial_.append(buf, size_t(n));
+  for (ssize_t n; (n = read(fd_, buf, sizeof buf)) > 0;)
+    partial_.append(buf, size_t(n));
   for (size_t eol; (eol = partial_.find('\n')) != std::string::npos;) {
     parse(partial_.substr(0, eol));
     partial_.erase(0, eol + 1);
@@ -73,7 +77,8 @@ void Control::parse(const std::string& line) {
     press.pad.buttons = button_bits(names);
     press.fields = fields;
     steps_.push_back(press);
-    steps_.push_back(Step{PadInput{}, false, 2});  // release, so repeated presses are distinct
+    steps_.push_back(Step{PadInput{}, false,
+                          2});  // release, so repeated presses are distinct
   } else if (cmd == "stick") {
     int x = 0, y = 0;
     uint32_t fields = 6;
@@ -98,7 +103,8 @@ void Control::parse(const std::string& line) {
     steps_.push_back(mark);
   } else if (cmd == "peek") {
     Step peek;
-    for (uint32_t offset; in >> std::hex >> offset;) peek.peek.push_back(offset);
+    for (uint32_t offset; in >> std::hex >> offset;)
+      peek.peek.push_back(offset);
     if (!peek.peek.empty()) steps_.push_back(peek);
   } else if (cmd == "speed") {
     double factor = 1;
@@ -122,7 +128,8 @@ void Control::peek(const std::vector<uint32_t>& path) const {
   };
   uint32_t at = path[0];
   for (size_t i = 1; i < path.size(); ++i) at = word(at) + path[i];
-  std::fprintf(stderr, "control: peek %08X %08X %08X %08X %08X\n", at, word(at), word(at + 4), word(at + 8), word(at + 12));
+  std::fprintf(stderr, "control: peek %08X %08X %08X %08X %08X\n", at, word(at),
+               word(at + 4), word(at + 8), word(at + 12));
 }
 
 void Control::apply(uint32_t port, PadInput& pad) {
@@ -130,7 +137,8 @@ void Control::apply(uint32_t port, PadInput& pad) {
   read_commands();
   std::deque<Step>& steps_ = this->steps_[port];
   while (!steps_.empty() && steps_.front().fields == 0) {
-    if (!steps_.front().mark.empty()) std::fprintf(stderr, "control: mark %s\n", steps_.front().mark.c_str());
+    if (!steps_.front().mark.empty())
+      std::fprintf(stderr, "control: mark %s\n", steps_.front().mark.c_str());
     if (!steps_.front().peek.empty()) peek(steps_.front().peek);
     steps_.pop_front();
   }

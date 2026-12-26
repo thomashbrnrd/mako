@@ -6,7 +6,9 @@
 
 std::string Settings::default_path() {
   const char* home = std::getenv("HOME");
-  return home ? std::string(home) + "/Library/Application Support/ppcrecomp/settings.ini" : "settings.ini";
+  return home ? std::string(home) +
+                    "/Library/Application Support/ppcrecomp/settings.ini"
+              : "settings.ini";
 }
 
 void Settings::load(const std::string& path) {
@@ -20,17 +22,23 @@ void Settings::load(const std::string& path) {
     if (key == "keep_aspect") keep_aspect = value == "1";
     if (key == "disc") disc = value;
     if (key == "glyphs")
-      glyphs = value == "playstation" ? Glyphs::kPlayStation : value == "original" ? Glyphs::kOriginal : Glyphs::kAuto;
+      glyphs = value == "playstation" ? Glyphs::kPlayStation
+               : value == "original"  ? Glyphs::kOriginal
+                                      : Glyphs::kAuto;
   }
 }
 
 void Settings::save(const std::string& path) const {
-  std::filesystem::create_directories(std::filesystem::path(path).parent_path());
+  std::filesystem::create_directories(
+      std::filesystem::path(path).parent_path());
   std::ofstream out(path);
   out << "scale=" << scale << "\n"
       << "fullscreen=" << (fullscreen ? 1 : 0) << "\n"
       << "keep_aspect=" << (keep_aspect ? 1 : 0) << "\n"
       << "glyphs="
-      << (glyphs == Glyphs::kPlayStation ? "playstation" : glyphs == Glyphs::kOriginal ? "original" : "auto") << "\n";
+      << (glyphs == Glyphs::kPlayStation ? "playstation"
+          : glyphs == Glyphs::kOriginal  ? "original"
+                                         : "auto")
+      << "\n";
   if (!disc.empty()) out << "disc=" << disc << "\n";
 }

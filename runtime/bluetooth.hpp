@@ -5,8 +5,9 @@
 #include <deque>
 #include <vector>
 
-// The Wii's Bluetooth adapter, through which games look for Wii Remotes, as its host controller interface shows it: each
-// command gets the event the specification asks for. No remote is ever in range.
+// The Wii's Bluetooth adapter, through which games look for Wii Remotes, as its
+// host controller interface shows it: each command gets the event the
+// specification asks for. No remote is ever in range.
 class Bluetooth {
  public:
   void command(const uint8_t* data, size_t size);

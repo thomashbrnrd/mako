@@ -8,10 +8,29 @@
 namespace {
 
 // Registers, as indices of 32-bit words.
-enum : uint32_t { kSr = 0, kCvr = 1, kCmd0 = 2, kCmd1 = 3, kCmd2 = 4, kMar = 5, kLength = 6, kCr = 7, kImm = 8, kCfg = 9 };
+enum : uint32_t {
+  kSr = 0,
+  kCvr = 1,
+  kCmd0 = 2,
+  kCmd1 = 3,
+  kCmd2 = 4,
+  kMar = 5,
+  kLength = 6,
+  kCr = 7,
+  kImm = 8,
+  kCfg = 9
+};
 
 // DISR: interrupt masks and their status bits, which writing 1 clears.
-enum : uint32_t { kBrk = 1, kDeMask = 2, kDeInt = 4, kTcMask = 8, kTcInt = 16, kBrkMask = 32, kBrkInt = 64 };
+enum : uint32_t {
+  kBrk = 1,
+  kDeMask = 2,
+  kDeInt = 4,
+  kTcMask = 8,
+  kTcInt = 16,
+  kBrkMask = 32,
+  kBrkInt = 64
+};
 // DICVR: cover state (0 closed), interrupt mask and status.
 enum : uint32_t { kCvrMask = 2, kCvrInt = 4 };
 // DICR: start, DMA (else immediate), write.
@@ -31,12 +50,16 @@ void Dvd::write16(uint32_t off, uint16_t value, uint64_t now) {
   const uint32_t r = off / 4;
   if (r >= sizeof regs_ / 4) return;
   const uint32_t old = regs_[r];
-  uint32_t v = off & 2 ? (old & 0xFFFF0000) | value : (old & 0xFFFF) | uint32_t(value) << 16;
-  if (r == kSr) v = (v & (kBrk | kDeMask | kTcMask | kBrkMask)) | (old & (kDeInt | kTcInt | kBrkInt) & ~v);
+  uint32_t v = off & 2 ? (old & 0xFFFF0000) | value
+                       : (old & 0xFFFF) | uint32_t(value) << 16;
+  if (r == kSr)
+    v = (v & (kBrk | kDeMask | kTcMask | kBrkMask)) |
+        (old & (kDeInt | kTcInt | kBrkInt) & ~v);
   if (r == kCvr) v = (v & kCvrMask) | (old & kCvrInt & ~v);
   regs_[r] = v;
   // The low half of DICR, written last, holds the start bit.
-  if (r == kCr && (off & 2) && (v & kStart) && done_at_ == UINT64_MAX) done_at_ = now + kCommandTicks;
+  if (r == kCr && (off & 2) && (v & kStart) && done_at_ == UINT64_MAX)
+    done_at_ = now + kCommandTicks;
 }
 
 void Dvd::run(uint64_t now) {
@@ -48,8 +71,10 @@ void Dvd::run(uint64_t now) {
 
 bool Dvd::interrupt_pending() const {
   const uint32_t sr = regs_[kSr], cvr = regs_[kCvr];
-  return ((sr & kDeInt) && (sr & kDeMask)) || ((sr & kTcInt) && (sr & kTcMask)) ||
-         ((sr & kBrkInt) && (sr & kBrkMask)) || ((cvr & kCvrInt) && (cvr & kCvrMask));
+  return ((sr & kDeInt) && (sr & kDeMask)) ||
+         ((sr & kTcInt) && (sr & kTcMask)) ||
+         ((sr & kBrkInt) && (sr & kBrkMask)) ||
+         ((cvr & kCvrInt) && (cvr & kCvrMask));
 }
 
 bool Dvd::execute() {
@@ -58,14 +83,17 @@ bool Dvd::execute() {
   uint8_t* dst = ppc_is_ram(mar, length) ? ram_ + mar : nullptr;
   switch (cmd >> 24) {
     case 0xA8:  // read: disc offset / 4, length
-      if (!(regs_[kCr] & kDma) || !dst || !read(uint64_t(regs_[kCmd1]) << 2, dst, length)) {
-        std::fprintf(stderr, "dvd: read %08X+%X to %08X failed\n", regs_[kCmd1] << 2, length, mar);
+      if (!(regs_[kCr] & kDma) || !dst ||
+          !read(uint64_t(regs_[kCmd1]) << 2, dst, length)) {
+        std::fprintf(stderr, "dvd: read %08X+%X to %08X failed\n",
+                     regs_[kCmd1] << 2, length, mar);
         return false;
       }
       break;
     case 0x12:  // inquiry: drive revision, device code, release date
       if (dst && length >= 8) {
-        static const uint8_t info[8] = {0x00, 0x02, 0x00, 0x00, 0x20, 0x02, 0x04, 0x02};
+        static const uint8_t info[8] = {0x00, 0x02, 0x00, 0x00,
+                                        0x20, 0x02, 0x04, 0x02};
         std::memset(dst, 0, length);
         std::memcpy(dst, info, sizeof info);
       }
@@ -78,7 +106,8 @@ bool Dvd::execute() {
       regs_[kImm] = 0;
       return true;
     default:
-      std::fprintf(stderr, "dvd: unknown command %08X %08X %08X\n", cmd, regs_[kCmd1], regs_[kCmd2]);
+      std::fprintf(stderr, "dvd: unknown command %08X %08X %08X\n", cmd,
+                   regs_[kCmd1], regs_[kCmd2]);
       return false;
   }
   regs_[kMar] += length;
