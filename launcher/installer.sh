@@ -29,4 +29,4 @@ if [ -n "$VCPKG_ROOT" ]; then
   curl -sfL https://raw.githubusercontent.com/encounter/nod/HEAD/LICENSE-MIT -o "$3/Licenses/nod-LICENSE-MIT"
 fi
 # A game goes with what translated and compiled it: another version, and it is to install again.
-cat "$2/recompiler.txt" "$3"/mako-cc-files/*.* "$3"/mako-cc-files/include/* | shasum -a 256 | cut -c 1-16 > "$3/version"
+cat "$2/recompiler.txt" "$root/compiler/main.cpp" "$root/compiler/get_llvm.sh" "$3"/mako-cc-files/*.* "$3"/mako-cc-files/include/* | shasum -a 256 | cut -c 1-16 > "$3/version"
