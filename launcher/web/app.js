@@ -241,16 +241,10 @@ function launch(game) {
 function open(game) {
   play('open');
   focusOn(tileOf(game));
-  show(
-    '#game',
-    picture(game),
-    element(
-      'div',
-      { className: 'choices' },
-      choice('Back to Menu', closeGame),
-      choice('Play', () => launch(game), true),
-    ),
-  );
+  const view = picture(game);
+  const bar = $('#menu footer > svg').cloneNode(true);
+  const start = choice('Start', () => launch(game), true);
+  show('#game', view, element('footer', {}, bar, choice('Menu', closeGame), view.querySelector('.engine'), start));
   zoom(false);
 }
 
