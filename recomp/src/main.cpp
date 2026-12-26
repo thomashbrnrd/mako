@@ -111,8 +111,8 @@ std::vector<ppc::Section> read_loaded(const ppc::Dol& dol, const char* dir) {
   for (const auto& path : paths) {
     std::ifstream in(path, std::ios::binary);
     std::vector<uint8_t> bytes{std::istreambuf_iterator<char>(in), {}};
-    const uint32_t address = uint32_t(
-                       std::strtoul(path.filename().c_str(), nullptr, 16)),
+    const uint32_t address = uint32_t(std::strtoul(
+                       path.filename().string().c_str(), nullptr, 16)),
                    size = uint32_t(bytes.size());
     const bool known = std::any_of(
         dol.sections.begin(), dol.sections.end(), [&](const ppc::Section& s) {

@@ -382,7 +382,8 @@ bool emit_c(const Dol& dol, const Analysis& an,
   fs::create_directories(dir, ec);
   std::set<std::string> old;  // left by the previous translation
   for (const auto& entry : fs::directory_iterator(dir, ec))
-    if (entry.path().extension() == ".c") old.insert(entry.path().filename());
+    if (entry.path().extension() == ".c")
+      old.insert(entry.path().filename().string());
 
   const char* header =
       "#include \"ppc_sem.h\"\n#include \"ppc_runtime.h\"\n#include "
