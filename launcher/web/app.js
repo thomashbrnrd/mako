@@ -326,21 +326,32 @@ function applySettings() {
 
 function drawSettings() {
   const { version, folders, appearance = 'Light', fullscreen = 'On' } = state.settings;
-  const setting = (label, value, onclick) =>
-    element('button', { className: 'setting', onclick }, label, element('span', { textContent: value }));
+  const setting = (icon, label, value, onclick) => {
+    const made = element(
+      'button',
+      { className: 'setting', onclick },
+      element('b', { textContent: label }),
+      element('span', { textContent: value }),
+    );
+    made.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true"><use href="#${icon}"/></svg>`);
+    return made;
+  };
+  const count = state.games?.length;
   show(
     '#settings',
     element('h1', { textContent: 'Settings' }),
-    setting('Add a games folder', folders, () => host('add-folder')),
-    setting('Look for new games', state.games ? `${state.games.length} ${state.games.length === 1 ? 'game' : 'games'}` : 'Looking…', () =>
+    setting('folder', 'Add a Games Folder', folders, () => host('add-folder')),
+    setting('search', 'Look for New Games', state.games ? `${count} ${count === 1 ? 'game' : 'games'}` : 'Looking…', () =>
       reload('reload'),
     ),
-    setting('Download the pictures again', '', () => reload('forget-pictures')),
-    setting('Sound', soundChoice(), () => set('sound', soundChoices[(soundChoices.indexOf(soundChoice()) + 1) % 3])),
-    setting('Appearance', appearance, () => set('appearance', appearances[(appearances.indexOf(appearance) + 1) % 3])),
-    setting('Full screen', fullscreen, () => set('fullscreen', fullscreen === 'On' ? 'Off' : 'On')),
-    setting('Back to Menu', '', () => hide('#settings')),
-    element('p', { textContent: `Mako ${version}` }),
+    setting('image', 'Pictures', 'Download again', () => reload('forget-pictures')),
+    setting('speaker', 'Sound', soundChoice(), () => set('sound', soundChoices[(soundChoices.indexOf(soundChoice()) + 1) % 3])),
+    setting('contrast', 'Appearance', appearance, () => set('appearance', appearances[(appearances.indexOf(appearance) + 1) % 3])),
+    setting('corners', 'Full Screen', fullscreen, () => set('fullscreen', fullscreen === 'On' ? 'Off' : 'On')),
+    bar(
+      choice('Menu', () => hide('#settings')),
+      element('p', { textContent: `Mako ${version}` }),
+    ),
   );
 }
 
@@ -513,9 +524,10 @@ function perform(action) {
   }
   const step = steps[action];
   if (front.id !== 'menu') {
-    // a row or a column of buttons
+    // a row or a column of buttons; the settings are in rows of three
     const buttons = [...front.querySelectorAll('button')];
-    return focusOn(buttons[buttons.indexOf(focused) + step]);
+    const row = front.id === 'settings' && (action === 'up' || action === 'down') ? 3 : 1;
+    return focusOn(buttons[Math.min(buttons.indexOf(focused) + step * row, buttons.length - 1)]);
   }
   if (!focused.matches('.tile')) {
     const bar = [...document.querySelectorAll('.round')];
