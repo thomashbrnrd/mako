@@ -30,6 +30,7 @@ Le reste de la console (image, son, disque, manettes) est refait autour, pour to
 | 26 déc., 6 h 30 | Dolphin dans la fenêtre de Mako, sans la sienne ; une seule sauvegarde pour les deux moteurs (branche d'essai) | `04381f4` |
 | 26 déc., 14 h 05 | retour au Dolphin officiel, jamais modifié : Mako l'installe en un clic, depuis son site | `mako-next` |
 | 26 déc., 16 h 04 | le moteur sur un PC Linux ; Path of Radiance en x86, identique au bit près à la version ARM, sans image | `runtime/fiber.cpp` |
+| 26 déc., 18 h 20 | les jeux recompilés tournent dans Mako lui-même, une seule fenêtre ; si l'un plante, un autre Mako prend la suite | `runtime/embed.cpp` |
 
 ## Les performances en une courbe
 Instructions par image (en millions), même scène des deux côtés ; Dolphin entre parenthèses. Toutes les mesures : `docs/benchmarks/`.
