@@ -545,11 +545,7 @@ section {
   display: grid;
   grid-template-columns: auto auto;
   place-content: center;
-  justify-items: center;
-  gap: 3.4rem 4rem;
-}
-.pair p {
-  grid-column: span 2;
+  gap: 4rem;
 }
 .pair .choice {
   width: 30rem;

@@ -466,7 +466,6 @@ function receive(news) {
         { className: 'pair' },
         choice('Continue', () => host('resume'), true),
         choice('Quit Game', () => host('stop')),
-        element('p', { textContent: 'Save in the game before you quit it.' }),
       ),
       element('div', { className: 'batteries' }),
       element('p', { className: 'hint', textContent: 'To pause, hold both small middle buttons of the controller for a second.' }),
