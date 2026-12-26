@@ -20,6 +20,7 @@ permissions:
 env:
   CC: clang
   CXX: clang++
+  LDFLAGS: -fuse-ld=lld
 
 jobs:
   style:
@@ -31,8 +32,6 @@ jobs:
 
   linux:
     runs-on: ubuntu-latest
-    env:
-      LDFLAGS: -fuse-ld=lld
     steps:
       - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y clang lld llvm ninja-build libzstd-dev
