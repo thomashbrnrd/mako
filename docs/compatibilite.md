@@ -14,7 +14,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Mario Party 6 | `GP6P01` | en jeu : une partie commence, premier plateau | non vérifié | 131 modules `.rel`, appris en jouant puis traduits |
 | Super Mario Strikers | `G4QE01` | en jeu : un match | non vérifié | terrain noir pendant les premières secondes, à comparer avec Dolphin |
 | Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | image environ 9 % trop large : Dolphin laisse des bords noirs, nous remplissons le 4:3 |
-| Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | en jeu à la manette GameCube : vidéos, tutoriel, carte du prologue, combats 3D, sauvegarde en combat relue | non vérifié | `docs/RFEP01.md` |
+| Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
 | Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
