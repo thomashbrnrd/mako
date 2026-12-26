@@ -147,7 +147,7 @@ button {
   width: 84cqw;
   border-radius: 0.5rem;
 }
-/* What runs the game: a bolt on the tile of a native one, and the word once it is open */
+/* What runs the game: a bolt on the tile of a native one, and a badge once it is open */
 .engine {
   position: absolute;
   display: flex;
@@ -171,9 +171,15 @@ button {
   font-size: 0;
 }
 #game .engine {
-  inset: auto 0 2.2rem;
-  justify-content: center;
-  color: inherit;
+  inset: auto 0 1.7rem;
+  width: max-content;
+  height: 3rem;
+  margin: auto;
+  padding: 0 1.3rem 0 1rem;
+  border-radius: 9rem;
+  background: color-mix(in srgb, var(--focus), transparent 82%);
+  color: color-mix(in srgb, var(--focus), var(--text) 50%);
+  font-size: 1.4rem;
   font-weight: 600;
 }
 progress {
