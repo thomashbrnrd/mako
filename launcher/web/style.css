@@ -319,7 +319,7 @@ section {
 #game :is(footer, .picture > *) {
   transition: 0.6s cubic-bezier(0.5, 0, 0.2, 1);
 }
-#game footer {
+section footer {
   position: absolute;
   inset: auto 0 0;
   justify-content: space-between;
@@ -340,7 +340,7 @@ section {
 [data-stage] #game .picture > :not(.cover) {
   translate: none;
 }
-#game .choice {
+footer .choice {
   position: relative;
   width: 21rem;
   height: 5.4rem;
@@ -350,7 +350,7 @@ section {
     inset 0 0 0 0.2rem var(--edge),
     0 0.25rem 0.6rem #0003;
 }
-#game .choice:focus {
+footer .choice:focus {
   box-shadow:
     inset 0 0 0 0.35rem var(--focus),
     0 0 1.4rem color-mix(in srgb, var(--focus), transparent 45%);
@@ -397,6 +397,7 @@ section {
   grid-template-columns: 74rem;
   justify-items: center;
   gap: 2.2rem;
+  padding-bottom: 11.4rem;
   text-align: center;
 }
 .players {
@@ -405,16 +406,16 @@ section {
   gap: 2rem;
 }
 .player {
-  height: 20rem;
+  display: grid;
+  grid-template-rows: auto 1fr 3.4rem 2.3rem;
+  place-items: center;
+  gap: 0.9rem;
+  height: 23rem;
   padding: 1.6rem;
   border-radius: 1.7rem;
   background: var(--raised);
   box-shadow: inset 0 0 0 0.2rem var(--edge);
   color: var(--soft);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
   transition:
     box-shadow 0.4s,
     scale 0.4s;
@@ -423,8 +424,11 @@ section {
   font-size: 2.2rem;
 }
 .player svg {
-  width: 6rem;
-  height: 6rem;
+  width: 8rem;
+  height: 8rem;
+}
+.player span {
+  text-wrap: balance;
 }
 .player.waited {
   box-shadow: inset 0 0 0 0.4rem var(--focus);
@@ -440,15 +444,6 @@ section {
   scale: 1.05;
   transition: none;
 }
-.sheet .choice {
-  background: light-dark(#00000014, #ffffff14);
-  color: inherit;
-}
-.sheet .choice:focus {
-  background: var(--focus);
-  color: #fff;
-}
-
 .setting {
   display: flex;
   gap: 2rem;

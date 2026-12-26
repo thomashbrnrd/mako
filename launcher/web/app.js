@@ -217,6 +217,9 @@ function hide(id) {
 
 const choice = (label, onclick, autofocus = false) => element('button', { className: 'choice', textContent: label, onclick, autofocus });
 
+/// The menu's own bar, with other things on it.
+const bar = (...content) => element('footer', {}, $('#menu footer > svg').cloneNode(true), ...content);
+
 /// From its tile to the whole screen, and back.
 function zoom(backwards) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
@@ -242,9 +245,8 @@ function open(game) {
   play('open');
   focusOn(tileOf(game));
   const view = picture(game);
-  const bar = $('#menu footer > svg').cloneNode(true);
   const start = choice('Start', () => launch(game), true);
-  show('#game', view, element('footer', {}, bar, choice('Menu', closeGame), view.querySelector('.engine'), start));
+  show('#game', view, bar(choice('Menu', closeGame), view.querySelector('.engine'), start));
   zoom(false);
 }
 
@@ -349,14 +351,13 @@ function drawControllers() {
     const pad = choosing && i >= joined ? null : controllers[i];
     const waited = choosing && i === joined;
     const icon = $('#controllers-button svg').cloneNode(true);
-    const battery = pad?.battery >= 0 ? `Battery ${pad.battery} %` : '';
     return element(
       'div',
       { className: `player ${pad ? '' : 'absent'} ${waited ? 'waited' : ''}` },
       element('b', { textContent: `P${i + 1}` }),
       icon,
       element('span', { textContent: pad?.name ?? (waited ? 'Press any button' : 'No controller') }),
-      element('span', { textContent: battery }),
+      element('div', {}, battery(pad)),
     );
   };
   show(
@@ -368,31 +369,32 @@ function drawControllers() {
         ? `Player ${joined + 1}, press any button on your controller.${joined ? ' Everyone is here? Player 1, press again.' : ''}`
         : 'Press L or R to see which controller is which.',
     }),
-    ...(choosing
-      ? [choice('Done', () => host('order', 'stop'))]
-      : [
-          choice('Back to Menu', () => hide('#controllers')),
+    choosing
+      ? bar(choice('Done', () => host('order', 'stop')))
+      : bar(
+          choice('Menu', () => hide('#controllers')),
           ...(controllers.length > 1 ? [choice('Choose Players', () => host('order', 'start'))] : []),
-        ]),
+        ),
   );
 }
 
-/// At the bottom of the HOME menu: the four players, and four bars for a full battery.
+/// Four bars when it is full; nothing if the controller does not tell.
+function battery(pad) {
+  if (!(pad?.battery >= 0)) return '';
+  const bars = Math.max(1, Math.ceil(pad.battery / 25));
+  return element('span', { className: `battery ${bars === 1 ? 'low' : ''}` }, ...Array.from({ length: bars }, () => element('i')));
+}
+
+/// At the bottom of the HOME menu: the four players.
 function drawBatteries() {
   const player = i => {
     const pad = state.controllers[i];
-    const bars = pad?.battery >= 0 ? Math.max(1, Math.ceil(pad.battery / 25)) : 0;
-    const battery = element(
-      'span',
-      { className: `battery ${bars === 1 ? 'low' : ''}` },
-      ...Array.from({ length: bars }, () => element('i')),
-    );
     return element(
       'div',
       { className: pad ? '' : 'absent' },
       element('b', { textContent: `P${i + 1}` }),
       $('#controllers-button svg').cloneNode(true),
-      ...(bars ? [battery] : []),
+      battery(pad),
     );
   };
   $('#running .batteries')?.replaceChildren(...[0, 1, 2, 3].map(player));
