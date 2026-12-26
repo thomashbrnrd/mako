@@ -106,7 +106,7 @@ Direction proposée par Claude, **à confirmer** :
   en Python : il serait jeté).
 - Envisager une représentation intermédiaire avec un **interpréteur de référence** (tests différentiels contre
   Dolphin) et, si utile, un backend C lisible pour déboguer.
-- **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26), pas commencés ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
+- **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26) ; moteur sans image vérifié en x86-64 (Linux sur GitHub à chaque push, Path of Radiance par Rosetta) ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
   qui s'y oppose : ce qui dépend du système ou du processeur reste isolé, avec une version C ordinaire.
 - **Portabilité** : adresses 32 bits, accès mémoire via des macros / fonctions dédiées, pas d'astuces
   d'allocation virtuelle propres au natif → garde la porte ouverte à une cible WebAssembly plus tard.

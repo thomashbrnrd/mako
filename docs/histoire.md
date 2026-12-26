@@ -29,6 +29,7 @@ Le reste de la console (image, son, disque, manettes) est refait autour, pour to
 | 26 déc., 5 h 41 | les jeux s'ouvrent et se ferment derrière leur image (0.4.0) | `ad11fba` |
 | 26 déc., 6 h 30 | Dolphin dans la fenêtre de Mako, sans la sienne ; une seule sauvegarde pour les deux moteurs (branche d'essai) | `04381f4` |
 | 26 déc., 14 h 05 | retour au Dolphin officiel, jamais modifié : Mako l'installe en un clic, depuis son site | `mako-next` |
+| 26 déc., 16 h 04 | le moteur sur un PC Linux ; Path of Radiance en x86, identique au bit près à la version ARM, sans image | `runtime/fiber.cpp` |
 
 ## Les performances en une courbe
 Instructions par image (en millions), même scène des deux côtés ; Dolphin entre parenthèses. Toutes les mesures : `docs/benchmarks/`.
