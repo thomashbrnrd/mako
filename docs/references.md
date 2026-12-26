@@ -2,7 +2,7 @@
 
 Tour des dépôts du 2026-12-25. Seuls les README et des notes techniques ont été lus, pas le code, et **les chiffres cités sont ceux des auteurs**.
 
-**Licences** : notre dépôt n'en a pas encore. GPL et AGPL (KartPad, WiiCompiled, BlueWake, wfc-server…) : s'inspirer des idées, ne pas
+**Licences** : notre dépôt est sous MIT (décision de l'utilisateur, 2026-12-26). GPL et AGPL (KartPad, WiiCompiled, BlueWake, wfc-server…) : s'inspirer des idées, ne pas
 copier de code, sauf si l'on passe nous-mêmes en GPL. MIT, Apache, CC0 : réutilisable (MIT, Apache : avec attribution). Sans licence (NativeU) : idées seulement.
 
 ## À prendre en priorité

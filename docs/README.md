@@ -4,7 +4,7 @@ Play your GameCube and Wii games on your Mac or PC, the way you remember them: p
 
 **[Download the beta](https://thomashbrnrd.github.io/mako/install.html)**
 
-*A personal experiment, in beta, for Apple silicon Macs and Windows 11. For now, the download runs every game with Dolphin, which you install too.*
+*A personal experiment, in beta, for Apple silicon Macs and Windows 11. For now, the download runs every game with Dolphin, which it can install for you.*
 
 ## A console menu, on your Mac
 
@@ -109,5 +109,7 @@ open build/launcher/Mako.app
 More, in French: [the launcher](https://github.com/thomashbrnrd/mako/blob/main/docs/lanceur.md), [building a native game](https://github.com/thomashbrnrd/mako/blob/main/docs/construire.md).
 
 Mako contains no game, and never will: no disc image, no artwork, no translated code. You need your own copy.
+
+Mako's own code is under the [MIT license](https://github.com/thomashbrnrd/mako/blob/main/LICENSE): reuse it freely, and keep the notice.
 
 An independent project, not affiliated with or endorsed by Nintendo. Game names belong to their owners.

@@ -24,6 +24,7 @@ cp "$out/cmake/Mako" "$app/Contents/MacOS/Mako"
 rm -rf "$app/Contents/Resources/web" "$app/Contents/Frameworks"
 cp -R web "$app/Contents/Resources/"
 mkdir -p "$app/Contents/Resources/Licenses"
+cp ../LICENSE "$app/Contents/Resources/Licenses/Mako.txt"
 cp "$sdl_license" "$app/Contents/Resources/Licenses/SDL3.txt"
 cp "$zstd_license" "$app/Contents/Resources/Licenses/zstd.txt"
 if [ -n "$sdl" ]; then

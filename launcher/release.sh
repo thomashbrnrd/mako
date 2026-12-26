@@ -20,6 +20,7 @@ else
   cmake --build "$out/cmake" --config Release --parallel
   rm -rf "$out/Mako" "$file"
   mkdir -p "$out/Mako/Licenses"
+  cp ../LICENSE "$out/Mako/Licenses/Mako.txt"
   cp -r "$out/cmake/Release/Mako.exe" web "$out/Mako/"
   for name in curl sdl3 webview2-sdk zlib zstd; do cp "$out/cmake/vcpkg_installed/x64-windows-static/share/$name/copyright" "$out/Mako/Licenses/$name.txt"; done
   cp ../docs/install.md "$out/Mako/Read Me First.txt"
