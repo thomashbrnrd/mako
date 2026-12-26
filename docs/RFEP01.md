@@ -8,6 +8,9 @@ par Dolphin dans `build/discs/`, build `build/games/RFEP01/cmake` (`python3 tool
 - **Prologue fini** (2026-12-26) : joué en entier à ×4 (sept tours, chef battu), enregistré dans le deuxième emplacement, relu après
   redémarrage ; le chapitre 1 démarre jusqu'à sa carte. Sauvegarde de test : `test-cards/chapter1`, trajet `tests/routes/RFEP01/chapter1.txt`.
   Rejouer tout le prologue par un trajet a échoué deux fois (les appuis se décalent, cause non trouvée) : pas de trajet versionné.
+- **Jouable** (2026-12-26) : prologue fini, sauvegarde relue, puis essai de l'utilisateur, bruitages validés à l'écoute.
+- **Bruitages** (2026-12-26) : ils cessaient après une trentaine de sons, la musique continuait. Le jeu a 16 emplacements (table en `80427778`, recherche d'une place
+  libre en `802363A0`, départ d'un bruitage en `80239F00`) et aucun ne se libérait : voir la fin d'un son dans `docs/audio.md`.
 - **Démarrage** : le thread de repos (`80006E00`) est une boucle sans sortie ; sans interruption livrée là, le jeu restait figé.
 - **Fausses attentes** : `802B30BC`, `802B32FC`, `802B526C` et leurs voisines testent une variable à chaque tour, mais déplacent des
   éléments d'une liste à l'autre. Faire sauter l'horloge là mettait le combat à 30 images/s (`docs/optimisations.md`).

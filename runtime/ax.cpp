@@ -2,8 +2,11 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <map>
+#include <utility>
 
 #include "dsp.hpp"
 #include "ppc_state.h"
@@ -48,6 +51,8 @@ enum : uint16_t {
   kFormatPcm16 = 0x0A,
   kFormatPcm8 = 0x19
 };
+
+const bool trace_voices = std::getenv("PPC_TRACE_AX") != nullptr;
 
 uint32_t phys(uint32_t addr) { return ppc_physical(addr); }
 
@@ -272,8 +277,9 @@ int16_t AxMixer::next_sample(uint16_t* pb) {
       return 0;
   }
   if (cur >= get32(pb, kEndAddr)) {
+    // Looping or not: games tell a finished sound by this address.
+    cur = get32(pb, kLoopAddr);
     if (pb[kLoopFlag]) {
-      cur = get32(pb, kLoopAddr);
       if (pb[kFormat] == kFormatAdpcm) {
         pb[kPredScale] = pb[kLoopPredScale];
         if (pb[wii_ ? kWiiType : kType] ==
@@ -297,6 +303,18 @@ void AxMixer::process_voice(uint32_t addr) {
   uint16_t pb[kWords];
   for (uint32_t i = 0; i < kWords; ++i) pb[i] = be16(raw + 2 * i);
   uint16_t& state = pb[wii_ ? kWiiState : kState];
+  uint32_t* voice_reached = nullptr;
+  if (trace_voices) {  // one line when a voice starts, one when it stops
+    static std::map<uint32_t, uint32_t> reached;  // where each playing one is
+    const uint32_t from = std::exchange(reached[addr], 0);
+    if (state != 1 && from) std::fprintf(stderr, "ax voice %08X off\n", addr);
+    if (state == 1 && from != get32(pb, kCurAddr)) {
+      std::fprintf(stderr, "ax voice %08X:", addr);
+      for (const uint16_t word : pb) std::fprintf(stderr, " %04X", word);
+      std::fprintf(stderr, "\n");
+    }
+    voice_reached = &reached[addr];
+  }
   if (state != 1) return;
   uint16_t* const envelope =
       &pb[wii_ ? kWiiVeVolume
@@ -345,6 +363,7 @@ void AxMixer::process_voice(uint32_t addr) {
       }
     }
   }
+  if (trace_voices) *voice_reached = get32(pb, kCurAddr);
   pb[kFrac] = uint16_t(frac);
   pb[kLast + 2] = uint16_t(prev);
   pb[kLast + 3] = uint16_t(next);

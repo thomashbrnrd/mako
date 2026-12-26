@@ -22,7 +22,7 @@ Mako is also a static recompiler: it translates a game's PowerPC code into a nat
 
 <!-- games -->
 
-Of the 16 games tried, 4 are playable. The table gives the processor instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+Of the 16 games tried, 5 are playable. The table gives the processor instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
 
 | Game | Mako | Dolphin | Difference | Energy |
 | :-- | --: | --: | --: | --: |
@@ -30,6 +30,7 @@ Of the 16 games tried, 4 are playable. The table gives the processor instruction
 | Mario Kart: Double Dash!! | 36.7 M | 43.6 M | −16% | −21% |
 | Mario Kart Wii | 42.7 M | 44.8 M | −5% | −39% |
 | Super Smash Bros. Brawl | 30.9 M | 32.2 M | −4% | −16% |
+| Fire Emblem: Radiant Dawn | 25.2 M | 30.8 M | −18% | −48% |
 
 <!-- /games -->
 

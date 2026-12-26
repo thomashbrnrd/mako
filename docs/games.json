@@ -1052,8 +1052,8 @@
  "RFEP01": {
   "name": "Fire Emblem: Radiant Dawn",
   "console": "Wii",
-  "state": "In game",
-  "note": "With a GameCube controller: the prologue map, 3D battles and battle saves.",
+  "state": "Playable",
+  "note": "With a GameCube controller: the whole prologue, 3D battles, saves read back, on to chapter 1.",
   "speed": {
    "date": "2026-12-25",
    "values": {
