@@ -8,8 +8,8 @@ Le jeu est traduit du PowerPC vers du **C**, pas vers de l'ARM. clang en fait en
 conversion des données de la console est la même.
 
 ## Vérifié
-- **Linux x86-64**, à chaque push qui touche le moteur (`.github/workflows/engine.yml`, ~1 min 20) : compilation, `ctest` (dont les 3 552 cas comparés à Dolphin), puis traduction et
-  compilation d'un programme à nous (celui de `tools/dolphin_semantics.py`). Aucun contenu de jeu n'y va. Ce programme est construit, pas exécuté.
+- **Linux x86-64**, à chaque push qui touche le moteur (`.github/workflows/engine.yml`, ~1 min 20) : compilation et `ctest`, dont un programme à nous traduit par le
+  recompilateur puis exécuté : mêmes 3 552 réponses que Dolphin. Aucun contenu de jeu n'y va.
 - **Path of Radiance en x86-64, sur le Mac par Rosetta**, sans image : journal matériel, son et mémoire identiques à la version ARM sur 8 millions d'accès, vidéo d'intro comprise.
   Pour refaire l'essai (zstd n'est là qu'en ARM : disque ISO seulement) :
   `cmake -S . -B <dossier> -G Ninja -DCMAKE_BUILD_TYPE=Release -DPPC_GEN_DIR=$PWD/build/gen -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_C_FLAGS=-march=x86-64-v3
@@ -27,5 +27,3 @@ conversion des données de la console est la même.
    disque (`recomp/src/disc.cpp`).
 4. **Performances face à Dolphin, sur le même PC** : tout a été mesuré sur M4, et x86-64 a 16 registres généraux contre 31.
 5. **Compilateur chez le joueur** : clang doit accompagner Mako, sur Mac aussi. C'est la vraie question du produit, sur les trois systèmes.
-6. Trois comportements indéfinis en C dans `ppc/ppc_sem.h`, trouvés par `-fsanitize=undefined` : dépassement signé de `mulli`, conversion de NaN en entier dans `ppc_quantized` (types 4
-   et 5). Même résultat sur ARM et x86 aujourd'hui. `-fsanitize=address` ne finit pas (sans doute les 4 Gio réservés pour la mémoire du jeu).

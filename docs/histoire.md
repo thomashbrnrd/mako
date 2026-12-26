@@ -81,6 +81,8 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
   travers un pointeur de fonction, que le recompilateur ne prenait pas pour une attente.
 - **Un profil qui ne s'enregistrait pas** (26 déc.) : pour cinq jeux, l'outil jouait la version normale au lieu de la version instrumentée.
 
+- **Ce que les tests ne voyaient pas** (26 déc.) : 80 % des instructions testées, mais 0 % du recompilateur hors des vrais jeux. Le petit programme écrit pour interroger Dolphin, traduit
+  à son tour, a comblé le trou. Le détecteur de comportements indéfinis a trouvé trois défauts dans l'arithmétique, sans effet visible, et un dans un test écrit une heure plus tôt.
 - **Un contrôle qui se fiait aux dates** (26 déc.) : demander à ninja quels jeux sont périmés semblait plus simple, mais un `git pull` change les dates et tout paraissait
   à refaire. On compare le contenu des sources.
 

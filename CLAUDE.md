@@ -460,4 +460,11 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
   disque et le build existent : natif identique à l'interpréteur sur 300 000 accès, son non muet ; `PPC_ISO_<ID>`,
   `PPC_BUILD_<ID>` pour d'autres chemins ; ajouter un jeu dans `GAMES`) et `ctest --test-dir build/cmake`.
   Rebuilder `ppcrun` **et** `ppcrun_native` de chaque build avant (un interpréteur périmé fait diverger les traces).
+- **Contrôles sur GitHub** (`.github/workflows/engine.yml`, à chaque push qui touche le moteur ou les outils ; aucun contenu de jeu) : mise en forme, tests sous Linux
+  x86-64, tests avec détection des comportements indéfinis et des erreurs mémoire (`tools/checked_tests.sh <dossier>`, qui affiche aussi les lignes atteintes ; pas de seuil,
+  mais elle ne doit pas baisser). Avant un commit : `tools/format.sh`. Styles par défaut, sans réglage (choix de l'utilisateur, 2026-12-26) : `ruff` sans configuration,
+  `clang-format` au style Google ; `// clang-format off` seulement pour les deux listes de macros qu'il n'arrive pas à stabiliser. Pas de clang-tidy (399 remarques sur 5 fichiers, une
+  utile). `launcher/` n'est pas concerné.
+- **Le recompilateur est testé face à Dolphin** (`ctest`, test `recompiler`) : le programme que Dolphin a exécuté pour `tests/data/semantics.bin` est traduit, compilé et exécuté ; mêmes
+  3 552 réponses. Il ne contient que du code droit et des appels : boucles, `switch` et modules ne sont vérifiés que par les jeux (`tests/regression`).
 - Comparer à chaque étape avec DolRecomp / Dolphin à options égales (`docs/comparaison.md`).
