@@ -106,6 +106,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pages: write
     steps:
       - uses: actions/download-artifact@v5
         with:
@@ -114,6 +115,7 @@ jobs:
           mv Mako-*.dmg Mako-Mac.dmg
           mv Mako-*.zip Mako-Windows.zip
           gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"  # for docs/changelog.html
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}

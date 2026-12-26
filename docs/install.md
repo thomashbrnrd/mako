@@ -33,7 +33,7 @@ To pause a game, hold the two small middle buttons for a second (Create and Opti
 - **Wii games:** those that accept a GameCube controller work straight away, like GameCube games. Those that need a Wii Remote are set aside for now.
 - **Saves:** they are Dolphin's own, in their usual place.
 - **Native games:** the games Mako translates itself are not in the download yet. Everything runs with Dolphin for now.
-- **Updates:** from version 0.7 on, a button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so. An older version is updated by hand, as in step 1.
+- **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). From version 0.7 on, a button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so. An older version is updated by hand, as in step 1.
 - **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, and looks there for a new version of itself. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
 
 Something does not work? [Tell me on GitHub](https://github.com/thomashbrnrd/mako/issues), with the version shown at the bottom of Mako's settings.
