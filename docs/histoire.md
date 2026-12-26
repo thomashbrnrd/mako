@@ -86,6 +86,9 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
 - **Un contrôle qui se fiait aux dates** (26 déc.) : demander à ninja quels jeux sont périmés semblait plus simple, mais un `git pull` change les dates et tout paraissait
   à refaire. On compare le contenu des sources.
 
+- **Un triangle pour prouver le portage** (26 déc.) : aucun jeu ne peut aller sur les serveurs de GitHub, qui ont Windows et Linux mais pas de carte graphique. Un disque à nous, 79 instructions
+  et un triangle, y est traduit, joué et photographié. Sous Windows, le recompilateur plantait sans un mot : le débogueur du système a montré un entier de 128 bits mal aligné par les en-têtes de Microsoft.
+
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.
 - Une instruction du jeu, sa ligne de C, puis le code du Mac.

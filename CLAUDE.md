@@ -108,7 +108,7 @@ Direction proposée par Claude, **à confirmer** :
   en Python : il serait jeté).
 - Envisager une représentation intermédiaire avec un **interpréteur de référence** (tests différentiels contre
   Dolphin) et, si utile, un backend C lisible pour déboguer.
-- **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26) ; moteur sans image vérifié en x86-64 (Linux sur GitHub à chaque push, Path of Radiance par Rosetta) ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
+- **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26) ; moteur et image vérifiés sous Linux et Windows par GitHub à chaque push, avec un petit disque à nous (`tests/demo_disc.py`) ; aucun vrai jeu essayé sur PC ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
   qui s'y oppose : ce qui dépend du système ou du processeur reste isolé, avec une version C ordinaire.
 - **Portabilité** : adresses 32 bits, accès mémoire via des macros / fonctions dédiées, pas d'astuces
   d'allocation virtuelle propres au natif → garde la porte ouverte à une cible WebAssembly plus tard.
@@ -464,8 +464,8 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
   `PPC_BUILD_<ID>` pour d'autres chemins ; ajouter un jeu dans `GAMES`) et `ctest --test-dir build/cmake`.
   Rebuilder `ppcrun` **et** `ppcrun_native` de chaque build avant (un interpréteur périmé fait diverger les traces).
 - **Versions** : toujours construites et publiées par GitHub Actions, jamais depuis un Mac (demande de l'utilisateur, 2026-12-26) ; pour Mako : `.github/workflows/mako.yml`, lancé avec « publish ».
-- **Contrôles sur GitHub** (`.github/workflows/engine.yml`, à chaque push qui touche le moteur ou les outils ; aucun contenu de jeu) : mise en forme, tests sous Linux
-  x86-64, tests avec détection des comportements indéfinis et des erreurs mémoire (`tools/checked_tests.sh <dossier>`, qui affiche aussi les lignes atteintes ; pas de seuil,
+- **Contrôles sur GitHub** (`.github/workflows/engine.yml`, à chaque push qui touche le moteur ou les outils ; aucun contenu de jeu) : mise en forme, tests et démo avec image
+  sous Linux et Windows, tests avec détection des comportements indéfinis et des erreurs mémoire (`tools/checked_tests.sh <dossier>`, qui affiche aussi les lignes atteintes ; pas de seuil,
   mais elle ne doit pas baisser). Avant un commit : `tools/format.sh`. Styles par défaut, sans réglage (choix de l'utilisateur, 2026-12-26) : `ruff` sans configuration,
   `clang-format` au style Google ; `// clang-format off` seulement pour les deux listes de macros qu'il n'arrive pas à stabiliser. Pas de clang-tidy (399 remarques sur 5 fichiers, une
   utile). `launcher/` n'est pas concerné.

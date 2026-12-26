@@ -44,5 +44,7 @@ if(PPC_GEN_DIR)
     target_compile_definitions(ppcrun_native PRIVATE PPC_RENDER)
     target_include_directories(ppcrun_native PRIVATE ${AURORA_DIR}/lib)
     target_link_libraries(ppcrun_native PRIVATE aurora::core aurora::gx aurora::vi aurora::pad)
+    include(${AURORA_DIR}/cmake/AuroraCopyRuntimeDLLs.cmake)
+    aurora_copy_runtime_dlls(ppcrun_native)  # Windows only
   endif()
 endif()
