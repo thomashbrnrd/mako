@@ -234,7 +234,8 @@ Build : `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake 
   45 Mo. Avant toute distribution : joindre les licences (SDL3 zlib, fmt MIT, abseil Apache-2.0, zstd BSD,
   Aurora MIT, Dawn BSD), signature Developer ID et notarisation ; et le code recompilé ne se distribue pas
   (il est produit chez l'utilisateur, à partir de son disque).
-- **Barre de menus macOS** (`runtime/menu_mac.mm`) : menu « View » (Resolution : Window Size, Original 640×480,
+- **Barre de menus macOS** (`runtime/menu_mac.mm`), **à retirer** quand Mako proposera résolution, proportions et icônes de boutons (décidé le 2026-12-26) ; un jeu doit
+  toujours pouvoir se lancer seul en ligne de commande, avec ses options : menu « View » (Resolution : Window Size, Original 640×480,
   ×1.5 = 960×720 HD, ×2.25 = 1440×1080 Full HD, ×3 = 1920×1440, ×4.5 = 2880×2160 4K ; Full Screen ⌃⌘F ;
   Keep 4:3 Aspect Ratio, activé par défaut : bandes noires plutôt qu'étirement, `--stretch` pour l'inverse) et menu « Game » (Speed ×1/×2/×4 ; Button Icons : Match Controller, PlayStation,
   Original). **Interface en anglais** (décidé le 2026-12-10) ; d'autres langues plus tard, pas prioritaire. Les choix sont gardés dans `~/Library/Application Support/ppcrecomp/settings.ini`
