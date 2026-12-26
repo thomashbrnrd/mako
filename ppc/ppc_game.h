@@ -23,8 +23,15 @@
   X(12, _setjmp)                \
   X(13, memcpy)                 \
   X(14, memmove)                \
-  X(15, memset)
-#define PPC_ENGINE_FUNCTION_COUNT 16
+  X(15, memset)                 \
+  PPC_ENGINE_STACK(X)
+/* Windows: called on entering a function with more than a page of locals. */
+#ifdef _WIN32
+#define PPC_ENGINE_STACK(X) X(16, __chkstk)
+#else
+#define PPC_ENGINE_STACK(X)
+#endif
+#define PPC_ENGINE_FUNCTION_COUNT 17
 
 typedef struct PPCGame {
   const PPCFuncEntry* functions;

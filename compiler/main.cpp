@@ -53,6 +53,7 @@ static bool compile(const fs::path& files, const fs::path& game,
                                     "-fPIC",
                                     "-fvisibility=hidden",
 #endif
+                                    "-fno-math-errno",  // sqrt: an instruction
                                     "-fno-stack-protector",
                                     source.c_str()};
   clang::CreateInvocationOptions options;
