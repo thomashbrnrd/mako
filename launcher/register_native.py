@@ -3,8 +3,9 @@
 
 Usage: launcher/register_native.py
 
-Links each build in ~/Library/Application Support/Mako/Native/<ID>: "game", the executable, and "disc", an image it can
-read. The other games go to Dolphin. Links, so that a rebuilt game is picked up at once.
+Links each build in ~/Library/Application Support/Mako/Native/<ID>: "game.dylib", which Mako loads, "game", the same as a
+program (for a build without the first, and Mako until 0.5), and "disc", an image they can read. The other games go to
+Dolphin. Links, so that a rebuilt game is picked up at once.
 """
 
 import json
@@ -27,5 +28,7 @@ for game_id, game in json.loads((ROOT / "docs" / "games.json").read_text()).item
     folder = NATIVE / game_id
     folder.mkdir(parents=True)
     (folder / "game").symlink_to(binary)
+    if (runtime / "game.dylib").exists():
+        (folder / "game.dylib").symlink_to(runtime / "game.dylib")
     (folder / "disc").symlink_to(iso)
     print(game_id, game["name"])

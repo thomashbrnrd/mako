@@ -5,6 +5,9 @@
 // destinations, pointing into the emulated RAM. A copy to the display ends the
 // frame.
 #include "render.hpp"
+#ifdef PPC_MENU
+#include "embed.hpp"
+#endif
 
 #include <SDL3/SDL.h>
 #include <aurora/aurora.h>
@@ -34,6 +37,8 @@
 namespace fifo = aurora::gx::fifo;
 
 namespace {
+SDL_Window* g_window = nullptr;  // none in the launcher
+SDL_AudioStream* g_stream = nullptr;
 
 uint32_t be32(const uint8_t* p) {
   uint32_t v;
@@ -714,13 +719,23 @@ class AuroraSink final : public GxSink {
                    stats->lastUniformSize >> 10, stats->lastStorageSize >> 10);
       draws_ = textures_ = copies_ = 0;
     }
+    bool leaving = false;
+#ifdef PPC_MENU
+    leaving = !launcher_goes_on();
+#endif
     for (const AuroraEvent* e = aurora_update(); e && e->type != AURORA_NONE;
-         ++e) {
-      if (e->type == AURORA_EXIT) {
-        aurora_shutdown();  // joins Aurora's render worker before the process
-                            // goes away
-        std::_Exit(0);
+         ++e)
+      leaving |= e->type == AURORA_EXIT;
+    if (leaving) {
+#ifdef PPC_MENU
+      if (!g_window) {
+        if (g_stream) SDL_DestroyAudioStream(g_stream);
+        leave(0);
       }
+#endif
+      aurora_shutdown();  // joins Aurora's render worker before the process
+                          // goes away
+      std::_Exit(0);
     }
     aurora_begin_frame();
   }
@@ -774,7 +789,6 @@ class AuroraSink final : public GxSink {
 }  // namespace
 
 namespace {
-SDL_Window* g_window = nullptr;
 AuroraSink* g_sink = nullptr;
 }  // namespace
 
@@ -830,6 +844,18 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.logCallback = log_callback;
   config.logLevel = std::getenv("PPC_AURORA_DEBUG") ? LOG_DEBUG : LOG_WARNING;
   config.gxProcessingMode = GX_PROCESSING_DRAIN;
+#ifdef PPC_MENU
+  if (const LauncherSurface* there = launcher_surface()) {
+    config.surface = {.type = AURORA_SURFACE_METAL_LAYER,
+                      .width = there->width,
+                      .height = there->height,
+                      .scale = there->scale};
+    config.surface.metal.layer = there->layer;
+    config.allowJoystickBackgroundEvents =
+        true;  // the launcher's window has the focus
+    SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+  }
+#endif
   g_window = aurora_initialize(argc, argv, &config).window;
   const std::string title =
       options.title.empty()
@@ -870,7 +896,6 @@ bool controller_present(uint32_t port) {
 }
 
 namespace {
-SDL_AudioStream* g_stream = nullptr;
 uint32_t g_stream_rate = 0;
 double g_audio_speed = 1;
 bool g_muted = false;

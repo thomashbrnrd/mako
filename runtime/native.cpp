@@ -15,6 +15,7 @@
 #include <memory>
 #include <vector>
 
+#include "embed.hpp"
 #include "fiber.hpp"
 #include "interp.hpp"
 #include "loaded_code.hpp"
@@ -51,7 +52,8 @@ Resume* g_pending = nullptr;  // where the fiber being switched to continues
 
 [[noreturn]] void fatal(const char* what, uint32_t value) {
   std::fprintf(stderr, "fatal: %s %08X\n", what, value);
-  std::exit(1);
+  leave(1);
+  std::abort();
 }
 
 Resume* bind(uint32_t ctx, uint32_t pc) {

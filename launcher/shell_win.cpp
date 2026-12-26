@@ -336,6 +336,14 @@ static HWND window_of(int64_t process) {
   return search.best;
 }
 
+shell::Surface shell::show_surface() { return {}; }
+
+void shell::drop_surface() {}
+
+void shell::on_crash(const std::vector<std::string>&, const std::filesystem::path&) {}
+
+void shell::start_again() { std::abort(); }
+
 void shell::bring_to_front(int64_t process) {
   if (process) AllowSetForegroundWindow(DWORD(process));
   const HWND wanted = process ? window_of(process) : window;

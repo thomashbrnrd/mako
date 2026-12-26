@@ -511,9 +511,9 @@ function receive(news) {
   } else if (news.playing === null) {
     delete document.body.dataset.stage;
     hide('#running');
-    if (news.crashed) problem(`${state.playing.title} stopped unexpectedly.`);
     state.playing = null;
   }
+  if (news.stopped) problem(`${state.games.find(game => game.id === news.stopped)?.title ?? 'The game'} stopped unexpectedly.`);
   if (news.problem) problem(news.problem);
   if (news.needsDolphin) askForDolphin(news.needsDolphin);
   showInstall(news);

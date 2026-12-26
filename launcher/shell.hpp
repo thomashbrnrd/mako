@@ -24,6 +24,12 @@ struct Screen {
   int x, y, width, height;  // among all screens; y down, from the top of the first one
 };
 
+struct Surface {
+  void* layer;  // of the system: on a Mac, a CAMetalLayer
+  uint32_t width, height;
+  float scale;
+};  // for a game to draw in
+
 enum class Layer {
   Normal,   // a window as any other
   Curtain,  // hides a game that opens or closes, and leaves it the keyboard
@@ -39,6 +45,12 @@ void set_fullscreen(bool on);
 Screen screen();                       // the one the launcher is on
 void bring_to_front(int64_t process);  // 0: the launcher
 void stand(Layer layer);
+Surface show_surface();  // black, under the page, which then stands as a window would
+void drop_surface();
+// A game loaded in the launcher cannot be stopped from outside, and takes the launcher with it when it crashes: another launcher
+// takes over at once, with these words on its command line.
+void on_crash(const std::vector<std::string>& words, const std::filesystem::path& log);  // no words: a crash is a crash
+[[noreturn]] void start_again();
 bool fills_screen(int64_t process);  // has a window as large as the launcher's screen
 void freeze(int64_t process, bool frozen);
 void ask_to_quit(int64_t process);                               // as closing its window does

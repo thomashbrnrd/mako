@@ -123,6 +123,14 @@ extern "C" uint8_t* ppc_alloc_ram(uint8_t** l2c) {
 #endif
 }
 
+extern "C" void ppc_free_ram(uint8_t* ram) {
+#if !PPC_MIRRORED_RAM
+  std::free(ram);
+#elif !defined(_WIN32)  // there, a game is a program: its end is enough
+  munmap(ram, kSpan);
+#endif
+}
+
 // `name` for recompiled code (PPC_RARE_CALL), over `name_c`, a normal C
 // function. In assembly because Apple clang 17 miscompiles large preserve_all
 // functions: it saves registers outside a frame of more than 504 bytes. The

@@ -8,8 +8,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
+#include <sstream>
 #include <thread>
 
 #include "disc.h"
@@ -140,10 +142,15 @@ static std::string base64(const std::vector<uint32_t>& pixels) {
   return out;
 }
 
-// Builds are found in Native/<ID>: "game", the executable, and possibly "disc", an image it can read (register_native.py).
-static bool is_native(const std::string& id, const Game& game) {
+// Builds are found in Native/<ID>: "game.dylib", for the launcher to load, or "game", a program; and possibly "disc", an image it can
+// read (register_native.py).
+static fs::path native_game(const std::string& id) {
   const fs::path native = data / "Native" / id;
-  return fs::exists(native / "game") && (fs::exists(native / "disc") || game.native_readable);
+  return native / (fs::exists(native / "game.dylib") ? "game.dylib" : "game");
+}
+
+static bool is_native(const std::string& id, const Game& game) {
+  return fs::exists(native_game(id)) && (fs::exists(data / "Native" / id / "disc") || game.native_readable);
 }
 
 // The one the player showed, or the one the system finds.
@@ -168,12 +175,19 @@ static void send_games() {
   send("games:[" + list + "]");
 }
 
+static bool share_save(const std::string& id, Saves::Side keep = Saves::Side::None);
+static std::string last_game;  // when this launcher takes over from another, whose game crashed or no longer answered
+static bool crashed;
+
 static void reload(bool folder_added = false) {
   std::thread([folders = folders, folder_added] {
     auto found = scan(folders);
     shell::on_main([found = std::move(found), folder_added] {
       games = found;
       send_games();
+      if (!last_game.empty()) share_save(last_game);
+      if (crashed) send("stopped:" + json(last_game));
+      last_game.clear(), crashed = false;
       if (folder_added && games.empty()) send("problem:'No games found there. Mako reads .iso, .gcm, .rvz and .wbfs files.'");
     });
   }).detach();
@@ -324,8 +338,19 @@ static bool windowed;                   // whatever the settings say
 static bool paused, resuming;
 static bool curtain;
 static std::string playing;      // the game's ID
-static uint64_t started, shown;  // the game's process, then its window (0: not yet)
+static uint64_t started, shown;  // the game's process, then its window or its picture (0: not yet)
 
+// One of our games, loaded in the launcher itself: runtime/embed.hpp.
+static struct {
+  int (*state)() = nullptr;  // nullptr: none
+  void (*pause)(bool);
+  void (*quit)();
+} inside;
+enum { kLoading, kDrawn, kEnded, kFailed };
+
+static bool playing_now() { return process || inside.state; }
+
+// 0, the launcher, for a game loaded in it
 static int64_t game_process() { return SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0); }
 
 static fs::path native_data() { return data.parent_path().parent_path() / "ppcrecomp"; }
@@ -373,12 +398,11 @@ static void set_native_choices(const fs::path& file) {
 }
 
 static std::vector<std::string> command(const std::string& id, const Game& game) {
-  const fs::path native = data / "Native" / id;
   if (is_native(id, game)) {
     set_native_players(native_ports(), players());
     set_native_choices(native_data() / "settings.ini");
-    const fs::path disc = fs::exists(native / "disc") ? fs::canonical(native / "disc") : game.disc;
-    return {fs::canonical(native / "game").string(), "--disc", disc.string(), "--render", "--fullscreen"};
+    const fs::path kept = data / "Native" / id / "disc", disc = fs::exists(kept) ? fs::canonical(kept) : game.disc;
+    return {fs::canonical(native_game(id)).string(), "--disc", disc.string(), "--render", "--fullscreen"};
   }
   const std::string emulator = dolphin();
   if (emulator.empty()) return {};
@@ -398,20 +422,12 @@ static std::vector<std::string> command(const std::string& id, const Game& game)
 }
 
 // Before and after each game, so that a save made outside Mako is there too.
-static bool share_save(const std::string& id, Saves::Side keep = Saves::Side::None) {
+static bool share_save(const std::string& id, Saves::Side keep) {
   const auto game = games.find(id);
   return game == games.end() || !is_native(id, game->second) || saves().share(id, game->second.info.wii, keep);
 }
 
-static void play(const std::string& id, Saves::Side keep) {
-  const auto game = games.find(id);
-  if (process || game == games.end()) return;
-  const bool wii = game->second.info.wii;
-  if (!share_save(id, keep))
-    return send("twoSaves:{id:" + json(id) + ",dolphin:" + std::to_string(saves().date(id, wii, Saves::Side::Dolphin)) +
-                ",mako:" + std::to_string(saves().date(id, wii, Saves::Side::Ours)) + "}");
-  const auto words = command(id, game->second);
-  if (words.empty()) return send("needsDolphin:" + json(id));
+static bool start_process(const std::vector<std::string>& words) {
   std::vector<const char*> arguments;
   for (const auto& word : words) arguments.push_back(word.c_str());
   arguments.push_back(nullptr);
@@ -424,15 +440,52 @@ static void play(const std::string& id, Saves::Side keep) {
   SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "PPC_SCREEN", middle.c_str(), true);  // read by our games
   process = SDL_CreateProcessWithProperties(how);
   SDL_DestroyProperties(how);
-  if (!process) return send("problem:" + json(std::string("The game could not start: ") + SDL_GetError()));
+  return process;
+}
+
+// The game starts from the variables of a library that was never used: so a copy each time, which nothing else has loaded.
+static bool start_inside(const std::vector<std::string>& words) {
+  static int copies;
+  const fs::path copy = data / ("playing" + std::to_string(++copies) + ".dylib");
+  std::error_code failed;
+  fs::copy_file(words[0], copy, fs::copy_options::overwrite_existing, failed);
+  SDL_SharedObject* game = SDL_LoadObject(copy.string().c_str());
+  fs::remove(copy, failed);
+  if (!game) return false;
+  const auto start = (void (*)(int, const char* const*, void*, uint32_t, uint32_t, float))SDL_LoadFunction(game, "mako_start");
+  inside = {(int (*)())SDL_LoadFunction(game, "mako_state"), (void (*)(bool))SDL_LoadFunction(game, "mako_pause"),
+            (void (*)())SDL_LoadFunction(game, "mako_quit")};
+  std::vector<const char*> arguments;
+  for (const auto& word : words) arguments.push_back(word.c_str());
+  std::istringstream more(SDL_getenv("MAKO_GAME_OPTIONS") ?: "");  // for tests
+  const std::vector<std::string> added{std::istream_iterator<std::string>(more), {}};
+  for (const auto& word : added) arguments.push_back(word.c_str());
+  shell::on_crash({"--after", playing, "crashed"}, data / "crash.txt");
+  const shell::Surface surface = shell::show_surface();
+  start(int(arguments.size()), arguments.data(), surface.layer, surface.width, surface.height, surface.scale);
+  return true;
+}
+
+static void play(const std::string& id, Saves::Side keep) {
+  const auto game = games.find(id);
+  if (playing_now() || game == games.end()) return;
+  const bool wii = game->second.info.wii;
+  if (!share_save(id, keep))
+    return send("twoSaves:{id:" + json(id) + ",dolphin:" + std::to_string(saves().date(id, wii, Saves::Side::Dolphin)) +
+                ",mako:" + std::to_string(saves().date(id, wii, Saves::Side::Ours)) + "}");
+  const auto words = command(id, game->second);
+  if (words.empty()) return send("needsDolphin:" + json(id));
+  shell::set_fullscreen(true);
+  playing = id;
+  if (!(words[0].ends_with(".dylib") ? start_inside(words) : start_process(words)))
+    return send("problem:" + json(std::string("The game could not start: ") + SDL_GetError()));
   stop_asked = 0;
   paused = false;
   curtain = true;
   started = SDL_GetTicks();
   shown = 0;
-  playing = id;
   send("playing:" + json(id) + ",stage:'loading'");
-  shell::set_fullscreen(true);
+  if (inside.state) return;  // the page hides it
   shell::stand(shell::Layer::Curtain);
   shell::bring_to_front(game_process());
 }
@@ -449,8 +502,15 @@ static void pause() {
   shell::bring_to_front(0);
 }
 
+static void freeze(bool on) {
+  if (inside.state)
+    inside.pause(on);
+  else if (process)
+    shell::freeze(game_process(), on);
+}
+
 static void unfreeze() {
-  if (process && paused && !freeze_at) shell::freeze(game_process(), false);
+  if (paused && !freeze_at) freeze(false);
   paused = false;
 }
 
@@ -463,12 +523,12 @@ static void resume() {
 
 // Asks the game to quit, as closing its window does, so that it finishes writing its save.
 static void stop() {
-  if (!process || stop_asked) return;
+  if (!playing_now() || stop_asked) return;
   stop_asked = SDL_GetTicks();
   send("stage:'closing'");
   shell::stand(shell::Layer::Curtain);
   unfreeze();
-  shell::ask_to_quit(game_process());
+  inside.state ? inside.quit() : shell::ask_to_quit(game_process());
 }
 
 static void lift_curtain() {
@@ -478,7 +538,7 @@ static void lift_curtain() {
   constexpr uint64_t settling = 1000;
 #endif
   const uint64_t now = SDL_GetTicks();
-  if (!shown && shell::fills_screen(game_process())) shown = now;
+  if (!shown && (inside.state ? inside.state() == kDrawn : shell::fills_screen(game_process()))) shown = now;
   if (!(shown && now - shown >= settling) && now - started < 15'000) return;
   curtain = false;
   shell::stand(shell::Layer::Behind);
@@ -487,14 +547,27 @@ static void lift_curtain() {
 
 static void watch_game() {
   int code = 0;
-  if (stop_asked && SDL_GetTicks() - stop_asked > 10'000) SDL_KillProcess(process, true);
-  if (!SDL_WaitProcess(process, false, &code)) return;
-  SDL_DestroyProcess(process);
-  process = nullptr;
+  const bool hung = stop_asked && SDL_GetTicks() - stop_asked > 10'000;
+  if (inside.state) {
+    if (inside.state() < kEnded) {
+      if (!hung) return;
+      shell::on_crash({"--after", playing}, data / "crash.txt");
+      shell::start_again();
+    }
+    code = inside.state() == kFailed;
+    inside = {};
+    shell::on_crash({}, {});
+    shell::drop_surface();
+  } else {
+    if (hung) SDL_KillProcess(process, true);
+    if (!SDL_WaitProcess(process, false, &code)) return;
+    SDL_DestroyProcess(process);
+    process = nullptr;
+  }
   paused = curtain = false;
   share_save(playing);
   set_native_players(native_ports(), {});  // a game started without the launcher takes any controller
-  send(code && !stop_asked ? "playing:null,crashed:true" : "playing:null");
+  send(code && !stop_asked ? "playing:null,stopped:" + json(playing) : "playing:null");
   shell::stand(shell::Layer::Normal);
   shell::set_fullscreen(!windowed && settings["fullscreen"] != "Off");
   shell::bring_to_front(0);
@@ -519,7 +592,7 @@ static double tick() {
       });
       if (joined > 0) joined = 0;  // whoever left may have been counted
     } else {
-      if (event.type != SDL_EVENT_GAMEPAD_BUTTON_DOWN || process) continue;
+      if (event.type != SDL_EVENT_GAMEPAD_BUTTON_DOWN || playing_now()) continue;
       int by = int(std::find_if(pads.begin(), pads.end(), [&](SDL_Gamepad* pad) { return SDL_GetGamepadID(pad) == event.gbutton.which; }) -
                    pads.begin());
       if (by == int(pads.size())) continue;
@@ -534,14 +607,14 @@ static double tick() {
   static uint64_t asked_since;
   const uint64_t now = SDL_GetTicks();
   const bool asked = std::any_of(pads.begin(), pads.end(), asks_for_menu);
-  if (!process || paused || !asked) asked_since = now;
-  if (!process) {
+  if (!playing_now() || paused || !asked) asked_since = now;
+  if (!playing_now()) {
     send_held();
     return 1 / 60.;
   }
   if (now - asked_since >= 1000) pause();
   if (paused) {
-    if (freeze_at && now >= freeze_at) shell::freeze(game_process(), true), freeze_at = 0;
+    if (freeze_at && now >= freeze_at) freeze(true), freeze_at = 0;
     send_held();
     // once the button that chose it is up: the game would take it for its own
     if (resuming && !asked && std::all_of(pads.begin(), pads.end(), [](SDL_Gamepad* pad) { return held_on(pad).empty(); })) resume();
@@ -559,6 +632,7 @@ static void on_message(const std::string& message) {
   const size_t second = rest.find(' ');
   const std::string first = rest.substr(0, second), last = second == std::string::npos ? "" : rest.substr(second + 1);
   if (word == "ready") {
+    if (!last_game.empty()) shell::bring_to_front(0);  // the system gave the front to another app
     send_settings();
     number_players();
     reload();
@@ -595,8 +669,10 @@ static void on_message(const std::string& message) {
   else if (word == "find-dolphin")
     find_dolphin();
 #endif
-  else if (word == "resume" && process)
+  else if (word == "resume" && playing_now())
     paused ? void(resuming = true) : resume();
+  else if (word == "pause" && playing_now() && !paused)
+    pause();
   else if (word == "stop")
     stop();
   else if (word == "quit")
@@ -621,6 +697,7 @@ int main(int count, char** arguments) {
   set_native_players(native_ports(), {});                            // in case the launcher was closed during a game
   windowed = count > 1 && !std::strcmp(arguments[1], "--windowed");  // to work on it
   settings.try_emplace("fullscreen", "On");
+  if (count > 2 && !std::strcmp(arguments[1], "--after")) last_game = arguments[2], crashed = count > 3;
   std::atexit(unfreeze);  // never leave a frozen game behind
   shell::run({file_of, on_message, tick}, !windowed && settings["fullscreen"] != "Off");
 }

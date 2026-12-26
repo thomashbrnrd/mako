@@ -1,8 +1,16 @@
 #include "shell.hpp"
 
 #import <Cocoa/Cocoa.h>
+#import <QuartzCore/QuartzCore.h>
 #import <Vision/Vision.h>
 #import <WebKit/WebKit.h>
+
+#include <crt_externs.h>
+#include <execinfo.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
+#include <unistd.h>
 
 #include <mutex>
 
@@ -12,6 +20,9 @@ static shell::Page page;
 static NSWindow* window;
 static WKWebView* web;
 static shell::Layer layer;
+static NSView* game;           // under the page: where a game draws
+static CAMetalLayer* picture;  // in it, for a game that we loaded
+static NSSize drawn;           // its size
 
 // A window without a frame refuses the keyboard unless told otherwise.
 @interface Window : NSWindow
@@ -19,6 +30,10 @@ static shell::Layer layer;
 @implementation Window
 - (BOOL)canBecomeKeyWindow {
   return YES;
+}
+
+- (void)keyDown:(NSEvent*)event {                  // while the page is away
+  if (event.keyCode == 53) page.message("pause");  // Escape
 }
 @end
 
@@ -32,6 +47,11 @@ static shell::Layer layer;
 
 - (void)applicationDidChangeScreenParameters:(NSNotification*)note {  // a TV is plugged in, or off
   if (window.styleMask == NSWindowStyleMaskBorderless) [window setFrame:window.screen.frame display:YES];
+  picture.affineTransform = CGAffineTransformMakeScale(game.bounds.size.width / drawn.width, game.bounds.size.height / drawn.height);
+}
+
+- (void)applicationWillTerminate:(NSNotification*)note {
+  if (picture) _exit(0);  // the game still runs: it must not see its variables go
 }
 
 // The HOME menu must not stay above the app that the player goes to.
@@ -97,7 +117,13 @@ void shell::run(const Page& the_page, bool fullscreen) {
   window.releasedWhenClosed = NO;
   web = [[WKWebView alloc] initWithFrame:window.contentView.bounds configuration:setup];
   [web setValue:@NO forKey:@"drawsBackground"];  // the page paints its own, but for the HOME menu
-  window.contentView = web;
+  window.contentView = [[NSView alloc] initWithFrame:web.frame];
+  game = [[NSView alloc] initWithFrame:web.frame];
+  game.wantsLayer = YES;
+  for (NSView* view in @[ game, web ]) {
+    view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [window.contentView addSubview:view];
+  }
   [web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"mako://app/index.html"]]];
   [window center];
   [window makeKeyAndOrderFront:nil];
@@ -145,17 +171,96 @@ void shell::set_fullscreen(bool on) {
   [window makeFirstResponder:web];
 }
 
-static void fade(double to, void (^then)()) {
+static void fade(id what, double to, void (^then)()) {
   [NSAnimationContext
       runAnimationGroup:^(NSAnimationContext* how) {
         how.duration = 0.25;
-        window.animator.alphaValue = to;
+        [[what animator] setAlphaValue:to];
       }
       completionHandler:then];
 }
 
+static void show_page(bool shown) {
+  fade(web, shown, ^{
+    if (!picture || layer != shell::Layer::Behind) return;
+    [window makeFirstResponder:window];
+    [NSCursor setHiddenUntilMouseMoves:YES];
+  });
+  if (shown) [window makeFirstResponder:web];
+}
+
+static id<NSObject> awake;
+
+shell::Surface shell::show_surface() {
+  drawn = game.bounds.size;
+  picture = [CAMetalLayer layer];
+  picture.anchorPoint = CGPointZero;
+  picture.frame = game.bounds;
+  picture.contentsScale = window.backingScaleFactor;
+  [game.layer addSublayer:picture];
+  game.layer.backgroundColor = NSColor.blackColor.CGColor;
+  awake = [NSProcessInfo.processInfo
+      beginActivityWithOptions:NSActivityUserInitiated | NSActivityLatencyCritical | NSActivityIdleDisplaySleepDisabled
+                        reason:@"Playing"];
+  return {(__bridge void*)picture, uint32_t(drawn.width), uint32_t(drawn.height), float(window.backingScaleFactor)};
+}
+
+void shell::drop_surface() {
+  [picture removeFromSuperlayer];
+  picture = nil;
+  [NSProcessInfo.processInfo endActivity:awake];
+  show_page(true);
+}
+
+static std::vector<std::string> again;  // the command of the next launcher
+static std::vector<char*> again_words;
+static std::string crash_log;
+
+static posix_spawnattr_t as_new;  // none of our files, nor of what we do with signals
+
+// Prepared in advance: a program that has just crashed can do little more.
+static void replace_us() {
+  pid_t next;
+  posix_spawn(&next, again_words[0], nullptr, &as_new, again_words.data(), *_NSGetEnviron());
+}
+
+static void crashed(int) {
+  replace_us();
+  alarm(1);  // should the next lines wait for something that the crash left taken
+  void* calls[64];
+  const int file = open(crash_log.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+  backtrace_symbols_fd(calls, backtrace(calls, 64), file);
+  _exit(1);
+}
+
+void shell::on_crash(const std::vector<std::string>& words, const std::filesystem::path& log) {
+  again = words;
+  again.insert(again.begin(), NSBundle.mainBundle.executablePath.UTF8String);
+  again_words.clear();
+  for (std::string& word : again) again_words.push_back(word.data());
+  again_words.push_back(nullptr);
+  crash_log = log.string();
+  sigset_t all, none;
+  sigfillset(&all);
+  sigemptyset(&none);
+  posix_spawnattr_init(&as_new);
+  posix_spawnattr_setsigdefault(&as_new, &all);
+  posix_spawnattr_setsigmask(&as_new, &none);
+  posix_spawnattr_setflags(&as_new, POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK);
+  struct sigaction how = {};
+  how.sa_handler = words.empty() ? SIG_DFL : crashed;
+  how.sa_flags = SA_RESETHAND | SA_ONSTACK;
+  for (const int signal : {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGFPE, SIGABRT}) sigaction(signal, &how, nullptr);
+}
+
+void shell::start_again() {
+  replace_us();
+  _exit(0);
+}
+
 void shell::stand(Layer wanted) {
   layer = wanted;
+  if (picture) return show_page(layer != Layer::Behind);
   // The windows of an app with a Dock icon do not show over the full screen of another.
   NSApp.activationPolicy = layer == Layer::Normal ? NSApplicationActivationPolicyRegular : NSApplicationActivationPolicyAccessory;
   const auto stand_above = [](bool above) {
@@ -167,7 +272,7 @@ void shell::stand(Layer wanted) {
   };
   window.ignoresMouseEvents = layer == Layer::Curtain;
   if (layer == Layer::Behind)
-    return fade(0, ^{
+    return fade(window, 0, ^{
       if (layer != Layer::Behind) return;
       stand_above(false);
       window.alphaValue = 1;
@@ -179,7 +284,7 @@ void shell::stand(Layer wanted) {
   }
   stand_above(layer != Layer::Normal);
   if (layer == Layer::Over)
-    fade(1, nil);
+    fade(window, 1, nil);
   else
     window.alphaValue = 1;
 }
@@ -214,8 +319,8 @@ static void yield_to(int64_t process, int tries) {
 }
 
 void shell::bring_to_front(int64_t process) {
-  in_front = process;
-  if (process)
+  in_front = picture ? 0 : process;
+  if (in_front)
     yield_to(process, 40);
   else
     [NSApp activateIgnoringOtherApps:YES];  // a plain request may be refused: the game had the front, not the launcher

@@ -46,8 +46,10 @@ def rebuild(game):
         check=True,
         stdout=subprocess.DEVNULL,
     )
+    # "game" is the one that Mako loads
+    mac = ["game"] if sys.platform == "darwin" else []
     subprocess.run(
-        ["cmake", "--build", build, "--target", "ppcrun", "ppcrun_native"],
+        ["cmake", "--build", build, "--target", "ppcrun", "ppcrun_native", *mac],
         check=True,
         stdout=subprocess.DEVNULL,
     )

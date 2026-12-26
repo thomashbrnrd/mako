@@ -16,6 +16,7 @@
 #include "analysis.hpp"
 #include "control.hpp"
 #include "dol.hpp"
+#include "embed.hpp"
 #include "interp.hpp"
 #include "ppc_runtime.h"
 #include "ppc_sem.h"
@@ -38,6 +39,8 @@ extern "C" const uint32_t ppc_gen_entry;
 #include "loaded_code.hpp"
 #endif
 
+void (*leave)(int) = std::exit;
+
 namespace {
 
 struct Run {
@@ -50,6 +53,7 @@ struct Run {
   bool quiet = false;  // no hardware access log, no limit (playing)
   const char* dump_ram = nullptr;  // file that receives MEM1 when the run stops
                                    // (tools/os_threads.py reads it)
+  uint8_t* ram = nullptr;
   std::unique_ptr<Hardware> hw;
   ppc::WaitLoops wait_loops;
   struct Step {
@@ -121,7 +125,8 @@ extern "C" void native_print_tail();  // runtime/native.cpp
     std::fprintf(stderr, "\n");
   }
   std::fflush(stdout);
-  std::exit(0);
+  leave(0);
+  std::abort();
 }
 
 void dump_registers(const PPCState* s) {
@@ -483,6 +488,11 @@ Wait wait_loop(uint32_t from, uint32_t pc) {
   return it == g_run.wait_loops.end() ? Wait::kNo : Wait(it->second);
 }
 
+void forget_game() {
+  if (g_run.hw) ppc_free_ram(g_run.ram);
+  g_run.hw.reset();
+}
+
 // Errors go to the terminal, or to an alert when the app was opened from the
 // Finder.
 int fail(bool app, const std::string& message) {
@@ -630,7 +640,7 @@ int main(int argc, char** argv) {
                 "that disc instead.");
 #endif
   uint8_t* l2c;
-  uint8_t* const ram = ppc_alloc_ram(&l2c);  // blank
+  uint8_t* const ram = g_run.ram = ppc_alloc_ram(&l2c);  // blank
   for (const auto& sec : dol->sections)
     std::memcpy(ram + (sec.address & 0x3FFFFFFF), sec.bytes.data(),
                 sec.bytes.size());
@@ -751,7 +761,7 @@ int main(int argc, char** argv) {
     render.widescreen = g_run.hw->dvd().disc().is_wii();
     renderer = start_renderer(ram, render, argc, argv);
 #ifdef PPC_MENU
-    if (!banner.rgba.empty())
+    if (!banner.rgba.empty() && !launcher_surface())
       set_app_icon(banner.rgba.data(), Banner::kWidth, Banner::kHeight);
 #endif
     g_run.hw->gx().set_sink(renderer.get());
@@ -767,31 +777,32 @@ int main(int argc, char** argv) {
     // Choices made in the menu bar are kept for the next session (speed
     // excepted).
     static Settings saved = render.settings;
-    install_menus(saved, speed,
-                  {[path = settings_path](float scale) {
-                     set_render_scale(scale);
-                     saved.scale = scale;
-                     saved.save(path);
-                   },
-                   [path = settings_path](bool on) {
-                     set_fullscreen(on);
-                     saved.fullscreen = on;
-                     saved.save(path);
-                   },
-                   [path = settings_path](bool on) {
-                     set_keep_aspect(on);
-                     saved.keep_aspect = on;
-                     saved.save(path);
-                   },
-                   [](double factor) {
-                     g_run.hw->set_speed(factor);
-                     set_playback_speed(factor);
-                   },
-                   [path = settings_path](Settings::Glyphs mode) {
-                     set_glyph_mode(mode);
-                     saved.glyphs = mode;
-                     saved.save(path);
-                   }});
+    if (!launcher_surface())
+      install_menus(saved, speed,
+                    {[path = settings_path](float scale) {
+                       set_render_scale(scale);
+                       saved.scale = scale;
+                       saved.save(path);
+                     },
+                     [path = settings_path](bool on) {
+                       set_fullscreen(on);
+                       saved.fullscreen = on;
+                       saved.save(path);
+                     },
+                     [path = settings_path](bool on) {
+                       set_keep_aspect(on);
+                       saved.keep_aspect = on;
+                       saved.save(path);
+                     },
+                     [](double factor) {
+                       g_run.hw->set_speed(factor);
+                       set_playback_speed(factor);
+                     },
+                     [path = settings_path](Settings::Glyphs mode) {
+                       set_glyph_mode(mode);
+                       saved.glyphs = mode;
+                       saved.save(path);
+                     }});
 #endif
   }
 #endif

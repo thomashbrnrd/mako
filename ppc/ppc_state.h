@@ -179,6 +179,7 @@ PPC_RARE_CALL void ppc_write_slow32(PPCState* self, uint32_t ea, uint32_t v);
 
 /* s->ram and s->l2c come from here. */
 uint8_t* ppc_alloc_ram(uint8_t** l2c);
+void ppc_free_ram(uint8_t* ram);
 
 /* Always inlined: a call given the local copy of the registers would keep all
  * of it in memory. */

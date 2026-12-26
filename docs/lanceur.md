@@ -42,7 +42,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 
 - **Jeux** : `~/roms` et ses sous-dossiers (`.iso`, `.gcm`, `.rvz`, `.wbfs`), ou les dossiers ajoutés (Réglages). Un jeu présent deux fois
   n'apparaît qu'une fois. `disc.cpp` réutilise `recomp/src/disc.cpp` et `runtime/banner.cpp`.
-- **Moteur** (un éclair sur la vignette d'un jeu natif ; « Native » ou « Dolphin » sur son écran) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game` (le binaire) et un disque qu'il sait lire
+- **Moteur** (un éclair sur la vignette d'un jeu natif ; « Native » ou « Dolphin » sur son écran) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
   (`disc`, sinon celui de la bibliothèque) ; sinon Dolphin. `register_native.py` y met des liens pour les jeux « Playable » de `docs/games.json` :
   à relancer quand un état change. Le lanceur ne dit pas au joueur quel moteur tourne.
 - **Dolphin** : celui de l'utilisateur, avec ses sauvegardes ; quelques réglages passés par `-C`, sans toucher à sa configuration.
@@ -71,17 +71,18 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   écran d'une autre app. Sur Windows, la page reçoit une photo de l'écran. Si le joueur va vers une autre app pendant la pause, Mako ne reste pas au-dessus.
 - **Plein écran de Mako sur Mac** : une fenêtre sans cadre qui couvre l'écran, pas le plein écran de macOS (un bureau à part). Sinon Dolphin s'ouvre en fenêtre :
   macOS quitte ce bureau au moment où Dolphin veut passer en plein écran, et l'oublie. La 0.2.0 a ce défaut.
-- **Deux moteurs interchangeables** (demande de l'utilisateur, 2026-12-26) : jeu recompilé ou Dolphin, Mako les traite pareil. Contrat essayé sur la branche `mako-engine`
-  pour un moteur qui dessine dans la fenêtre de Mako ; c'est un programme sans fenêtre qui :
-  1. reçoit `MAKO_SURFACE=<largeur>x<hauteur>@<échelle>` et dessine à cette taille dans un calque partagé (`CAContext`) ;
-  2. écrit `surface <numéro>` sur sa sortie, puis `picture` quand le jeu a dessiné sa première image ;
-  3. lit lui-même les manettes, dans l'ordre des joueurs donné par Mako ;
-  4. supporte d'être figé (SIGSTOP) et repris, enregistre et se ferme sur SIGTERM, et se ferme seul si Mako disparaît.
-  À faire pour les jeux recompilés, côté runtime. Les sauvegardes sont communes (ci-dessus).
+- **Jeu recompilé, dans Mako** (Mac, demande de l'utilisateur, 2026-12-26) : un jeu est une bibliothèque, `game.dylib` (moteur et code du jeu, mêmes réglages que le programme
+  seul), qui ne montre que les fonctions `mako_…` (`runtime/embed.cpp`). Mako en charge une copie neuve à chaque partie (variables vierges), lui donne un `CAMetalLayer`
+  sous la page, et le jeu tourne sur son propre fil. Aucune API privée d'Apple. Le programme `ppcrun_native` reste, pour les essais et la ligne de commande.
+  - **Pause** : le jeu attend après une image. **Quitter** : `longjmp` jusqu'au début de son fil, puis Aurora et la mémoire sont rendus ; 11 à 17 Mo restent par partie.
+  - **Plantage** (`shell::on_crash`) : Mako tombe avec le jeu, mais lance d'abord un autre Mako (`--after <ID> crashed`), qui range la sauvegarde et le dit au joueur ;
+    trace dans `crash.txt`. **Jeu bloqué** : 10 s après « Quit Game », même relais, sans message.
+  - **Énergie** (Double Dash, 3×) : comme dans sa propre fenêtre, à l'écart entre passages près (4,3 à 4,5 mJ par image contre 4,0 à 4,3 ; mêmes instructions).
+  - `MAKO_GAME_OPTIONS` : options de plus pour le jeu, pour les essais. Sur Windows, le jeu reste un programme à part (`game`).
+  - Les bibliothèques de Homebrew ne sont pas jointes : le jeu est construit sur le Mac où il tourne. À faire avec « Install Game ».
 - **Dolphin reste indépendant (décision de l'utilisateur, 2026-12-26)** : Mako se branche toujours au Dolphin officiel, jamais modifié, le plus intégré possible sans
   l'exiger (il garde sa fenêtre, comme dans la 0.4.0). Le 100 % intégré est exigé des seuls jeux recompilés. Les deux moteurs restent à peu près interchangeables :
-  même lancement, même menu HOME, mêmes sauvegardes. Et l'App Store ne doit pas être exclu : `CAContext` et `CALayerHost` sont des API privées d'Apple, donc à remplacer
-  avant d'y aller (piste : charger le jeu recompilé dans le programme de Mako).
+  même lancement, même menu HOME, mêmes sauvegardes. Et l'App Store ne doit pas être exclu : pas d'API privée d'Apple.
 - **Pistes écartées** : un Dolphin à nous qui dessine dans Mako (essai concluant sur Mac : 11,1 M d'instructions par image contre 11,7 M, un passage ; rustine dans
   `~/dev/_ext/mako-engine/`), pour l'entretien et la licence GPL ; le core libretro (`libretro/dolphin`, suivi de près, compilé pour Mac et Windows, Vulkan sur Mac),
   non essayé, à reprendre si Dolphin devait un jour dessiner dans Mako.
