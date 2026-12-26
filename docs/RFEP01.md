@@ -5,6 +5,9 @@ par Dolphin dans `build/discs/`, build `build/games/RFEP01/cmake` (`python3 tool
 
 - **Sauvegarde de test** (hors dépôt) : `~/Library/Application Support/ppcrecomp/RFEP01/test-cards/battle`, une sauvegarde
   en combat au premier tour du prologue. Trajet : `tests/routes/RFEP01/fight.txt` (Edward attaque le bandit, en 3D).
+- **Prologue fini** (2026-12-26) : joué en entier à ×4 (sept tours, chef battu), enregistré dans le deuxième emplacement, relu après
+  redémarrage ; le chapitre 1 démarre jusqu'à sa carte. Sauvegarde de test : `test-cards/chapter1`, trajet `tests/routes/RFEP01/chapter1.txt`.
+  Rejouer tout le prologue par un trajet a échoué deux fois (les appuis se décalent, cause non trouvée) : pas de trajet versionné.
 - **Démarrage** : le thread de repos (`80006E00`) est une boucle sans sortie ; sans interruption livrée là, le jeu restait figé.
 - **Fausses attentes** : `802B30BC`, `802B32FC`, `802B526C` et leurs voisines testent une variable à chaque tour, mais déplacent des
   éléments d'une liste à l'autre. Faire sauter l'horloge là mettait le combat à 30 images/s (`docs/optimisations.md`).
