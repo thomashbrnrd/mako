@@ -463,6 +463,7 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
   disque et le build existent : natif identique à l'interpréteur sur 300 000 accès, son non muet ; `PPC_ISO_<ID>`,
   `PPC_BUILD_<ID>` pour d'autres chemins ; ajouter un jeu dans `GAMES`) et `ctest --test-dir build/cmake`.
   Rebuilder `ppcrun` **et** `ppcrun_native` de chaque build avant (un interpréteur périmé fait diverger les traces).
+- **Versions** : toujours construites et publiées par GitHub Actions, jamais depuis un Mac (demande de l'utilisateur, 2026-12-26) ; pour Mako : `.github/workflows/mako.yml`, lancé avec « publish ».
 - **Contrôles sur GitHub** (`.github/workflows/engine.yml`, à chaque push qui touche le moteur ou les outils ; aucun contenu de jeu) : mise en forme, tests sous Linux
   x86-64, tests avec détection des comportements indéfinis et des erreurs mémoire (`tools/checked_tests.sh <dossier>`, qui affiche aussi les lignes atteintes ; pas de seuil,
   mais elle ne doit pas baisser). Avant un commit : `tools/format.sh`. Styles par défaut, sans réglage (choix de l'utilisateur, 2026-12-26) : `ruff` sans configuration,

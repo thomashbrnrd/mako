@@ -42,7 +42,7 @@ function(write_version name)
   endforeach()
   string(SHA256 version "${digests}")
   string(SUBSTRING ${version} 0 12 version)
-  file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/${name} CONTENT "${version}\n")
+  file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/${name} CONTENT "${version}\n" NEWLINE_STYLE UNIX)
   set(version ${version} PARENT_SCOPE)
 endfunction()
 
