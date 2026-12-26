@@ -812,6 +812,9 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.allowTextureDumps = std::getenv("PPC_DUMP_TEXTURES") !=
                              nullptr;  // <cache>/texture_dumps, by hash
   config.emulateXfb = true;
+  // Drawing without a graphics card, far too slow to play: for
+  // tests/show_demo.py.
+  config.allowCpuAdapter = std::getenv("PPC_ALLOW_CPU_ADAPTER") != nullptr;
   config.vsync = true;
   config.windowWidth = options.width ? options.width : 1280;
   config.windowHeight = options.height       ? options.height

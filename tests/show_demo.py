@@ -3,6 +3,7 @@
 python3 tests/show_demo.py EXECUTABLE DIRECTORY   needs Pillow; writes DIRECTORY/screen.png
 """
 
+import os
 import subprocess
 import sys
 import time
@@ -25,8 +26,9 @@ def main():
     executable, folder = sys.argv[1], Path(sys.argv[2])
     command = [executable, folder / "demo.dol", "--disc", folder / "demo.iso"]
     command += ["--render", "--mute", "--memcard", folder / "card.raw"]
+    env = os.environ | {"PPC_ALLOW_CPU_ADAPTER": "1"}  # GitHub has no graphics card
     with open(folder / "log.txt", "w") as log:
-        game = subprocess.Popen(command, stdout=log, stderr=log)
+        game = subprocess.Popen(command, stdout=log, stderr=log, env=env)
     try:
         for _ in range(20):  # software rendering starts slowly
             time.sleep(2)
