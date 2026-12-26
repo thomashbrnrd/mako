@@ -6,7 +6,7 @@
 #include "ppc_runtime.h"
 
 /* What the game's code calls, by place in the table; its stubs, in
- * compiler/game.c, jump there. */
+ * compiler/files/game.c, jump there. */
 #define PPC_ENGINE_FUNCTIONS(X) \
   X(0, ppc_call)                \
   X(1, ppc_safepoint)           \

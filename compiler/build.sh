@@ -14,5 +14,5 @@ cmake --build "$2" --target mako-cc
 # What it needs beside it.
 files=$2/bin/mako-cc-files
 mkdir -p "$files/include"
-cp "$here"/include/*.h "$here"/../ppc/*.h "$1"/clang/lib/Headers/stdint.h "$1"/clang/lib/Headers/stddef.h "$1"/clang/lib/Headers/__stddef_*.h "$files/include"
-cp "$here/game.c" "$here/libSystem.tbd" "$here/../ppc/estimates.cpp" "$files"
+cp "$here"/files/include/*.h "$here"/../ppc/*.h "$1"/clang/lib/Headers/stdint.h "$1"/clang/lib/Headers/stddef.h "$1"/clang/lib/Headers/__stddef_*.h "$files/include"
+cp "$here"/files/game.c "$here"/files/libSystem.tbd "$here/../ppc/estimates.cpp" "$files"
