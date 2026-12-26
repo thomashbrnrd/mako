@@ -92,6 +92,9 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
 - **Seize bruitages, puis le silence** (26 déc.) : l'utilisateur joue à Radiant Dawn et n'entend que la musique. Nos mesures disaient « son non muet » : vrai, et inutile. Sa partie
   enregistrée, rejouée à l'identique, montre les bruitages s'arrêter net au bout de 71 secondes. Le jeu n'a que seize places et attendait, pour en libérer une, que la puce audio
   revienne à une adresse précise en fin de son. Une ligne déplacée : de 28 à 186 bruitages sur la même partie.
+- **Une carte « abîmée », et la stéréo au passage** (26 déc.) : Mario Power Tennis refusait au redémarrage la sauvegarde qu'il venait d'écrire, parce que notre carte neuve portait un numéro
+  de série nul. Pour vérifier la correction, on change un réglage au hasard, le son : il revient sur « Mono ». La console disait mono à tous les jeux GameCube depuis le début, et
+  deux jeux avaient été « validés à l'écoute » ainsi. Un seul bit à changer.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

@@ -47,6 +47,8 @@ size_t command_size(uint8_t cmd) {
   }
 }
 
+constexpr uint64_t kFormatTime = 0x100000000;
+
 }  // namespace
 
 bool MemoryCard::open(const std::string& path, std::string* error) {
@@ -87,9 +89,12 @@ void MemoryCard::format() {
                      kSystemBlocks = 5;
 
   // Serial number: the slot's flash ID (blank, see IplDevice) scrambled by the
-  // time of formatting (0 here).
+  // time of formatting. Any fixed time but 0, which gives a serial of zeros:
+  // Mario Power Tennis then calls its own save damaged.
   std::memset(data_.data(), 0, 0x26);
-  uint32_t random = 0;
+  uint64_t random = kFormatTime;
+  for (int i = 0; i < 8; ++i)
+    data_[size_t(12 + i)] = uint8_t(kFormatTime >> (56 - 8 * i));
   for (int i = 0; i < 12; ++i) {
     random = (random * 1103515245 + 12345) >> 16;
     data_[size_t(i)] = uint8_t(random);
@@ -202,6 +207,8 @@ void MemoryCard::save(uint32_t offset, uint32_t size) {
 
 IplDevice::IplDevice() {
   sram_[0x11] = 0x40;  // EuRGB60: PAL games that offer 60 Hz use it
+  sram_[0x13] = 0x04;  // stereo, as set in the console's menu: games play in
+                       // mono without it
   // SRAM checksums cover words 6..9 (sum, and sum of complements); each slot's
   // flash ID checksum is the complement of the byte sum of its (blank) 12-byte
   // ID.
