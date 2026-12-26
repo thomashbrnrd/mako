@@ -42,6 +42,7 @@ jobs:
             llvm
             llvm-build
           key: llvm-${{ matrix.os }}-${{ hashFiles('compiler/get_llvm.sh', 'compiler/build.sh') }}
+          restore-keys: llvm-${{ matrix.os }}-
       - if: steps.llvm.outputs.cache-hit != 'true'
         run: compiler/get_llvm.sh llvm
       - id: build
