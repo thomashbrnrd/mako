@@ -18,8 +18,9 @@ add_custom_command(OUTPUT ${program}/gen_0000.c ${program}/table.c
 add_executable(test_dolphin test_dolphin.cpp ${program}/gen_0000.c ${program}/table.c)
 target_link_libraries(test_dolphin PRIVATE ppcrecomp_core)
 target_compile_options(test_dolphin PRIVATE -Wno-unused-parameter -Wno-unused-variable)
-# One function of 25,000 instructions: minutes to optimise fully.
-set_source_files_properties(${program}/gen_0000.c PROPERTIES COMPILE_OPTIONS -O1)
+# One function of 25,000 instructions: minutes to optimise fully, or to instrument (tools/checked_tests.sh).
+set_source_files_properties(${program}/gen_0000.c PROPERTIES COMPILE_OPTIONS
+                            "-O1;-fno-sanitize=all;-fno-profile-instr-generate;-fno-coverage-mapping")
 set_target_properties(test_dolphin PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
 add_test(NAME interpreter COMMAND test_dolphin ${cases})
 add_test(NAME recompiler COMMAND test_dolphin ${cases} ${program}.dol)
