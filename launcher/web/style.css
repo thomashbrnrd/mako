@@ -482,6 +482,90 @@ section {
   place-content: end center;
   padding-bottom: 6rem;
 }
+/* The HOME menu: a band above, a band below, two large buttons between them */
+[data-stage="paused"] #running {
+  place-content: normal;
+  justify-items: stretch;
+  grid-template-rows: 13rem 1fr 15rem;
+  gap: 0;
+}
+#running header,
+.batteries {
+  display: flex;
+  align-items: center;
+  padding: 0 6rem;
+  background: linear-gradient(#34373c, #1d1f23);
+  border: solid var(--focus);
+  border-width: 0 0 0.25rem;
+  animation: slide 0.25s ease-out;
+}
+#running header {
+  --from: -100%;
+}
+.batteries {
+  --from: 100%;
+  border-width: 0.25rem 0 0;
+  justify-content: space-evenly;
+}
+@keyframes slide {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+.batteries > div {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 2rem;
+}
+.batteries .absent {
+  opacity: 0.3;
+}
+.batteries svg {
+  width: 4.4rem;
+  height: 4.4rem;
+}
+.battery {
+  display: flex;
+  gap: 0.3rem;
+  width: 5.2rem;
+  height: 2.3rem;
+  padding: 0.35rem;
+  border: 0.2rem solid;
+  border-radius: 0.5rem;
+}
+.battery i {
+  width: 0.85rem;
+  background: var(--focus);
+}
+.battery.low i {
+  background: #ff5a4d;
+}
+.pair {
+  display: grid;
+  grid-template-columns: auto auto;
+  place-content: center;
+  justify-items: center;
+  gap: 3.4rem 4rem;
+}
+.pair p {
+  grid-column: span 2;
+}
+.pair .choice {
+  width: 30rem;
+  height: 11rem;
+  border-radius: 3.4rem;
+  background: linear-gradient(#fff, #d9dce0);
+  color: #4d5157;
+  font-size: 2.6rem;
+  box-shadow: 0 0.4rem 1.2rem #0008;
+}
+.pair .choice:focus {
+  box-shadow:
+    0 0 0 0.6rem var(--focus),
+    0 0.4rem 1.2rem #0008;
+}
+
 #problem {
   background: #000d;
   z-index: 3;
@@ -496,5 +580,6 @@ section {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

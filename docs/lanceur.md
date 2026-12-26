@@ -60,6 +60,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 - **Menu HOME** : bouton PS / Xbox, ou les deux petits boutons du milieu (Create + Options), ou L1 + R1 + Start, tenus une seconde. Mako apparaît par-dessus le jeu, puis
   le fige (`shell::freeze` : SIGSTOP, `NtSuspendProcess`). « Continue » attend que le bouton soit relâché, sinon le jeu le prendrait pour lui. « Quit Game » le réveille et
   lui demande de se fermer (SIGTERM, WM_CLOSE) ; ⌘Q au clavier. macOS se sert aussi du bouton PS (« Game Overlay »).
+  Son allure suit celle du menu HOME de la Wii (demande de l'utilisateur) : bandeau avec le titre, deux grands boutons, bandeau des quatre joueurs et de leurs batteries.
 - **Sans couture** (`shell::stand`) : `Curtain`, l'image du jeu cache sa fenêtre qui s'ouvre (jusqu'à une seconde après qu'elle remplit l'écran) ou se ferme ; `Over`, le menu HOME ;
   `Behind`, fondu vers le jeu. Sur Mac la fenêtre est transparente ; il faut le mode « accessoire » (sans icône dans le Dock), sinon macOS ne la montre pas par-dessus le plein
   écran d'une autre app. Sur Windows, la page reçoit une photo de l'écran. Si le joueur va vers une autre app pendant la pause, Mako ne reste pas au-dessus.

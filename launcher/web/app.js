@@ -383,6 +383,27 @@ function drawControllers() {
   );
 }
 
+/// At the bottom of the HOME menu: the four players, and four bars for a full battery.
+function drawBatteries() {
+  const player = i => {
+    const pad = state.controllers[i];
+    const bars = pad?.battery >= 0 ? Math.max(1, Math.ceil(pad.battery / 25)) : 0;
+    const battery = element(
+      'span',
+      { className: `battery ${bars === 1 ? 'low' : ''}` },
+      ...Array.from({ length: bars }, () => element('i')),
+    );
+    return element(
+      'div',
+      { className: pad ? '' : 'absent' },
+      element('b', { textContent: `P${i + 1}` }),
+      $('#controllers-button svg').cloneNode(true),
+      ...(bars ? [battery] : []),
+    );
+  };
+  $('#running .batteries')?.replaceChildren(...[0, 1, 2, 3].map(player));
+}
+
 function reload(how) {
   state.games = null;
   drawGrid();
@@ -403,6 +424,7 @@ function receive(news) {
     state.joined = news.joined ?? -1;
     $('#controllers-button b').textContent = state.controllers.length;
     if (!$('#controllers').hidden) drawControllers();
+    drawBatteries();
   }
   if (news.pressed !== undefined && !$('#controllers').hidden) {
     const card = $('.players').children[news.pressed];
@@ -420,7 +442,10 @@ function receive(news) {
     if (app) fetchPictures(state.games);
   }
   if (news.stage) {
-    if (news.stage === 'paused') play('select');
+    if (news.stage === 'paused') {
+      play('select');
+      host('controllers'); // the batteries have moved since
+    }
     // The game's picture stays as it is while the window fades out.
     const wait = state.stage === 'loading' && news.stage === 'playing' ? 500 : 0;
     state.stage = news.stage;
@@ -435,12 +460,18 @@ function receive(news) {
     state.playing = state.games.find(game => game.id === news.playing);
     show(
       '#running',
-      element('h1', { textContent: state.playing.title }),
-      element('p', { textContent: 'Save in the game before you quit it.' }),
-      choice('Continue', () => host('resume'), true),
-      choice('Quit Game', () => host('stop')),
+      element('header', {}, element('h1', { textContent: state.playing.title })),
+      element(
+        'div',
+        { className: 'pair' },
+        choice('Continue', () => host('resume'), true),
+        choice('Quit Game', () => host('stop')),
+        element('p', { textContent: 'Save in the game before you quit it.' }),
+      ),
+      element('div', { className: 'batteries' }),
       element('p', { className: 'hint', textContent: 'To pause, hold both small middle buttons of the controller for a second.' }),
     );
+    drawBatteries();
   } else if (news.playing === null) {
     delete document.body.dataset.stage;
     hide('#running');
@@ -600,6 +631,7 @@ function demo(word, id) {
   }
   if (word === 'reload' || word === 'forget-pictures') demo('ready');
   if (word === 'play') receive({ playing: id, stage: 'paused' });
+  if (word === 'resume') demo('stop');
   if (word === 'stop') receive({ playing: null });
   if (word === 'add-folder') problem('Mako for Mac finds the games on your computer. This page only shows its menu.');
 }
