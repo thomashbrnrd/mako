@@ -6,6 +6,35 @@ Play your GameCube and Wii games on your Mac or PC, the way you remember them: p
 
 *A personal experiment, for Apple silicon Macs and Windows 11. For now, the download runs every game with Dolphin, which it can install for you.*
 
+## Which GameCube and Wii games run on the Mac today
+
+<!-- games -->
+
+16 games tried so far as native programs: 4 are playable, and 8 more get into the game. There are still flaws to fix.
+
+| Game | Console | State | How far |
+|---|---|---|---|
+| Fire Emblem: Path of Radiance | GameCube | Playable | Prologue, battles and saves, played with a controller. |
+| Mario Kart Wii | Wii | Playable | With a GameCube controller: a full Grand Prix, battles, up to four players. |
+| Mario Kart: Double Dash!! | GameCube | Playable | Full races, two players on one screen. |
+| Super Smash Bros. Brawl | Wii | Playable | With a GameCube controller: menus and fights. |
+| Asterix & Obelix XXL | GameCube | In game | Reaches the first level. |
+| Fire Emblem: Radiant Dawn | Wii | In game | With a GameCube controller: the prologue map, 3D battles and battle saves. |
+| Gauntlet: Dark Legacy | GameCube | In game | Reaches the first area. |
+| Mario Party 6 | GameCube | In game | A party starts and reaches the board. |
+| Mario Power Tennis | GameCube | In game | A match can be played. |
+| Super Mario Strikers | GameCube | In game | A match can be played; the field stays black for its first seconds. |
+| Super Smash Bros. Melee | GameCube | In game | Fights can be played; the picture is slightly too wide. |
+| Zelda: Twilight Princess | GameCube | In game | Save creation and the opening scenes. |
+| Harry Potter and the Goblet of Fire | GameCube | Menus | Main menu. |
+| Monster Hunter Tri | Wii | Menus | Opening video and title screen. |
+| New Super Mario Bros. Wii | Wii | Menus | First screens; needs a Wii Remote, not emulated yet. |
+| Zelda: Four Swords Adventures | GameCube | Menus | Save creation and the opening story. |
+
+<!-- /games -->
+
+**[Game by game: what works, and what does not yet](https://thomashbrnrd.github.io/mako/games.html)**
+
 ## A console menu, on your Mac
 
 Turning on a GameCube or a Wii was simple: a menu, a controller, and you were playing. Mako brings that back on a Mac. Everything is done with the controller, from the sofa. No settings to go through, no files to edit.
@@ -36,57 +65,28 @@ Dolphin translates the console's code while you play, and does it very well. Mak
 
 ## The technical question: can it beat a JIT?
 
-That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excellent, after years of careful work. Translating ahead of time (AOT) leaves a compiler more time to optimise. Here is where it stands, better or worse, in millions of processor instructions per frame. Lower is better.
+That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excellent, after years of careful work. Translating ahead of time (AOT) leaves a compiler more time to optimise. Here is where it stands, better or worse: −40% means 40% less work for the processor, or 40% less energy, than with Dolphin.
 
 <!-- measures -->
 
-| Mako / Dolphin | Instructions per frame (M) | Processor energy per frame (mJ) |
+| Mako compared with Dolphin | Instructions per frame | Processor energy per frame |
 |---|---|---|
-| Fire Emblem: Path of Radiance (map) | **15.2** / 43.2 | **0.7** / 5.4 |
-| Mario Kart: Double Dash!! (race) | **36.7** / 43.6 | **5.2** / 6.6 |
-| Mario Kart Wii (race) | **42.7** / 44.8 | **6.2** / 10.1 |
-| Super Smash Bros. Brawl (fight) | 32.7 / **30.7** | **4.0** / 4.4 |
-| Mario Power Tennis (match) | **38.0** / 45.3 | 7.3 / **6.7** |
-| Super Smash Bros. Melee (fight) | **23.7** / 26.7 | **3.2** / 6.0 |
-| Super Mario Strikers (match) | **30.7** / 34.4 | **3.1** / 4.7 |
-| Zelda: Four Swords Adventures (story) | **40.6** / 43.6 | **2.2** / 6.5 |
-| Zelda: Twilight Princess (scene) | **63.9** / 65.2 | **3.4** / 9.4 |
-| Fire Emblem: Radiant Dawn (fight) | **25.2** / 30.8 | **3.0** / 5.8 |
+| Fire Emblem: Path of Radiance (map) | <span title="Mako 15.2 M, Dolphin 43.2 M">**−65%**</span> | <span title="Mako 0.7 mJ, Dolphin 5.4 mJ">**−87%**</span> |
+| Mario Kart: Double Dash!! (race) | <span title="Mako 36.7 M, Dolphin 43.6 M">**−16%**</span> | <span title="Mako 5.2 mJ, Dolphin 6.6 mJ">**−21%**</span> |
+| Mario Kart Wii (race) | <span title="Mako 42.7 M, Dolphin 44.8 M">**−5%**</span> | <span title="Mako 6.2 mJ, Dolphin 10.1 mJ">**−39%**</span> |
+| Super Smash Bros. Brawl (fight) | <span title="Mako 32.7 M, Dolphin 30.7 M">+7%</span> | <span title="Mako 4.0 mJ, Dolphin 4.4 mJ">**−9%**</span> |
+| Mario Power Tennis (match) | <span title="Mako 38.0 M, Dolphin 45.3 M">**−16%**</span> | <span title="Mako 7.3 mJ, Dolphin 6.7 mJ">+9%</span> |
+| Super Smash Bros. Melee (fight) | <span title="Mako 23.7 M, Dolphin 26.7 M">**−11%**</span> | <span title="Mako 3.2 mJ, Dolphin 6.0 mJ">**−47%**</span> |
+| Super Mario Strikers (match) | <span title="Mako 30.7 M, Dolphin 34.4 M">**−11%**</span> | <span title="Mako 3.1 mJ, Dolphin 4.7 mJ">**−34%**</span> |
+| Zelda: Four Swords Adventures (story) | <span title="Mako 40.6 M, Dolphin 43.6 M">**−7%**</span> | <span title="Mako 2.2 mJ, Dolphin 6.5 mJ">**−66%**</span> |
+| Zelda: Twilight Princess (scene) | <span title="Mako 63.9 M, Dolphin 65.2 M">**−2%**</span> | <span title="Mako 3.4 mJ, Dolphin 9.4 mJ">**−64%**</span> |
+| Fire Emblem: Radiant Dawn (fight) | <span title="Mako 25.2 M, Dolphin 30.8 M">**−18%**</span> | <span title="Mako 3.0 mJ, Dolphin 5.8 mJ">**−48%**</span> |
 
 Last measured on 26 December 2026. Mako needs fewer instructions in 9 of these 10 games, and less energy in 9.
 
 <!-- /measures -->
 
 Each game is measured in its heaviest scene, on an Apple M4, at three times the original resolution. And Dolphin runs far more games, far more completely. [All the measurements](https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks)
-
-## Which GameCube and Wii games run on the Mac today
-
-<!-- games -->
-
-16 games tried so far as native programs: 4 are playable, and 8 more get into the game. There are still flaws to fix.
-
-| Game | Console | State | How far |
-|---|---|---|---|
-| Fire Emblem: Path of Radiance | GameCube | Playable | Prologue, battles and saves, played with a controller. |
-| Mario Kart Wii | Wii | Playable | With a GameCube controller: a full Grand Prix, battles, up to four players. |
-| Mario Kart: Double Dash!! | GameCube | Playable | Full races, two players on one screen. |
-| Super Smash Bros. Brawl | Wii | Playable | With a GameCube controller: menus and fights. |
-| Asterix & Obelix XXL | GameCube | In game | Reaches the first level. |
-| Fire Emblem: Radiant Dawn | Wii | In game | With a GameCube controller: the prologue map, 3D battles and battle saves. |
-| Gauntlet: Dark Legacy | GameCube | In game | Reaches the first area. |
-| Mario Party 6 | GameCube | In game | A party starts and reaches the board. |
-| Mario Power Tennis | GameCube | In game | A match can be played. |
-| Super Mario Strikers | GameCube | In game | A match can be played; the field stays black for its first seconds. |
-| Super Smash Bros. Melee | GameCube | In game | Fights can be played; the picture is slightly too wide. |
-| Zelda: Twilight Princess | GameCube | In game | Save creation and the opening scenes. |
-| Harry Potter and the Goblet of Fire | GameCube | Menus | Main menu. |
-| Monster Hunter Tri | Wii | Menus | Opening video and title screen. |
-| New Super Mario Bros. Wii | Wii | Menus | First screens; needs a Wii Remote, not emulated yet. |
-| Zelda: Four Swords Adventures | GameCube | Menus | Save creation and the opening story. |
-
-<!-- /games -->
-
-**[Game by game: what works, and what does not yet](https://thomashbrnrd.github.io/mako/games.html)**
 
 ## A personal project, and a big thank you to Dolphin
 

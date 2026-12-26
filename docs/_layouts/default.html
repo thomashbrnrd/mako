@@ -26,21 +26,5 @@
 <section{% cycle ' class="deep"', '' %}><div class="wrap"><h2{{ part }}</div></section>
 {% endfor %}
 <script src="site.js"></script>
-<script>
-function bar(name, value, top) {
-  return el('div', {className: 'row ' + name.toLowerCase()}, el('span', {textContent: name}),
-            el('div', {className: 'fill', style: `width:${100 * value / top}%`, textContent: num(value)}));
-}
-const work = side => side.instructions_per_frame;
-
-// The README's table of measures becomes bars.
-const table = [...document.querySelectorAll('table')].find(t => t.textContent.includes('Instructions'));
-fetch('games.json').then(r => r.json()).then(data => {
-  const measured = Object.values(data).filter(heaviest).map(g => [g.name, ...heaviest(g)]);
-  const top = Math.max(...measured.flatMap(([, , s]) => [work(s.ours), work(s.dolphin)]));
-  table.replaceWith(...measured.map(([name, scene, s]) => el('div', {className: 'scene'},
-    el('h3', {textContent: `${name} (${scene.replaceAll('-', ' ')})`}), bar('Mako', work(s.ours), top), bar('Dolphin', work(s.dolphin), top))));
-});
-</script>
 </body>
 </html>

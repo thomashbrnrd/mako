@@ -44,10 +44,6 @@ section img{display:block;width:100%;height:auto;margin:28px 0 12px;border:1px s
 .table{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin-top:18px}
 td,th{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.row{display:grid;grid-template-columns:90px 1fr;gap:6px 14px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums;font-size:16px}
-.fill{background:var(--wave);border-radius:6px;padding:5px 12px;white-space:nowrap}
-.mako .fill{background:var(--accent);color:var(--on);font-weight:600}
-.scene{margin:26px 0 0;max-width:760px}
 footer.wrap{padding:36px 24px 60px;color:var(--soft);font-size:15px}
 nav a{margin-right:18px}
 .games{font-size:15px;line-height:1.35;margin:6px 0 12px}
@@ -62,7 +58,7 @@ nav a{margin-right:18px}
 .state{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px;white-space:nowrap}
 .state.playable{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
 .small{font-size:14px}
-@media(max-width:700px){.games td:first-child,.games th:first-child{position:sticky;left:0;background:var(--bg)}.title{width:170px}.title small{display:none}}
+@media(max-width:700px){.games td:first-child,.games th:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}.title{width:170px}.title small{display:none}}
 .cover{flex:none;width:40px;height:56px;border-radius:5px;overflow:hidden;background:var(--wave)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
 .games th button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
@@ -75,3 +71,9 @@ nav a{margin-right:18px}
 .text h2{margin:48px 0 12px}
 .text li{max-width:62ch;margin:0 0 10px}
 .text ol li strong::before{content:none}
+[data-tip]{position:relative;cursor:help}
+[data-tip] strong{color:var(--accent)}
+[data-tip]:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:2;right:0;bottom:calc(100% + 6px);padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;line-height:1.45;white-space:pre;pointer-events:none}
+@media(min-width:1000px){.table,section table{overflow:visible}}
+/* A table that scrolls would cut its tooltips */
+@media(max-width:999px){[data-tip]:is(:hover,:focus)::after{position:fixed;inset:auto 16px 16px;text-align:center}}

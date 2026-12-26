@@ -17,7 +17,7 @@
     <thead><tr><th><button type="button" data-sort="name">Game</button></th><th><button type="button" data-sort="console">Console</button></th><th><button type="button" data-sort="state">State</button></th><th>Written for<br>this game</th><th>Picture match</th><th>Instructions<br>per frame</th><th>Energy<br>per frame</th><th>Frame time,<br>99th percentile</th></tr></thead>
     <tbody id="games"></tbody>
   </table></div>
-  <p class="soft small">Large figures: Mako, coloured where it does better than Dolphin in the same scene. Lower is better, except for the picture match. A dash: not measured yet.</p>
+  <p class="soft small">The last three columns compare Mako with Dolphin in the same scene: −40% means 40% less, and is coloured where Mako does better. Point at a figure, or tap it, for the details. A dash: not measured yet.</p>
   <section>
     <h2>How to read this</h2>
     <h3>Picture match</h3>
@@ -45,21 +45,23 @@ function cover(id) {  // linked, not copied; a plain tile when it cannot be load
 function versus(speed, key, unit) {
   if (!speed) return el('td', {className: 'num soft', textContent: '–'});
   const ours = speed.ours[key], theirs = speed.dolphin[key];
-  return el('td', {className: 'num'}, el('b', {className: ours < theirs ? 'ahead' : '', textContent: num(ours) + unit}), el('small', {textContent: 'Dolphin ' + num(theirs)}));
+  const change = Math.round(100 * (ours / theirs - 1));  // as in tools/readme.py
+  const figure = el('b', {className: change < 0 ? 'ahead' : '', textContent: `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`});
+  return el('td', {className: 'num'}, tip(figure, `Mako ${num(ours)} ${unit}\nDolphin ${num(theirs)} ${unit}`));
 }
 
 function match(image) {
   if (!image) return el('td', {className: 'num soft', textContent: '–'});
   const screens = Object.entries(image.values), mean = screens.reduce((sum, [, x]) => sum + x.match, 0) / screens.length;
-  return el('td', {className: 'num', title: screens.map(([name, x]) => `${name.replaceAll('-', ' ')}: ${num(x.match)} %`).join('\n')},
-            el('b', {textContent: num(mean) + ' %'}), el('small', {textContent: `${screens.length} screens`}));
+  const each = screens.map(([name, x]) => `${name.replaceAll('-', ' ')}: ${num(x.match)}%`).join('\n');
+  return el('td', {className: 'num'}, tip(el('b', {textContent: num(mean) + '%'}), each), el('small', {textContent: `${screens.length} screen${screens.length > 1 ? 's' : ''}`}));
 }
 
 function specific(generic) {
   if (!generic) return el('td', {className: 'soft', textContent: '–'});
   const {adaptations, specific_percent} = generic.values;
   if (!adaptations.length) return el('td', {className: 'soft', textContent: 'Nothing'});
-  return el('td', {}, el('span', {textContent: adaptations.join(', ').replace(/^./, c => c.toUpperCase())}), el('small', {textContent: `${specific_percent} % of code`}));
+  return el('td', {}, el('span', {textContent: adaptations.join(', ').replace(/^./, c => c.toUpperCase())}), el('small', {textContent: `${specific_percent}% of code`}));
 }
 
 const STATES = ['Playable', 'In game', 'Menus', 'Does not start'];
@@ -87,11 +89,11 @@ fetch('games.json').then(r => r.json()).then(data => {
       el('td', {}, el('div', {className: 'title'}, cover(id), el('div', {}, el('b', {textContent: g.name}), el('small', {textContent: g.note})))),
       el('td', {textContent: g.console}),
       el('td', {}, el('span', {className: 'state ' + g.state.toLowerCase().replace(' ', '-'), textContent: g.state})),
-      specific(g.generic), match(g.image), versus(speed, 'instructions_per_frame', ' M'), versus(speed, 'cpu_mj_per_frame', ' mJ'), versus(speed, 'p99_ms', ' ms'))};
+      specific(g.generic), match(g.image), versus(speed, 'instructions_per_frame', 'M'), versus(speed, 'cpu_mj_per_frame', 'mJ'), versus(speed, 'p99_ms', 'ms'))};
   });
   const measured = Object.values(data).filter(g => g.generic), none = measured.filter(g => !g.generic.values.adaptations.length);
   const most = Math.max(...measured.map(g => g.generic.values.specific_percent));
-  document.getElementById('generic').textContent = `${none.length} of the ${measured.length} games run with nothing written for them. For the others, it is never more than ${most} % of the code.`;
+  document.getElementById('generic').textContent = `${none.length} of the ${measured.length} games run with nothing written for them. For the others, it is never more than ${most}% of the code.`;
   sort('state');
 }).catch(() => games.append(el('tr', {}, el('td', {colSpan: 8, textContent: 'The measurements could not be loaded. Reload the page to try again.'}))));
 </script>

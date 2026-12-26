@@ -17,3 +17,14 @@ const num = (v, digits = 1) => v.toFixed(digits);
 function heaviest(game) {
   return Object.entries(game.speed?.values ?? {}).filter(([scene]) => scene !== 'unlimited').at(-1);
 }
+
+// A tooltip that a finger or the keyboard opens too
+function tip(e, text) {
+  e.dataset.tip = text;
+  e.tabIndex = 0;
+  return e;
+}
+for (const e of document.querySelectorAll('td [title]')) {
+  tip(e, e.title.replace(', ', '\n'));
+  e.removeAttribute('title');
+}

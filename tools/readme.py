@@ -20,9 +20,12 @@ def table(*rows):
     return "\n".join([head, "|---" * len(rows[0]) + "|", *body])
 
 
-def versus(scene, key):
+def versus(scene, key, unit):
+    """How much more or less than Dolphin, as in docs/site.js; the figures themselves show under the pointer."""
     ours, theirs = scene["ours"][key], scene["dolphin"][key]
-    return " / ".join(f"**{v:.1f}**" if v < other else f"{v:.1f}" for v, other in ((ours, theirs), (theirs, ours)))
+    change = round(100 * (ours / theirs - 1))
+    text = f"{change:+}%".replace("-", "−") if change else "0%"
+    return f'<span title="Mako {ours:.1f} {unit}, Dolphin {theirs:.1f} {unit}">' + (f"**{text}**" if change < 0 else text) + "</span>"
 
 
 def played(games):
@@ -39,10 +42,10 @@ def measured(games):
         name, scene = ([(None, None)] + [s for s in g.get("speed", {}).get("values", {}).items() if s[0] != "unlimited"])[-1]
         if scene:
             scenes.append(scene)
-            rows.append((f"{g['name']} ({name.replace('-', ' ')})", *(versus(scene, k) for k in ("instructions_per_frame", "cpu_mj_per_frame"))))
+            rows.append((f"{g['name']} ({name.replace('-', ' ')})", versus(scene, "instructions_per_frame", "M"), versus(scene, "cpu_mj_per_frame", "mJ")))
     fewer, lighter = (sum(s["ours"][k] < s["dolphin"][k] for s in scenes) for k in ("instructions_per_frame", "cpu_mj_per_frame"))
     date = datetime.date.fromisoformat(max(g["speed"]["date"] for g in games if "speed" in g))
-    return (table(("Mako / Dolphin", "Instructions per frame (M)", "Processor energy per frame (mJ)"), *rows)
+    return (table(("Mako compared with Dolphin", "Instructions per frame", "Processor energy per frame"), *rows)
             + f"\n\nLast measured on {date.day} {date:%B %Y}. Mako needs fewer instructions in {fewer} of these {len(scenes)} games, and less energy in {lighter}.")
 
 
