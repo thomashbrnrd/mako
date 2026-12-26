@@ -3,6 +3,7 @@
 // node try.mjs <folder with Mako.exe> <folder for the pictures>
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const [mako, pictures] = process.argv.slice(2);
@@ -86,32 +87,36 @@ powershell(`$key = 'HKLM:\\Software\\Policies\\Microsoft\\Edge\\WebView2\\Additi
   [void](New-Item $key -Force); Set-ItemProperty $key 'Mako.exe' '--remote-debugging-port=9222 --remote-allow-origins=*'`);
 const app = spawn(join(mako, 'Mako.exe'));
 app.on('exit', code => console.log('Mako left with', code));
-const target = await until('the page opens', 40, async () => {
-  const list = await fetch('http://127.0.0.1:9222/json').then(
-    r => r.json(),
-    () => [],
-  );
-  return list.find(t => t.url.startsWith('https://mako.localhost'));
-});
-if (!target) {
-  picture('0-no-page');
-  console.log(powershell(`Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % CommandLine`).slice(0, 3000));
-  process.exit(1);
-}
-const socket = new WebSocket(target.webSocketDebuggerUrl);
-await new Promise(done => socket.addEventListener('open', done));
-let last = 0;
-const page = code =>
-  new Promise(done => {
-    const id = ++last;
-    socket.addEventListener('message', function heard(event) {
-      const answer = JSON.parse(event.data);
-      if (answer.id !== id) return;
-      socket.removeEventListener('message', heard);
-      done(answer.result?.result?.value ?? answer.result?.exceptionDetails?.text);
-    });
-    socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: code, returnByValue: true } }));
+// The way to run code in the page
+async function connect(what) {
+  const target = await until(what, 40, async () => {
+    const list = await fetch('http://127.0.0.1:9222/json').then(
+      r => r.json(),
+      () => [],
+    );
+    return list.find(t => t.url.startsWith('https://mako.localhost'));
   });
+  if (!target) {
+    picture('0-no-page');
+    console.log(powershell(`Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % CommandLine`).slice(0, 3000));
+    process.exit(1);
+  }
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise(done => socket.addEventListener('open', done));
+  let last = 0;
+  return code =>
+    new Promise(done => {
+      const id = ++last;
+      socket.addEventListener('message', function heard(event) {
+        const answer = JSON.parse(event.data);
+        if (answer.id !== id) return;
+        socket.removeEventListener('message', heard);
+        done(answer.result?.result?.value ?? answer.result?.exceptionDetails?.text);
+      });
+      socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: code, returnByValue: true } }));
+    });
+}
+let page = await connect('the page opens');
 const press = key => page(`dispatchEvent(new KeyboardEvent('keydown', { key: '${key}' }))`);
 
 await until(
@@ -246,5 +251,25 @@ picture('10-add-folder');
 await page(`window.chrome.webview.postMessage('quit')`);
 await until('Mako quits', 10, () => app.exitCode !== null);
 check('without an error', app.exitCode === 0, app.exitCode);
+
+// An older Mako, in a folder of its own, becomes the one that players download today.
+const older = join(USERPROFILE, 'Mako d’été', 'Mako');
+await cp(mako, older, { recursive: true });
+const program = join(older, 'Mako.exe');
+const before = readFileSync(program);
+spawn(program, { env: { ...process.env, MAKO_PRETEND: '0.0.1' } });
+page = await connect('the older one opens');
+await until('it sees the new version', 15, () => page(`!document.querySelector('#update-button').hidden`));
+const first = running('Mako');
+await page(`document.querySelector('#update-button').click()`);
+await wait(800);
+picture('11-update');
+await page(`document.activeElement.click()`);
+await until('Mako starts again', 40, () => ![first, ''].includes(running('Mako')));
+check('it is the new one', !readFileSync(program).equals(before));
+check('and all of it is there', existsSync(join(older, 'web', 'app.js')) && !existsSync(join(older, 'Mako.part')));
+page = await connect('its page opens');
+await wait(1500);
+picture('12-updated');
 pad.kill();
 process.exit(failed ? 1 : 0);

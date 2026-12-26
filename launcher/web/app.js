@@ -293,13 +293,31 @@ function askForDolphin(id) {
 }
 
 function install(id) {
+  showProgress('Installing Dolphin…').dataset.game = id;
+  host('install-dolphin');
+}
+
+function showProgress(title) {
   const cancel = () => {
     host('cancel-install');
     hide('#problem');
   };
-  ask('Installing Dolphin…', '', choice('Cancel', cancel, true));
-  Object.assign($('#problem p'), { id: 'installing' }).dataset.game = id;
-  host('install-dolphin');
+  ask(title, '', choice('Cancel', cancel, true));
+  return Object.assign($('#problem p'), { id: 'installing' });
+}
+
+function askForUpdate() {
+  const update = () => {
+    showProgress('Updating Mako…');
+    host('update');
+  };
+  play('open');
+  ask(
+    `Mako ${state.update} is available`,
+    'It takes a few seconds. Your games and saves stay as they are.',
+    choice('Not Now', () => hide('#problem')),
+    choice('Update', update, true),
+  );
 }
 
 function showInstall({ installing, installed }) {
@@ -514,6 +532,17 @@ function receive(news) {
     state.playing = null;
   }
   if (news.stopped) problem(`${state.games.find(game => game.id === news.stopped)?.title ?? 'The game'} stopped unexpectedly.`);
+  if (news.update) {
+    state.update = news.update;
+    $('#update-button').hidden = false;
+  }
+  if (news.updated === false)
+    ask(
+      'Mako could not be updated',
+      'Check your internet connection, or get the new version from its site.',
+      choice('Open Its Site', () => host('open-releases')),
+      choice('OK', () => hide('#problem'), true),
+    );
   if (news.problem) problem(news.problem);
   if (news.needsDolphin) askForDolphin(news.needsDolphin);
   showInstall(news);
@@ -560,7 +589,7 @@ function perform(action) {
     return focusOn(buttons[Math.min(buttons.indexOf(focused) + step * row, buttons.length - 1)]);
   }
   if (!focused.matches('.tile')) {
-    const bar = [...document.querySelectorAll('.round')];
+    const bar = [...document.querySelectorAll('.round:not([hidden])')];
     if (action === 'up') focusOn(lastTile);
     if (action === 'left' || action === 'right') focusOn(bar[bar.indexOf(focused) + step]);
     return;
@@ -573,7 +602,7 @@ function perform(action) {
     y = Math.floor(slot / columns) + (across ? 0 : step);
   const target = Math.floor(x / columns) * perPage + y * columns + (x % columns);
   if (action === 'down' && (y === rows || target >= tiles.length))
-    return focusOn($(['#settings-button', '#controllers-button'][column] ?? '#quit-button'));
+    return focusOn($(['#settings-button', '#controllers-button', '#update-button:not([hidden])'][column]) ?? $('#quit-button'));
   if (x < 0 || y < 0) return;
   const otherPage = Math.floor(x / columns);
   if (target < tiles.length) focusOn(tiles[target]);
@@ -689,6 +718,7 @@ $('#controllers-button').onclick = () => {
   drawControllers();
   host('controllers'); // the batteries have moved since
 };
+$('#update-button').onclick = askForUpdate;
 $('#quit-button').onclick = () => host('quit');
 $('#previous').onclick = () => focusOn(all()[(state.page - 1) * perPage]);
 $('#next').onclick = () => focusOn(all()[(state.page + 1) * perPage]);

@@ -47,16 +47,18 @@ void bring_to_front(int64_t process);  // 0: the launcher
 void stand(Layer layer);
 Surface show_surface();  // black, under the page, which then stands as a window would
 void drop_surface();
-// A game loaded in the launcher cannot be stopped from outside, and takes the launcher with it when it crashes: another launcher
-// takes over at once, with these words on its command line.
+// A game loaded in the launcher takes it along when it crashes: another launcher takes over at once, with these words on its
+// command line.
 void on_crash(const std::vector<std::string>& words, const std::filesystem::path& log);  // no words: a crash is a crash
-[[noreturn]] void start_again();
-bool fills_screen(int64_t process);  // has a window as large as the launcher's screen
+[[noreturn]] void start_again(const std::vector<std::string>& words);  // likewise, now: for a game that hangs, or an update
+bool fills_screen(int64_t process);                                    // has a window as large as the launcher's screen
 void freeze(int64_t process, bool frozen);
 void ask_to_quit(int64_t process);                               // as closing its window does
 std::string dolphin();                                           // its executable; empty if it is not installed
 std::string dolphin_archive();                                   // how the name of its download for this system ends
-void place_dolphin(const std::filesystem::path& archive);        // among the player's apps; not from the main thread
+bool place_dolphin(const std::filesystem::path& archive);        // among the player's apps; not from the main thread
+std::string update_archive();                                    // the name of Mako's own download for this system
+bool place_update(const std::filesystem::path& archive);         // where this Mako is, which goes on until it starts again
 std::filesystem::path dolphin_data(const std::string& dolphin);  // the folder with its saves and settings
 void link_folder(const std::filesystem::path& target, const std::filesystem::path& link);
 std::vector<Box> writing(const std::filesystem::path& cover, Box part);  // where letters are; none if the system cannot tell

@@ -4,6 +4,7 @@
 #include <curl/curl.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
@@ -24,6 +25,7 @@
 namespace fs = std::filesystem;
 
 static fs::path data, resources;
+static std::string version;
 
 // ---- Messages to the page
 
@@ -53,7 +55,7 @@ static void save_settings() {
 static void send_settings() {
   std::string list, home = SDL_GetUserFolder(SDL_FOLDER_HOME);
   for (const auto& f : folders) list += (list.empty() ? "" : ", ") + (f.starts_with(home) ? "~/" + f.substr(home.size()) : f);
-  std::string fields = "version:" + json(MAKO_VERSION) + ",folders:" + json(list);
+  std::string fields = "version:" + json(version) + ",folders:" + json(list);
   for (const auto& [key, value] : settings) fields += "," + json(key) + ":" + json(value);
   send("settings:{" + fields + "}");
 }
@@ -176,8 +178,9 @@ static void send_games() {
 }
 
 static bool share_save(const std::string& id, Saves::Side keep = Saves::Side::None);
-static std::string last_game;  // when this launcher takes over from another, whose game crashed or no longer answered
-static bool crashed;
+// When this launcher takes over from another: after an update, or a game that crashed or no longer answered.
+static bool took_over, crashed;
+static std::string last_game;
 
 static void reload(bool folder_added = false) {
   std::thread([folders = folders, folder_added] {
@@ -207,27 +210,32 @@ static void add_folder() {
       nullptr, nullptr, nullptr, false);
 }
 
-// The official Dolphin, from its own site: the address its own updater reads names the latest version.
 static std::shared_ptr<std::atomic<bool>> wanted;  // false once the player cancels
 
-static void install_dolphin(const std::atomic<bool>& wanted) {
-  static const std::string site = "https://dl.dolphin-emu.org/", kind = shell::dolphin_archive();
-  const std::string latest = fetch("https://dolphin-emu.org/update/latest/beta/");
-  const size_t end = latest.find(kind + '"'), start = latest.rfind('"', end);
-  if (end == std::string::npos || start == std::string::npos) return;
-  const std::string address = latest.substr(start + 1, end - start - 1) + kind;
-  if (!address.starts_with(site)) return;
+// Downloads a file, and hands it over.
+static bool install(const std::string& address, const fs::path& file, const std::atomic<bool>& wanted, bool (*place)(const fs::path&)) {
   int told = -1;
   const std::string body = fetch(address, [&](double done) {
     if (const int percent = int(100 * done); percent != told)
       shell::on_main([percent] { send("installing:" + std::to_string(percent)); }), told = percent;
     return wanted.load();
   });
-  if (body.empty()) return;
-  const fs::path archive = data / ("Dolphin" + kind);
+  if (body.empty()) return false;
   std::error_code error;
-  if (std::ofstream(archive, std::ios::binary) << body) shell::place_dolphin(archive);
-  fs::remove(archive, error);
+  const bool written = bool(std::ofstream(file, std::ios::binary) << body);  // closed before it is read
+  const bool placed = written && place(file);
+  fs::remove(file, error);
+  return placed;
+}
+
+// The official Dolphin, from its own site: the address its own updater reads names the latest version.
+static void install_dolphin(const std::atomic<bool>& wanted) {
+  static const std::string site = "https://dl.dolphin-emu.org/", kind = shell::dolphin_archive();
+  const std::string latest = fetch("https://dolphin-emu.org/update/latest/beta/");
+  const size_t end = latest.find(kind + '"'), start = latest.rfind('"', end);
+  if (end == std::string::npos || start == std::string::npos) return;
+  const std::string address = latest.substr(start + 1, end - start - 1) + kind;
+  if (address.starts_with(site)) install(address, data / ("Dolphin" + kind), wanted, shell::place_dolphin);
 }
 
 static void start_install() {
@@ -236,6 +244,43 @@ static void start_install() {
     install_dolphin(*wanted);
     shell::on_main([wanted] {
       if (*wanted) send(dolphin().empty() ? "installed:false" : "installed:true");
+    });
+  }).detach();
+}
+
+// ---- Mako's own updates, when the player asks for them
+
+static const std::string kReleases = "https://github.com/thomashbrnrd/mako/releases";
+
+// 0.7.0 comes after 0.6.1, and after 0.7.0-dev.
+static bool is_after(const std::string& one, const std::string& other) {
+  const auto parts = [](const std::string& s) {
+    std::array<int, 4> n = {0, 0, 0, s.find('-') == std::string::npos};
+    std::sscanf(s.c_str(), "%d.%d.%d", &n[0], &n[1], &n[2]);
+    return n;
+  };
+  return parts(one) > parts(other);
+}
+
+static void look_for_update() {
+  std::thread([] {
+    const std::string list = fetch(kReleases + ".atom"), before = "/releases/tag/v";  // the latest comes first
+    const size_t at = list.find(before);
+    if (at == std::string::npos) return;
+    const size_t start = at + before.size();
+    const std::string latest = list.substr(start, list.find('"', start) - start);
+    if (is_after(latest, version)) shell::on_main([latest] { send("update:" + json(latest)); });
+  }).detach();
+}
+
+static void start_update() {
+  wanted = std::make_shared<std::atomic<bool>>(true);
+  std::thread([wanted = wanted] {
+    const std::string file = shell::update_archive();
+    const bool done = install(kReleases + "/latest/download/" + file, data / file, *wanted, shell::place_update);
+    shell::on_main([wanted, done] {
+      if (done && *wanted) shell::start_again({"--after"});
+      if (*wanted) send("updated:false");
     });
   }).detach();
 }
@@ -551,8 +596,7 @@ static void watch_game() {
   if (inside.state) {
     if (inside.state() < kEnded) {
       if (!hung) return;
-      shell::on_crash({"--after", playing}, data / "crash.txt");
-      shell::start_again();
+      shell::start_again({"--after", playing});
     }
     code = inside.state() == kFailed;
     inside = {};
@@ -632,7 +676,9 @@ static void on_message(const std::string& message) {
   const size_t second = rest.find(' ');
   const std::string first = rest.substr(0, second), last = second == std::string::npos ? "" : rest.substr(second + 1);
   if (word == "ready") {
-    if (!last_game.empty()) shell::bring_to_front(0);  // the system gave the front to another app
+    if (took_over) shell::bring_to_front(0);  // the system gave the front to another app
+    took_over = false;
+    look_for_update();
     send_settings();
     number_players();
     reload();
@@ -661,6 +707,10 @@ static void on_message(const std::string& message) {
     play(first, last == "dolphin" ? Saves::Side::Dolphin : last == "mako" ? Saves::Side::Ours : Saves::Side::None);
   else if (word == "install-dolphin")
     start_install();
+  else if (word == "update")
+    start_update();
+  else if (word == "open-releases")
+    SDL_OpenURL((kReleases + "/latest").c_str());
   else if (word == "cancel-install" && wanted)
     *wanted = false;
   else if (word == "get-dolphin")
@@ -693,11 +743,13 @@ int main(int count, char** arguments) {
   data = folder;
   SDL_free(folder);
   resources = SDL_GetBasePath();
+  version = SDL_getenv("MAKO_PRETEND") ?: MAKO_VERSION;  // an older one, to try an update
   load_settings();
   set_native_players(native_ports(), {});                            // in case the launcher was closed during a game
   windowed = count > 1 && !std::strcmp(arguments[1], "--windowed");  // to work on it
   settings.try_emplace("fullscreen", "On");
-  if (count > 2 && !std::strcmp(arguments[1], "--after")) last_game = arguments[2], crashed = count > 3;
+  took_over = count > 1 && !std::strcmp(arguments[1], "--after");
+  if (took_over && count > 2) last_game = arguments[2], crashed = count > 3;
   std::atexit(unfreeze);  // never leave a frozen game behind
   shell::run({file_of, on_message, tick}, !windowed && settings["fullscreen"] != "Off");
 }

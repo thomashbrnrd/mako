@@ -104,6 +104,14 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   la note de version. Seuls comptent les commits qui touchent `launcher/`.
 - **Publier** (seulement quand l'utilisateur le demande) : `gh workflow run mako.yml -f publish=true`. Rien n'est publié si l'essai Windows échoue. Les noms
   `Mako-Mac.dmg` et `Mako-Windows.zip` ne changent pas : `docs/install.md` y pointe.
+- **Mises à jour** (demande de l'utilisateur, 2026-12-26 : en un clic, jamais sans l'accord du joueur) : à l'ouverture, Mako lit `releases.atom` sur GitHub (pas l'API,
+  limitée en nombre d'appels) ; une version plus récente fait apparaître un bouton rond près de « Quitter ». « Update » télécharge le fichier du site, remplace Mako là où il
+  est et le rouvre (`start_update`, `shell::place_update`), en 5 s environ sur Mac. Sans réseau, rien ne s'affiche ; en cas d'échec, l'ancien reste et le site est proposé.
+  Windows : un programme ouvert se renomme mais ne se remplace pas, l'ancien attend dans `Mako.old` jusqu'à l'ouverture suivante. Les versions jusqu'à la 0.6.0 ne savent
+  pas se mettre à jour. Pour essayer : `MAKO_PRETEND=0.0.1` fait croire à une vieille version ; Mako devient alors vraiment celui qui est publié.
+- **Changelog** (demande de l'utilisateur, 2026-12-26 : tenu automatiquement) : `docs/changelog.html` affiche les notes des versions publiées sur GitHub, seule source ;
+  publier reconstruit le site. Corriger une ancienne note : `gh release edit`, puis `gh api -X POST repos/thomashbrnrd/mako/pages/builds`. Écrire chaque `feat` et `fix`
+  pour un joueur : ce qu'il voit, sans mot technique ; le reste en `refactor`, `test` ou `docs`. Relire les notes avant de publier (fichier `notes` de l'essai GitHub).
 - **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
 - **Aucun jeu en natif** dans ces versions : la traduction demande encore des outils de développement, tout passe par Dolphin.
 - L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.

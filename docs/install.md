@@ -1,6 +1,6 @@
 # Install Mako
 
-Mako is young: expect rough edges. It comes without any game: you need your own copies, as .iso, .gcm, .rvz or .wbfs files.
+Mako is at an early stage. It contains no games: you need your own copies, as .iso, .gcm, .rvz or .wbfs files.
 
 ## On a Mac
 
@@ -20,11 +20,11 @@ You need Windows 11, on a PC with an Intel or AMD processor.
 3. Choose the folder with your games. The covers come by themselves.
 4. Start a game. The first time, Mako offers to install [Dolphin](https://dolphin-emu.org), the free app that runs the games, from its official site. Windows may ask your permission, for libraries from Microsoft that Dolphin needs. If you already have Dolphin and Mako does not find it, choose "I Have It" and show it Dolphin.exe.
 
-The Windows version is brand new, and has been tried on few computers.
+The Windows version is recent, and has been tried on few computers.
 
 ## Your controller
 
-PlayStation, Xbox and Switch controllers are recognised, with nothing to set up. Plug yours in, or pair it in the Bluetooth settings of your computer: on a PS5 controller, hold Create and the PS button until the light flashes; on an Xbox one, hold the small pairing button on top. Several players? Open the controllers screen, at the bottom of the menu, and choose who is player 1, 2, 3 and 4.
+PlayStation, Xbox and Switch controllers are recognised, with nothing to set up. Plug yours in, or pair it in the Bluetooth settings of your computer: on a PS5 controller, hold Create and the PS button until the light flashes; on an Xbox one, hold the small pairing button on top. With several players, open the controllers screen, at the bottom of the menu, to choose who is player 1, 2, 3 and 4.
 
 To pause a game, hold the two small middle buttons for a second (Create and Options on PS5, View and Menu on Xbox): Mako comes back, and lets you continue or quit the game. Save in the game before you quit it. From the keyboard, quit with ⌘Q on a Mac, Alt+F4 on Windows.
 
@@ -33,6 +33,7 @@ To pause a game, hold the two small middle buttons for a second (Create and Opti
 - **Wii games:** those that accept a GameCube controller work straight away, like GameCube games. Those that need a Wii Remote are set aside for now.
 - **Saves:** they are Dolphin's own, in their usual place.
 - **Native games:** the games Mako translates itself are not in the download yet. Everything runs with Dolphin for now.
-- **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, and reads a list of logos on GitHub. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
+- **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). From version 0.7 on, a button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so. An older version is updated by hand, as in step 1.
+- **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, and looks there for a new version of itself. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
 
-Something does not work? [Tell me on GitHub](https://github.com/thomashbrnrd/mako/issues), with the version shown at the bottom of Mako's settings.
+To report a problem, [open an issue on GitHub](https://github.com/thomashbrnrd/mako/issues), with the version shown at the bottom of Mako's settings.

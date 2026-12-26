@@ -269,8 +269,12 @@ footer {
     0 0 0 0.4rem var(--focus),
     0 0.2rem 0.5rem #0005;
 }
-#quit-button {
+#update-button,
+#update-button[hidden] + #quit-button {
   margin-left: auto;
+}
+#update-button {
+  color: var(--focus);
 }
 #controllers-button b {
   position: absolute;
