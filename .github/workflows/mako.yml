@@ -109,8 +109,9 @@ jobs:
       AURORA_DIR: ${{ github.workspace }}/aurora
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/cache@v5
-        with:
+      - uses: actions/cache/restore@v5  # LLVM takes 40 minutes
+        id: llvm
+        with: &llvm
           path: |
             llvm
             llvm-build
@@ -119,6 +120,10 @@ jobs:
           command -v ninja || brew install ninja
           [ -d llvm ] || compiler/get_llvm.sh llvm
           compiler/build.sh llvm llvm-build
+      - if: steps.llvm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with: *llvm
+      - run: |
           tools/get_aurora.sh aurora
           git clone -q --depth 1 https://github.com/microsoft/vcpkg vcpkg && vcpkg/bootstrap-vcpkg.sh -disableMetrics
           VCPKG_ROOT=$PWD/vcpkg launcher/installer.sh llvm-build/bin/mako-cc build Installer
@@ -126,7 +131,7 @@ jobs:
         run: |
           for file in ppcrecomp mako-cc game.dylib; do
             otool -L "Installer/$file" && vtool -show-build "Installer/$file" | grep minos
-            ! otool -L "Installer/$file" | tail -n +2 | grep -vE '^\s(/usr/lib/|/System/|@rpath/game)'
+            if otool -L "Installer/$file" | tail -n +2 | grep -vE '^\s(/usr/lib/|/System/|@rpath/game)'; then exit 1; fi
             vtool -show-build "Installer/$file" | grep -q 'minos 15.0'
           done
       - name: Install our demo disc with it
