@@ -46,6 +46,7 @@ flowchart TB
 | `recomp/` | Reads discs, finds the functions, writes the C code |
 | `ppc/` | What each instruction does, shared by the translated code and the reference interpreter |
 | `runtime/` | The rest of the console, and the picture |
+| `compiler/` | On trial: the C compiler to ship with Mako, made of LLVM's libraries |
 | `launcher/` | The menu, on macOS and Windows |
 | `tools/`, `tests/` | Building the games, comparing with Dolphin, scripted plays |
 

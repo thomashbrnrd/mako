@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang lld ninja-build
+        run: sudo apt-get update && sudo apt-get install -y clang lld ninja-build libzstd-dev
       - if: runner.os == 'macOS'
         run: which ninja || brew install ninja
       - if: runner.os == 'Windows'
@@ -61,7 +61,9 @@ jobs:
           name: mako-cc-${{ matrix.os }}
           path: mako-cc
       - if: runner.os == 'Windows'  # the tests are built as the engine is
-        run: sed 's/clang-cl.exe/clang.exe/' <<< "CC=$CC" >> "$GITHUB_ENV"; sed 's/clang-cl.exe/clang++.exe/' <<< "CXX=$CXX" >> "$GITHUB_ENV"
+        run: |
+          vcpkg install zstd:x64-windows-static-md
+          printf '%s\n' "CC=${CC/clang-cl/clang}" "CXX=${CXX/clang-cl/clang++}" "CMAKE_PREFIX_PATH=$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static-md" >> "$GITHUB_ENV"
       - name: Compile with it the program that Dolphin ran, and compare the answers
         run: |
           cc=$PWD/mako-cc/mako-cc

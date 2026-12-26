@@ -108,7 +108,7 @@ Direction proposée par Claude, **à confirmer** :
   en Python : il serait jeté).
 - Envisager une représentation intermédiaire avec un **interpréteur de référence** (tests différentiels contre
   Dolphin) et, si utile, un backend C lisible pour déboguer.
-- **Compilateur embarqué dans Mako** : essai concluant sur Mac (2026-12-26 : 22 Mo compressés, Double Dash en 24 s, +5 % d'instructions par image), branche `embedded-compiler`, chiffres et suite dans `docs/portage-pc.md`.
+- **Compilateur embarqué dans Mako** : essai concluant sur Mac (2026-12-26 : `mako-cc`, 20 Mo compressés avec son éditeur de liens, Double Dash en 24 s, +5 % d'instructions par image), branche `embedded-compiler`, dossier `compiler/`, chiffres et suite dans `docs/portage-pc.md`.
 - **Windows et Linux** pour les jeux natifs : souhaités par l'utilisateur (2026-12-26) ; moteur et image vérifiés sous Linux et Windows par GitHub à chaque push, avec un petit disque à nous (`tests/demo_disc.py`) ; aucun vrai jeu essayé sur PC ; état et étapes dans `docs/portage-pc.md`. Ne rien ajouter
   qui s'y oppose : ce qui dépend du système ou du processeur reste isolé, avec une version C ordinaire.
 - **Portabilité** : adresses 32 bits, accès mémoire via des macros / fonctions dédiées, pas d'astuces

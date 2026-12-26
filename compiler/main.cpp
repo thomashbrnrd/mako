@@ -1,7 +1,8 @@
 // mako-cc FILES GAME OUTPUT: compiles a game's code, translated to C in the
 // directory GAME (ppcrecomp emit), to the library OUTPUT that the engine loads
 // (--code). FILES: the headers and sources that go with the engine, as build.sh
-// gathers them. Nothing else is needed on the machine.
+// gathers them. Writes "files done/files" as it goes. Nothing else is needed on
+// the machine.
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -52,6 +53,7 @@ static bool compile(const fs::path& files, const fs::path& game,
                                     "-fPIC",
                                     "-fvisibility=hidden",
 #endif
+                                    "-fno-math-errno",  // sqrt: an instruction
                                     "-fno-stack-protector",
                                     source.c_str()};
   clang::CreateInvocationOptions options;
@@ -118,15 +120,19 @@ int main(int argc, char** argv) {
   for (const fs::path& source : sources)
     objects.push_back(
         (objects_directory / source.filename()).concat(".o").string());
-  std::atomic<size_t> next = 0;
+  std::atomic<size_t> next = 0, ended = 0;
   std::atomic<bool> failed = false;
   std::vector<std::thread> workers;
   for (unsigned i = 0; i < std::max(1u, std::thread::hardware_concurrency());
        ++i)
     workers.emplace_back([&] {
       for (size_t n; !failed && (n = next++) < sources.size();)
-        if (!compile(files, game, sources[n].string(), objects[n]))
+        if (compile(files, game, sources[n].string(), objects[n])) {
+          std::printf("%zu/%zu\n", ++ended, sources.size());
+          std::fflush(stdout);  // read by the launcher, which shows it
+        } else {
           failed = true;
+        }
     });
   for (std::thread& worker : workers) worker.join();
   const bool done = !failed && link(files, objects, output);
