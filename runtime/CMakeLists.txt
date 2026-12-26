@@ -14,10 +14,17 @@ if(PPC_GEN_DIR)
   target_compile_options(ppcgen PRIVATE -Wno-unused-parameter -Wno-unused-variable)
   # macOS turns memcpy into __memcpy_chk, which hides from the compiler that guest RAM never aliases the registers.
   target_compile_definitions(ppcgen PRIVATE _FORTIFY_SOURCE=0)
+endif()
 
-  add_executable(ppcrun_native main.cpp ax.cpp dsp.cpp dvd.cpp gx.cpp hw.cpp ios.cpp nand.cpp bluetooth.cpp si.cpp tape.cpp control.cpp exi.cpp dac.cpp dac_mixer.cpp native.cpp fiber.cpp loaded_code.cpp)
+if(PPC_GEN_DIR OR AURORA_DIR)
+  # Plays the game it is linked with, or one whose code mako-cc compiled (--code).
+  add_executable(ppcrun_native main.cpp ax.cpp dsp.cpp dvd.cpp gx.cpp hw.cpp ios.cpp nand.cpp bluetooth.cpp si.cpp tape.cpp control.cpp exi.cpp dac.cpp dac_mixer.cpp native.cpp fiber.cpp loaded_code.cpp game.cpp)
   target_compile_definitions(ppcrun_native PRIVATE PPC_NATIVE)
-  target_link_libraries(ppcrun_native PRIVATE ppcrecomp_core ppcgen)
+  target_link_libraries(ppcrun_native PRIVATE ppcrecomp_core)
+  if(PPC_GEN_DIR)
+    target_link_libraries(ppcrun_native PRIVATE ppcgen)
+    target_compile_definitions(ppcrun_native PRIVATE PPC_LINKED_GAME)
+  endif()
   # The whole engine's version, left beside the executable once linked: `tools/rebuild.py --check` compares it.
   file(GLOB engine_sources CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/recomp/src/* ${CMAKE_SOURCE_DIR}/ppc/* ${CMAKE_SOURCE_DIR}/runtime/*)
   write_version(engine.txt ${engine_sources} ${CMAKE_SOURCE_DIR}/patches/aurora.patch)

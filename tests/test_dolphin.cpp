@@ -1,4 +1,5 @@
-// Our interpreter, or with a second argument our recompiler, against Dolphin's
+// Our interpreter, or with a second argument our recompiler (with a third, the
+// library that mako-cc made of its code), against Dolphin's
 // interpreter, on the cases of tests/data/semantics.bin (made, and its format
 // described, by tools/dolphin_semantics.py). Differences we know and keep:
 // - FPSCR is not compared: our semantics do not keep it up to date;
@@ -29,16 +30,13 @@
 #include <vector>
 
 #include "dol.hpp"
+#include "game.hpp"
 #include "interp.hpp"
 #include "ppc_decode.hpp"
 #include "ppc_runtime.h"
 #include "ppc_sem.h"
 
 using namespace ppc;
-
-extern "C" const PPCFuncEntry ppc_gen_functions[];
-extern "C" const size_t ppc_gen_function_count;
-extern "C" const uint32_t ppc_gen_entry;
 
 namespace {
 
@@ -137,7 +135,7 @@ jmp_buf g_finished;
 std::vector<uint8_t> translated(const char* path, size_t count) {
   std::string error;
   const auto dol = Dol::load(path, &error);
-  if (!dol || dol->entry != ppc_gen_entry) {
+  if (!dol || dol->entry != game->entry) {
     std::printf("cannot run %s %s\n", path, error.c_str());
     return {};
   }
@@ -145,7 +143,7 @@ std::vector<uint8_t> translated(const char* path, size_t count) {
   for (const auto& section : dol->sections)
     std::memcpy(ram + (section.address & 0x3FFFFFFF), section.bytes.data(),
                 section.bytes.size());
-  ppc_register_functions(ppc_gen_functions, ppc_gen_function_count, nullptr, 0);
+  ppc_register_functions(game->functions, game->function_count, nullptr, 0);
   const auto s = new_state(ram, l2c);
   if (!setjmp(g_finished)) ppc_lookup(dol->entry)(s.get());
   const uint8_t* out = ram + (kOutput & 0x3FFFFFFF);
@@ -162,6 +160,12 @@ extern "C" void ppc_call(PPC_NOESCAPE PPCState*, uint32_t target, uint32_t) {
   std::printf("unexpected call to %08X\n", target);
   std::exit(2);
 }
+extern "C" jmp_buf* ppc_save_point(PPC_NOESCAPE PPCState*, uint32_t) {
+  std::exit(2);
+}
+extern "C" void ppc_load_context(PPC_NOESCAPE PPCState*, uint32_t) {
+  std::exit(2);
+}
 
 int main(int argc, char** argv) {
   if (argc < 2) return 2;
@@ -173,6 +177,10 @@ int main(int argc, char** argv) {
   }
   std::map<std::string, std::pair<int, int>> kinds;  // failures, cases
   const size_t count = file.size() / (kIn + kOut);
+  if (argc > 3 && !load_game(argv[3])) {
+    std::printf("cannot load %s\n", argv[3]);
+    return 2;
+  }
   const std::vector<uint8_t> results =
       argc > 2 ? translated(argv[2], count) : interpreted(file, count);
   if (results.empty()) return 2;

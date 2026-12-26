@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "game.hpp"
 #include "ppc_runtime.h"
 #include "ppc_sem.h"
 
@@ -53,7 +54,7 @@ void add_line(uint32_t line) {
 bool is_new(uint32_t start, uint32_t end, uint32_t pc) {
   const auto [first, last] = functions_at(pc & ~(kLine - 1));
   for (auto i = first; i != last; ++i) {
-    const PPCLoadedFunction& f = ppc_gen_loaded[i->second];
+    const PPCLoadedFunction& f = game->loaded[i->second];
     if (pc >= f.addr && pc < f.addr + f.size)
       return true;  // other code was there
   }
@@ -66,8 +67,8 @@ bool is_new(uint32_t start, uint32_t end, uint32_t pc) {
 
 void start_loaded_code(const std::string& directory) {
   g_directory = directory;
-  for (uint32_t i = 0; i < ppc_gen_loaded_count; ++i) {
-    const PPCLoadedFunction& f = ppc_gen_loaded[i];
+  for (uint32_t i = 0; i < game->loaded_count; ++i) {
+    const PPCLoadedFunction& f = game->loaded[i];
     for (uint32_t line = f.addr & ~(kLine - 1); line < f.addr + f.size;
          line += kLine)
       g_by_line.push_back({line, i});
@@ -79,7 +80,7 @@ void code_invalidated(PPCState* s, uint32_t line) {
   add_line(line);
   const auto [first, last] = functions_at(line);
   for (auto i = first; i != last; ++i) {
-    const PPCLoadedFunction& f = ppc_gen_loaded[i->second];
+    const PPCLoadedFunction& f = game->loaded[i->second];
     // Checked once, on its last line: all of it has been written by then.
     const uint8_t* code = line + kLine >= f.addr + f.size
                               ? ppc_ram_ptr(s, f.addr, f.size)

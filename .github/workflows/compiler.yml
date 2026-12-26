@@ -1,0 +1,68 @@
+# mako-cc, the compiler that goes with Mako: built from LLVM's source, then tried on our demo disc. Nothing from a game goes to GitHub.
+name: Compiler
+on:
+  push:
+    paths: &files
+      - .github/workflows/compiler.yml
+      - compiler/**
+  pull_request:
+    paths: *files
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CC: clang
+  CXX: clang++
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-latest, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang lld ninja-build
+      - if: runner.os == 'macOS'
+        run: which ninja || brew install ninja
+      - if: runner.os == 'Windows'
+        run: |  # Visual Studio's own clang: its libraries refuse the older one installed beside it
+          llvm=$(cygpath -m "$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -find 'VC\Tools\Llvm\x64\bin')")
+          printf '%s\n' "CC=$llvm/clang-cl.exe" "CXX=$llvm/clang-cl.exe" >> "$GITHUB_ENV"
+          cygpath -u "$llvm" >> "$GITHUB_PATH"
+      - uses: actions/cache/restore@v5  # LLVM takes an hour or more
+        id: llvm
+        with:
+          path: |
+            llvm
+            llvm-build
+          key: llvm-${{ matrix.os }}-${{ hashFiles('compiler/get_llvm.sh', 'compiler/build.sh') }}
+      - if: steps.llvm.outputs.cache-hit != 'true'
+        run: compiler/get_llvm.sh llvm
+      - run: compiler/build.sh llvm llvm-build
+      - uses: actions/cache/save@v5
+        if: always() && steps.llvm.outputs.cache-hit != 'true'
+        with:
+          path: |
+            llvm
+            llvm-build
+          key: llvm-${{ matrix.os }}-${{ hashFiles('compiler/get_llvm.sh', 'compiler/build.sh') }}
+      - run: |
+          mkdir mako-cc && cp -r llvm-build/bin/mako-cc* mako-cc && ls -lh mako-cc
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mako-cc-${{ matrix.os }}
+          path: mako-cc
+      - if: runner.os == 'Windows'  # the tests are built as the engine is
+        run: sed 's/clang-cl.exe/clang.exe/' <<< "CC=$CC" >> "$GITHUB_ENV"; sed 's/clang-cl.exe/clang++.exe/' <<< "CXX=$CXX" >> "$GITHUB_ENV"
+      - name: Compile with it the program that Dolphin ran, and compare the answers
+        run: |
+          cc=$PWD/mako-cc/mako-cc
+          [ "$RUNNER_OS" != Windows ] || cc=$(cygpath -m "$cc").exe
+          LDFLAGS=${{ runner.os != 'macOS' && '-fuse-ld=lld' || '' }} cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMAKO_CC=$cc
+          cmake --build build && ctest --test-dir build --output-on-failure

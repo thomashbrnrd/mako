@@ -1,3 +1,0 @@
-# bash compile.sh OUT_DIR GEN_DIR : compiles a game's C (ppcrecomp emit) with ./makocc, from the repository's root
-S=compiler; R=$PWD; mkdir -p "$1"
-./makocc "$1" "$2"/*.c -- -triple arm64-apple-macosx15.0.0 -emit-obj -O3 -vectorize-loops -vectorize-slp -mrelocation-model pic -pic-level 2 -fgnuc-version=4.2.1 -fmax-type-align=16 -mframe-pointer=non-leaf -ffp-contract=on -fno-rounding-math -target-cpu apple-m1 -target-abi darwinpcs -std=gnu17 -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -w -nostdsysteminc -internal-isystem $S/include -internal-isystem /opt/homebrew/opt/llvm/lib/clang/23/include -I $R/ppc -I "$2" -DNDEBUG

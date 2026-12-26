@@ -17,6 +17,7 @@
 
 #include "embed.hpp"
 #include "fiber.hpp"
+#include "game.hpp"
 #include "interp.hpp"
 #include "loaded_code.hpp"
 #include "ppc_runtime.h"
@@ -26,12 +27,12 @@
 namespace {
 
 bool saves_context(uint32_t f) {
-  return f && (f == ppc_gen_contexts.save_context ||
-               f == ppc_gen_contexts.save_jump);
+  return f &&
+         (f == game->contexts->save_context || f == game->contexts->save_jump);
 }
 bool loads_context(uint32_t f) {
-  return f && (f == ppc_gen_contexts.load_context ||
-               f == ppc_gen_contexts.load_jump);
+  return f &&
+         (f == game->contexts->load_context || f == game->contexts->load_jump);
 }
 
 // Where a saved OSContext continues: the fiber, the guest pc of the save point
@@ -122,7 +123,7 @@ extern "C" void ppc_load_context(PPC_NOESCAPE PPCState* s, uint32_t function) {
   // its final rfi only setting PC and MSR, or longjmp, which returns to the LR
   // it restored.
   ppc_lookup(function)(s);
-  s->pc = function == ppc_gen_contexts.load_jump ? s->lr & ~3u : s->npc;
+  s->pc = function == game->contexts->load_jump ? s->lr & ~3u : s->npc;
   auto it = g_resumes.find(ctx);
   static const bool trace = std::getenv("PPC_TRACE_CONTEXTS") !=
                             nullptr;  // read once: runs per thread switch

@@ -1,0 +1,12 @@
+# mako-cc: compiles a translated game on the player's machine. Built inside LLVM's own build (build.sh), to take only what it needs.
+set(LLVM_LINK_COMPONENTS ${LLVM_TARGETS_TO_BUILD} Support TargetParser)
+include_directories(${CLANG_SOURCE_DIR}/include ${CLANG_BINARY_DIR}/include ${LLD_SOURCE_DIR}/include)
+if(APPLE)
+  set(linker lldMachO)
+elseif(WIN32)
+  set(linker lldCOFF)
+else()
+  set(linker lldELF)
+endif()
+add_llvm_executable(mako-cc main.cpp)
+target_link_libraries(mako-cc PRIVATE clangBasic clangCodeGen clangFrontend lldCommon ${linker})
