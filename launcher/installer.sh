@@ -22,6 +22,11 @@ for source in "$2"/_deps/*-src "${AURORA_DIR:-$HOME/dev/_ext/aurora}" "$(dirname
   for file in "$source"/LICENSE* "$source"/COPYING*; do [ ! -f "$file" ] || cp "$file" "$3/Licenses/$name-$(basename "$file")"; done
 done
 cp "$root/LICENSE" "$3/Licenses/Mako.txt"
-[ -z "$VCPKG_ROOT" ] || cp "$VCPKG_ROOT/installed/arm64-osx/share/zstd/copyright" "$3/Licenses/zstd.txt"
+if [ -n "$VCPKG_ROOT" ]; then
+  cp "$VCPKG_ROOT/installed/arm64-osx/share/zstd/copyright" "$3/Licenses/zstd.txt"
+  # Aurora downloads these two already built, without their licenses.
+  curl -sfL https://raw.githubusercontent.com/encounter/dawn/HEAD/LICENSE -o "$3/Licenses/dawn-LICENSE"
+  curl -sfL https://raw.githubusercontent.com/encounter/nod/HEAD/LICENSE-MIT -o "$3/Licenses/nod-LICENSE-MIT"
+fi
 # A game goes with what translated and compiled it: another version, and it is to install again.
 cat "$2/recompiler.txt" "$3"/mako-cc-files/*.* "$3"/mako-cc-files/include/* | shasum -a 256 | cut -c 1-16 > "$3/version"

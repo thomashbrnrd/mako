@@ -49,6 +49,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
     (`Mako-Installer-Mac.tar.xz`), téléchargé au premier « Install » : les 40 premiers % de l'anneau. Jeux proposés : « Playable » et GameCube dans `docs/games.json`, lus à la construction de Mako.
   - Le jeu fini est dans `Installed/<ID>-<version>.dylib` : une autre version du moteur, et il est à réinstaller. Un build de `Native/` passe devant.
   - `tend_installs` : une installation à la fois, les autres attendent ; aucune pendant une partie (elle repart de zéro après). Échec : message, puis « Start » avec Dolphin jusqu'au prochain lancement.
+  - Essayé avec le paquet de GitHub (24 Mo, 2026-12-26) : Double Dash (43 s, machine chargée) et Path of Radiance (34 s) s'installent et démarrent, sans Dolphin ; aucune partie jouée. Sur GitHub, LLVM
+    prend 40 min la première fois, puis vient du cache : 8 min en tout.
   - Mesuré sur M4 : Double Dash en 30 s environ, menu fluide pendant ce temps (99 % des images en 19 ms ou moins) ; une priorité réduite n'apporte rien et double presque la durée.
   - Reste : renouveler `Installer/` quand Mako change de version (aujourd'hui, le premier téléchargé reste) ; les jeux Wii (modules) ; désinstaller ; Windows.
 - **Moteur** (un éclair sur la vignette d'un jeu natif ; un badge « Native » sur son écran ; rien pour les autres) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
