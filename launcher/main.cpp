@@ -386,7 +386,8 @@ static std::vector<std::string> command(const std::string& id, const Game& game)
   std::vector<std::string> words = {emulator, "-b"};
   for (const auto& word : prepare_dolphin(data / "Dolphin", shell::dolphin_data(emulator), players(), shell::screen()))
     words.push_back(word);
-  for (const char* setting : {"Dolphin.Display.Fullscreen=True", "Dolphin.Interface.ConfirmStop=False", "Graphics.Settings.ShowFPS=False",
+  for (const char* setting : {"Dolphin.Display.Fullscreen=True", "Dolphin.Interface.ConfirmStop=False",
+                              "Dolphin.Interface.SkipNKitWarning=True", "Graphics.Settings.ShowFPS=False",
                               "Graphics.Settings.BorderlessFullscreen=True",  // on Windows: the HOME menu can come in front
                               "Dolphin.Analytics.PermissionAsked=True"})      // no question before a first game, and nothing sent
     words.insert(words.end(), {"-C", setting});
