@@ -323,7 +323,15 @@ async function closeGame() {
   hide('#game');
 }
 
-const appearances = ['Light', 'Dark', 'Automatic'];
+// The first of each is the usual one. The games' own are read by main.cpp, by these names.
+const values = {
+  resolution: ['Same as Screen', '4K', 'Full HD', 'HD', 'Original'],
+  aspect: ['Original', 'Fill the Screen'],
+  icons: ['Match Controller', 'PlayStation', 'Original'],
+  sound: soundChoices,
+  appearance: ['Light', 'Dark', 'Automatic'],
+  fullscreen: ['On', 'Off'],
+};
 function set(key, value) {
   state.settings[key] = value;
   play('select');
@@ -340,7 +348,7 @@ function applySettings() {
 }
 
 function drawSettings() {
-  const { version, folders, appearance = 'Light', fullscreen = 'On' } = state.settings;
+  const { version, folders } = state.settings;
   const setting = (icon, label, value, onclick) => {
     const made = element(
       'button',
@@ -351,6 +359,10 @@ function drawSettings() {
     made.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true"><use href="#${icon}"/></svg>`);
     return made;
   };
+  const turning = (icon, label, key) => {
+    const value = state.settings[key] ?? values[key][0];
+    return setting(icon, label, value, () => set(key, values[key][(values[key].indexOf(value) + 1) % values[key].length]));
+  };
   const count = state.games?.length;
   show(
     '#settings',
@@ -360,9 +372,12 @@ function drawSettings() {
       reload('reload'),
     ),
     setting('image', 'Pictures', 'Download again', () => reload('forget-pictures')),
-    setting('speaker', 'Sound', soundChoice(), () => set('sound', soundChoices[(soundChoices.indexOf(soundChoice()) + 1) % 3])),
-    setting('contrast', 'Appearance', appearance, () => set('appearance', appearances[(appearances.indexOf(appearance) + 1) % 3])),
-    setting('corners', 'Full Screen', fullscreen, () => set('fullscreen', fullscreen === 'On' ? 'Off' : 'On')),
+    turning('screen', 'Resolution', 'resolution'),
+    turning('shape', 'Aspect Ratio', 'aspect'),
+    turning('buttons', 'Button Icons', 'icons'),
+    turning('speaker', 'Sound', 'sound'),
+    turning('contrast', 'Appearance', 'appearance'),
+    turning('corners', 'Full Screen', 'fullscreen'),
     bar(
       choice('Menu', () => hide('#settings')),
       element('p', { textContent: `Mako ${version}` }),

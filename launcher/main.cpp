@@ -328,12 +328,55 @@ static uint64_t started, shown;  // the game's process, then its window (0: not 
 
 static int64_t game_process() { return SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0); }
 
-static fs::path native_ports() { return data.parent_path().parent_path() / "ppcrecomp" / "input.json"; }
+static fs::path native_data() { return data.parent_path().parent_path() / "ppcrecomp"; }
+static fs::path native_ports() { return native_data() / "input.json"; }
+
+// What the player chooses for the games, as the native ones and Dolphin say it. The first of each key is the usual one.
+struct Choice {
+  std::string key, name, native, dolphin;
+};
+static const std::vector<Choice> choices = {
+    {"resolution", "Same as Screen", "scale=0", "InternalResolution=0"},
+    {"resolution", "4K", "scale=4.5", "InternalResolution=6"},
+    {"resolution", "Full HD", "scale=2.25", "InternalResolution=3"},
+    {"resolution", "HD", "scale=1.5", "InternalResolution=2"},
+    {"resolution", "Original", "scale=1", "InternalResolution=1"},
+    {"aspect", "Original", "keep_aspect=1", "AspectRatio=0"},
+    {"aspect", "Fill the Screen", "keep_aspect=0", "AspectRatio=3"},
+    {"icons", "Match Controller", "glyphs=auto", ""},
+    {"icons", "PlayStation", "glyphs=playstation", ""},
+    {"icons", "Original", "glyphs=original", ""},
+};
+
+static std::vector<Choice> chosen() {
+  std::map<std::string, Choice> found;
+  for (const Choice& choice : choices) {
+    const auto set = settings.find(choice.key);
+    if (!found.contains(choice.key) || (set != settings.end() && set->second == choice.name)) found[choice.key] = choice;
+  }
+  std::vector<Choice> list;
+  for (const auto& [key, choice] : found) list.push_back(choice);
+  return list;
+}
+
+// Our games read them in a file of their own, where they keep other things too.
+static void set_native_choices(const fs::path& file) {
+  const auto key = [](const std::string& line) { return line.substr(0, line.find('=')); };
+  std::string text;
+  std::ifstream old(file);
+  for (std::string line; std::getline(old, line);)
+    if (std::ranges::none_of(choices, [&](const Choice& choice) { return key(choice.native) == key(line); })) text += line + '\n';
+  old.close();
+  for (const Choice& choice : chosen()) text += choice.native + '\n';
+  fs::create_directories(file.parent_path());
+  std::ofstream(file) << text;
+}
 
 static std::vector<std::string> command(const std::string& id, const Game& game) {
   const fs::path native = data / "Native" / id;
   if (is_native(id, game)) {
     set_native_players(native_ports(), players());
+    set_native_choices(native_data() / "settings.ini");
     const fs::path disc = fs::exists(native / "disc") ? fs::canonical(native / "disc") : game.disc;
     return {fs::canonical(native / "game").string(), "--disc", disc.string(), "--render", "--fullscreen"};
   }
@@ -344,10 +387,11 @@ static std::vector<std::string> command(const std::string& id, const Game& game)
   for (const auto& word : prepare_dolphin(data / "Dolphin", shell::dolphin_data(emulator), players(), shell::screen()))
     words.push_back(word);
   for (const char* setting : {"Dolphin.Display.Fullscreen=True", "Dolphin.Interface.ConfirmStop=False", "Graphics.Settings.ShowFPS=False",
-                              "Graphics.Settings.InternalResolution=0",       // as sharp as the screen
                               "Graphics.Settings.BorderlessFullscreen=True",  // on Windows: the HOME menu can come in front
                               "Dolphin.Analytics.PermissionAsked=True"})      // no question before a first game, and nothing sent
     words.insert(words.end(), {"-C", setting});
+  for (const Choice& choice : chosen())
+    if (!choice.dolphin.empty()) words.insert(words.end(), {"-C", "Graphics.Settings." + choice.dolphin});
   words.insert(words.end(), {"-e", game.disc.string()});
   return words;
 }

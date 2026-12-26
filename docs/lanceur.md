@@ -52,7 +52,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   leur installeur officiel est lancé, et Windows demande l'accord du joueur. Rien de Dolphin n'est dans Mako. Ensuite, Dolphin se met à jour lui-même quand on l'ouvre.
 - **Écran** : chaque jeu s'ouvre sur l'écran où est Mako. Natif : variable `PPC_SCREEN=x,y` (un point de cet écran), lue par `runtime/render.cpp` ; un jeu
   compilé avant l'ignore et s'ouvre sur l'écran principal. Dolphin : place de sa fenêtre écrite dans notre copie de `Qt.ini` (`window_place`).
-- **Résolution** : celle de l'écran. Dolphin en « Auto » (`InternalResolution=0`) ; le natif suit la sienne (menu View, gardée dans ses réglages).
+- **Image des jeux** (Réglages) : résolution, proportions et icônes de boutons, une seule liste (`choices` dans `main.cpp`) pour le natif (son
+  `settings.ini`, réécrit à chaque lancement) et Dolphin (`-C`). Par défaut : la résolution de l'écran. Les icônes ne changent que dans les jeux natifs.
 - **Vignettes** (`fetchPictures` dans `app.js`) : logo de libretro-thumbnails (GitHub, trouvé par le nom) sur l'illustration de la jaquette de GameTDB (par
   identifiant de disque). Téléchargées une fois dans `~/Library/Application Support/Mako/Art` ; elles appartiennent aux éditeurs : jamais dans le
   dépôt ni dans l'app. L'illustration (`choose_part`) est la hauteur de la jaquette où Vision voit le moins de texte, pour ne pas doubler le logo. Vision en
