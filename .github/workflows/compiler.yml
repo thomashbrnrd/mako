@@ -44,9 +44,10 @@ jobs:
           key: llvm-${{ matrix.os }}-${{ hashFiles('compiler/get_llvm.sh', 'compiler/build.sh') }}
       - if: steps.llvm.outputs.cache-hit != 'true'
         run: compiler/get_llvm.sh llvm
-      - run: compiler/build.sh llvm llvm-build
+      - id: build
+        run: compiler/build.sh llvm llvm-build
       - uses: actions/cache/save@v5
-        if: always() && steps.llvm.outputs.cache-hit != 'true'
+        if: always() && steps.build.outcome != 'skipped' && steps.llvm.outputs.cache-hit != 'true'
         with:
           path: |
             llvm
