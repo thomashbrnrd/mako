@@ -30,7 +30,7 @@ To pause a game, hold the two small middle buttons for a second (Create and Opti
 
 ## Good to know
 
-- **Wii games:** those that accept a GameCube controller work straight away, like GameCube games. Those that need a Wii Remote must first be set up in Dolphin.
+- **Wii games:** those that accept a GameCube controller work straight away, like GameCube games. Those that need a Wii Remote are set aside for now.
 - **Saves:** they are Dolphin's own, in their usual place.
 - **Native games:** the games Mako translates itself are not in the download yet. Everything runs with Dolphin for now.
 - **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, and reads a list of logos on GitHub. If you ask it to install Dolphin, it downloads it from dolphin-emu.org, and Microsoft's libraries from Microsoft. It sends nothing else.
