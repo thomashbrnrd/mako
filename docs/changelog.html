@@ -10,4 +10,3 @@ description: "What each version of Mako brings to your GameCube and Wii games, o
 <p>{{ release.published_at | date: "%-d %B %Y" }}</p>
 {% assign notes = release.body | split: "**[How to install" | first | replace: "## ", "### " %}{{ notes | markdownify }}
 {% endunless %}{% endfor %}
-<p><strong><a href="install.html">Install Mako</a></strong></p>

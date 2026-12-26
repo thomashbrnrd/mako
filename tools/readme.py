@@ -1,39 +1,49 @@
 #!/usr/bin/env python3
-"""Writes the overall figures of docs/README.md, which is also the site's home page, from docs/games.json.
+"""Writes the figures of docs/README.md, which is also the site's home page, from docs/games.json.
 
     python3 tools/readme.py     # after changing docs/games.json by hand; saving a measure does it
 
-They sit between <!-- games --> and <!-- /games -->. The figures of each game are on docs/games.html.
+They sit between <!-- games --> and <!-- /games -->. Every game is on docs/games.html.
 """
 
 import json
 import re
-import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def average(scenes, key):
+def change(scene, key):
     """How much more or less than Dolphin, as in docs/games.html."""
-    change = round(
-        100 * (statistics.mean(s["ours"][key] / s["dolphin"][key] for s in scenes) - 1)
-    )
-    return f"{change:+}%".replace("-", "−")
+    ratio = scene["ours"][key] / scene["dolphin"][key]
+    return f"{round(100 * (ratio - 1)):+}%".replace("-", "−")
 
 
 def overall(games):
-    count = [g["state"] for g in games].count
-    # The last scene is the heaviest, as in docs/site.js.
-    speeds = [
-        [s for name, s in g["speed"]["values"].items() if name != "unlimited"]
-        for g in games
-        if "speed" in g
-    ]
-    scenes = [s[-1] for s in speeds if s]
-    return f"""- **{count("Playable")} games playable**<br>Out of {len(games)} tried as native programs; {count("In game")} more get into the game. There are still flaws to fix.
-- **{average(scenes, "cpu_mj_per_frame")} processor energy**<br>For each frame, compared with Dolphin: the average of the {len(scenes)} games measured.
-- **{average(scenes, "instructions_per_frame")} processor instructions**<br>For each frame too, in the same {len(scenes)} games."""
+    playable = [g for g in games if g["state"] == "Playable"]
+    rows = []
+    for game in playable:
+        scenes = game.get("speed", {}).get("values", {})
+        # The last scene is the heaviest, as in docs/site.js.
+        measured = [s for name, s in scenes.items() if name != "unlimited"]
+        if measured:
+            scene, key = measured[-1], "instructions_per_frame"
+            rows.append(
+                f"| {game['name']} | {scene['ours'][key]} M | {scene['dolphin'][key]} M "
+                f"| {change(scene, key)} | {change(scene, 'cpu_mj_per_frame')} |"
+            )
+    return "\n".join(
+        [
+            (
+                f"Of the {len(games)} games tried, {len(playable)} are playable. The table gives the processor instructions "
+                "needed for one frame, in each game's heaviest scene, and the difference in energy."
+            ),
+            "",
+            "| Game | Mako | Dolphin | Difference | Energy |",
+            "| :-- | --: | --: | --: | --: |",
+            *rows,
+        ]
+    )
 
 
 def update(root=ROOT):

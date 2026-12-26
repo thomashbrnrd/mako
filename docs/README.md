@@ -1,70 +1,51 @@
-# Mako: your childhood games, back on the TV
+# Mako: a launcher for GameCube and Wii games, on Mac and Windows
 
-Play your GameCube and Wii games on your Mac or PC, the way you remember them: plug it into the TV, pick up a controller, choose a game.
+Mako shows the games you own in a full-screen menu, made for a TV and a controller. It runs them with Dolphin, and can install it for you.
 
-**[Download Mako](https://thomashbrnrd.github.io/mako/install.html)**
+**[Download for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg)** **[Download for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip)**
 
-*A personal experiment, for Apple silicon Macs and Windows 11. For now, the download runs every game with Dolphin, which it can install for you.*
+*macOS 15 on Apple silicon, or Windows 11 on Intel and AMD. No games included. Your system asks for a confirmation at the first launch: [how to install](https://thomashbrnrd.github.io/mako/install.html).*
 
-## Which GameCube and Wii games run on the Mac today
+<picture><source srcset="images/mako-menu-dark.png" media="(prefers-color-scheme: dark)"><img src="images/mako-menu.png" alt="Mako's menu, with made-up games: a grid of games, with settings, controllers, the time and a quit button below"></picture>
+
+## Features
+
+- **Library**<br>Reads .iso, .gcm, .rvz and .wbfs files from the folders you choose. Covers come from GameTDB.
+- **Controllers**<br>PlayStation, Xbox and Switch controllers, up to four players. The PS5 controller is the best tested.
+- **HOME menu**<br>Hold the two middle buttons for a second to pause the game, then continue or quit.
+- **Updates**<br>Mako tells you when a new version is out, and installs it when you accept.
+- **Limits**<br>Wii games that need a Wii Remote are not supported yet. The Windows version has been tried on few computers.
+
+## Native games
+
+Mako is also a static recompiler: it translates a game's PowerPC code into a native Mac program before you play, where Dolphin translates it during play. This part is experimental and is not in the download yet.
 
 <!-- games -->
 
-- **4 games playable**<br>Out of 16 tried as native programs; 8 more get into the game. There are still flaws to fix.
-- **−41% processor energy**<br>For each frame, compared with Dolphin: the average of the 10 games measured.
-- **−15% processor instructions**<br>For each frame too, in the same 10 games.
+Of the 16 games tried, 4 are playable. The table gives the processor instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+
+| Game | Mako | Dolphin | Difference | Energy |
+| :-- | --: | --: | --: | --: |
+| Fire Emblem: Path of Radiance | 15.2 M | 43.2 M | −65% | −87% |
+| Mario Kart: Double Dash!! | 36.7 M | 43.6 M | −16% | −21% |
+| Mario Kart Wii | 42.7 M | 44.8 M | −5% | −39% |
+| Super Smash Bros. Brawl | 30.9 M | 32.2 M | −4% | −16% |
 
 <!-- /games -->
 
-**[See the games, one by one](https://thomashbrnrd.github.io/mako/games.html)**
+*Apple M4, three times the original resolution, 60 frames per second. Energy varies by up to a quarter between runs. [All games](https://thomashbrnrd.github.io/mako/games.html) · [Measurements](https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks) · [Architecture](https://github.com/thomashbrnrd/mako/blob/main/docs/architecture.md)*
 
-## A console menu, on your Mac
+## About the project
 
-Turning on a GameCube or a Wii was simple: a menu, a controller, and you were playing. Mako brings that back on a Mac. Everything is done with the controller, from the sofa. No settings to go through, no files to edit.
+Mako is a personal, open source project under the [MIT license](https://github.com/thomashbrnrd/mako/blob/main/LICENSE). Most of the code is written with AI, under supervision, and checked against Dolphin by automatic tests.
 
-![Mako's menu: a grid of games, with settings, controllers, the time and a quit button below](images/mako-menu.png)
+It relies on [Dolphin](https://dolphin-emu.org) and does not aim to replace it. Thank you to everyone who has contributed to it.
 
-*Shown with made-up games. Yours appear with their own covers.*
+<!-- on GitHub only -->
 
-- **Your games find their place**<br>Mako looks through your games folder, then fetches the covers and logos.
-- **One button to play**<br>The game fills the screen Mako is on, as sharp as that screen: 4K on a 4K TV.
-- **One gesture to come back**<br>Hold the two small middle buttons of the controller for a second, and you are in the menu again.
+## Build from source
 
-## Play with your PS5 controller
-
-The DualSense works over Bluetooth, with nothing to set up. In Fire Emblem: Path of Radiance, the game's own button icons even turn into ✕ ○ □ △. Other common controllers are recognised too, though not all have been tried.
-
-Friends over? Each player presses a button in turn, and that order, from player 1 to player 4, holds in every game.
-
-![The controllers screen: two DualSense controllers, as player 1 and player 2](images/mako-controllers.png)
-
-## How it works
-
-Dolphin translates the console's code while you play, and does it very well. Mako explores another way: translating it beforehand.
-
-1. **Read your disc**<br>You provide a copy of a game you own. Mako finds the program inside, along with its functions.
-2. **Translate it**<br>The game's functions become native Apple silicon code, on your own machine. The result stays there. Until a game is ready, Mako plays it with Dolphin, if you have it.
-3. **Play**<br>Graphics go to Metal, at the resolution you choose. Sound, saves and controllers are handled by Mako.
-
-[How Mako is built, in two drawings](https://github.com/thomashbrnrd/mako/blob/main/docs/architecture.md)
-
-## The technical question: can it beat a JIT?
-
-That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excellent, after years of careful work. Translating ahead of time (AOT) leaves a compiler more time to optimise. So far it often does better, though not in every game.
-
-Each game is measured in its heaviest scene, on an Apple M4, at three times the original resolution. And Dolphin runs far more games, far more completely. [All the measurements](https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks)
-
-## A personal project, and a big thank you to Dolphin
-
-Mako is an experiment, made first of all for myself. It is built largely with AI, under supervision: I set the direction, make the decisions and try the games; the AI writes most of the code. Automatic tests and the comparison with Dolphin act as safeguards.
-
-I have always been a big fan of [Dolphin](https://dolphin-emu.org) and the work of its contributors. Mako checks its pictures and its speed against it, and relies on it for the games it cannot translate yet; it does not aim to replace it. Thank you to everyone who has contributed to it. To play the whole library today, Dolphin is the one to install.
-
-## Try it
-
-**[Install Mako, step by step](https://thomashbrnrd.github.io/mako/install.html)**
-
-To build it yourself on a Mac, with Xcode's command line tools and Homebrew:
+On a Mac, with Xcode's command line tools and Homebrew:
 
 ```
 brew install cmake ninja sdl3 zstd
@@ -72,10 +53,10 @@ launcher/build.sh
 open build/launcher/Mako.app
 ```
 
-More, in French: [the launcher](https://github.com/thomashbrnrd/mako/blob/main/docs/lanceur.md), [building a native game](https://github.com/thomashbrnrd/mako/blob/main/docs/construire.md).
+In French: [the launcher](https://github.com/thomashbrnrd/mako/blob/main/docs/lanceur.md), [building a native game](https://github.com/thomashbrnrd/mako/blob/main/docs/construire.md).
 
-Mako contains no game, and never will: no disc image, no artwork, no translated code. You need your own copy.
+## Legal
 
-Mako's own code is under the [MIT license](https://github.com/thomashbrnrd/mako/blob/main/LICENSE): reuse it freely, and keep the notice.
+Mako contains no game, artwork or translated code. You need your own copies.
 
-An independent project, not affiliated with or endorsed by Nintendo. Game names belong to their owners.
+Not affiliated with or endorsed by Nintendo. Game names belong to their owners.

@@ -1,9 +1,15 @@
 const root = document.documentElement;
+const system = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+function choose(theme) {
+  root.dataset.theme = theme;
+  for (const picture of document.querySelectorAll('picture source')) picture.media = isDark() ? 'all' : 'not all';
+}
 const saved = localStorage.getItem('theme');
-if (saved) root.dataset.theme = saved;
+if (saved) choose(saved);
 document.getElementById('theme').onclick = () => {
-  const dark = getComputedStyle(root).colorScheme === 'dark';
-  localStorage.setItem('theme', root.dataset.theme = dark ? 'light' : 'dark');
+  choose(isDark() ? 'light' : 'dark');
+  localStorage.setItem('theme', root.dataset.theme);
 };
 
 function el(tag, props = {}, ...children) {
