@@ -10,7 +10,7 @@ constexpr RegSet kAll = (RegSet(1) << kRegCount) - 1;
 constexpr RegSet kFprs = RegSet(~0ull) << kPs0;
 
 // A block, with what only the analysis needs.
-struct Node {
+struct alignas(RegSet) Node {
   Block block;
   std::vector<Node*> next;
   std::vector<Step> steps;

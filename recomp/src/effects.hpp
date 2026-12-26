@@ -10,6 +10,8 @@ namespace ppc {
 
 // Set of the guest registers that recompiled functions keep in local variables,
 // one bit each.
+// A struct that holds some says alignas(RegSet): in a std::map, Microsoft's
+// headers pack it otherwise.
 using RegSet = unsigned __int128;
 
 enum Reg : int {

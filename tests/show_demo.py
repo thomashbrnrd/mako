@@ -25,8 +25,8 @@ def main():
     executable, folder = sys.argv[1], Path(sys.argv[2])
     command = [executable, folder / "demo.dol", "--disc", folder / "demo.iso"]
     command += ["--render", "--mute", "--memcard", folder / "card.raw"]
-    log = open(folder / "log.txt", "w+")
-    game = subprocess.Popen(command, stdout=log, stderr=log)
+    with open(folder / "log.txt", "w") as log:
+        game = subprocess.Popen(command, stdout=log, stderr=log)
     try:
         for _ in range(20):  # software rendering starts slowly
             time.sleep(2)
@@ -38,8 +38,7 @@ def main():
         ended = game.poll()
         game.kill()
     picture.save(folder / "screen.png")
-    log.seek(0)
-    print(log.read()[-4000:])
+    print((folder / "log.txt").read_text()[-4000:])
     if ended is not None:
         sys.exit(f"the game stopped by itself: {ended}")
     if missing:

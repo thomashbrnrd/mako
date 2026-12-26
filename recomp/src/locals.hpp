@@ -33,7 +33,7 @@ RegSet singles_after(uint32_t addr, uint32_t w, RegSet singles);
 
 // A stretch of code entered only at its start. The register sets are those on
 // entry.
-struct Block {
+struct alignas(RegSet) Block {
   uint32_t end = 0;
   bool label = false;  // target of a branch
   bool safepoint =
