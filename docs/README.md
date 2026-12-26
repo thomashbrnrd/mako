@@ -10,30 +10,13 @@ Play your GameCube and Wii games on your Mac or PC, the way you remember them: p
 
 <!-- games -->
 
-16 games tried so far as native programs: 4 are playable, and 8 more get into the game. There are still flaws to fix.
-
-| Game | Console | State | How far |
-|---|---|---|---|
-| Fire Emblem: Path of Radiance | GameCube | Playable | Prologue, battles and saves, played with a controller. |
-| Mario Kart Wii | Wii | Playable | With a GameCube controller: a full Grand Prix, battles, up to four players. |
-| Mario Kart: Double Dash!! | GameCube | Playable | Full races, two players on one screen. |
-| Super Smash Bros. Brawl | Wii | Playable | With a GameCube controller: menus and fights. |
-| Asterix & Obelix XXL | GameCube | In game | Reaches the first level. |
-| Fire Emblem: Radiant Dawn | Wii | In game | With a GameCube controller: the prologue map, 3D battles and battle saves. |
-| Gauntlet: Dark Legacy | GameCube | In game | Reaches the first area. |
-| Mario Party 6 | GameCube | In game | A party starts and reaches the board. |
-| Mario Power Tennis | GameCube | In game | A match can be played. |
-| Super Mario Strikers | GameCube | In game | A match can be played; the field stays black for its first seconds. |
-| Super Smash Bros. Melee | GameCube | In game | Fights can be played; the picture is slightly too wide. |
-| Zelda: Twilight Princess | GameCube | In game | Save creation and the opening scenes. |
-| Harry Potter and the Goblet of Fire | GameCube | Menus | Main menu. |
-| Monster Hunter Tri | Wii | Menus | Opening video and title screen. |
-| New Super Mario Bros. Wii | Wii | Menus | First screens; needs a Wii Remote, not emulated yet. |
-| Zelda: Four Swords Adventures | GameCube | Menus | Save creation and the opening story. |
+- **4 games playable**<br>Out of 16 tried as native programs; 8 more get into the game. There are still flaws to fix.
+- **−41% processor energy**<br>For each frame, compared with Dolphin: the average of the 10 games measured.
+- **−14% processor instructions**<br>For each frame too, in the same 10 games.
 
 <!-- /games -->
 
-**[Game by game: what works, and what does not yet](https://thomashbrnrd.github.io/mako/games.html)**
+**[See the games, one by one](https://thomashbrnrd.github.io/mako/games.html)**
 
 ## A console menu, on your Mac
 
@@ -65,27 +48,7 @@ Dolphin translates the console's code while you play, and does it very well. Mak
 
 ## The technical question: can it beat a JIT?
 
-That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excellent, after years of careful work. Translating ahead of time (AOT) leaves a compiler more time to optimise. Here is where it stands, better or worse: −40% means 40% less work for the processor, or 40% less energy, than with Dolphin.
-
-<!-- measures -->
-
-| Mako compared with Dolphin | Instructions per frame | Processor energy per frame |
-|---|---|---|
-| **Average** | <span title="10 games measured">**−14%**</span> | <span title="10 games measured">**−41%**</span> |
-| Fire Emblem: Path of Radiance (map) | <span title="Mako 15.2 M, Dolphin 43.2 M">**−65%**</span> | <span title="Mako 0.7 mJ, Dolphin 5.4 mJ">**−87%**</span> |
-| Mario Kart: Double Dash!! (race) | <span title="Mako 36.7 M, Dolphin 43.6 M">**−16%**</span> | <span title="Mako 5.2 mJ, Dolphin 6.6 mJ">**−21%**</span> |
-| Mario Kart Wii (race) | <span title="Mako 42.7 M, Dolphin 44.8 M">**−5%**</span> | <span title="Mako 6.2 mJ, Dolphin 10.1 mJ">**−39%**</span> |
-| Super Smash Bros. Brawl (fight) | <span title="Mako 32.7 M, Dolphin 30.7 M">+7%</span> | <span title="Mako 4.0 mJ, Dolphin 4.4 mJ">**−9%**</span> |
-| Mario Power Tennis (match) | <span title="Mako 38.0 M, Dolphin 45.3 M">**−16%**</span> | <span title="Mako 7.3 mJ, Dolphin 6.7 mJ">+9%</span> |
-| Super Smash Bros. Melee (fight) | <span title="Mako 23.7 M, Dolphin 26.7 M">**−11%**</span> | <span title="Mako 3.2 mJ, Dolphin 6.0 mJ">**−47%**</span> |
-| Super Mario Strikers (match) | <span title="Mako 30.7 M, Dolphin 34.4 M">**−11%**</span> | <span title="Mako 3.1 mJ, Dolphin 4.7 mJ">**−34%**</span> |
-| Zelda: Four Swords Adventures (story) | <span title="Mako 40.6 M, Dolphin 43.6 M">**−7%**</span> | <span title="Mako 2.2 mJ, Dolphin 6.5 mJ">**−66%**</span> |
-| Zelda: Twilight Princess (scene) | <span title="Mako 63.9 M, Dolphin 65.2 M">**−2%**</span> | <span title="Mako 3.4 mJ, Dolphin 9.4 mJ">**−64%**</span> |
-| Fire Emblem: Radiant Dawn (fight) | <span title="Mako 25.2 M, Dolphin 30.8 M">**−18%**</span> | <span title="Mako 3.0 mJ, Dolphin 5.8 mJ">**−48%**</span> |
-
-Last measured on 26 December 2026. Mako needs fewer instructions in 9 of these 10 games, and less energy in 9.
-
-<!-- /measures -->
+That is what I want to find out. Dolphin's just-in-time compiler (JIT) is excellent, after years of careful work. Translating ahead of time (AOT) leaves a compiler more time to optimise. So far it often does better, though not in every game.
 
 Each game is measured in its heaviest scene, on an Apple M4, at three times the original resolution. And Dolphin runs far more games, far more completely. [All the measurements](https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks)
 

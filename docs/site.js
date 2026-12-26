@@ -24,7 +24,3 @@ function tip(e, text) {
   e.tabIndex = 0;
   return e;
 }
-for (const e of document.querySelectorAll('td [title]')) {
-  tip(e, e.title.replace(', ', '\n'));
-  e.removeAttribute('title');
-}

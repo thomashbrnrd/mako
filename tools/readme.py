@@ -1,71 +1,40 @@
 #!/usr/bin/env python3
-"""Writes the tables of docs/README.md, which is also the site's home page, from docs/games.json.
+"""Writes the overall figures of docs/README.md, which is also the site's home page, from docs/games.json.
 
     python3 tools/readme.py     # after changing docs/games.json by hand; saving a measure does it
 
-Each table sits between <!-- NAME --> and <!-- /NAME --> in the README.
+They sit between <!-- games --> and <!-- /games -->. The figures of each game are on docs/games.html.
 """
 
-import datetime
 import json
 import re
 import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STATES = ["Playable", "In game", "Menus", "Does not start"]
-
-
-def table(*rows):
-    head, *body = ["| " + " | ".join(row) + " |" for row in rows]
-    return "\n".join([head, "|---" * len(rows[0]) + "|", *body])
-
-
-def percent(ratio, details):
-    """How much more or less than Dolphin, as in docs/games.html; the details show under the pointer."""
-    change = round(100 * (ratio - 1))
-    text = f"{change:+}%".replace("-", "−") if change else "0%"
-    return f'<span title="{details}">' + (f"**{text}**" if change < 0 else text) + "</span>"
-
-
-def versus(scene, key, unit):
-    ours, theirs = scene["ours"][key], scene["dolphin"][key]
-    return percent(ours / theirs, f"Mako {ours:.1f} {unit}, Dolphin {theirs:.1f} {unit}")
 
 
 def average(scenes, key):
-    return percent(statistics.mean(s["ours"][key] / s["dolphin"][key] for s in scenes), f"{len(scenes)} games measured")
+    """How much more or less than Dolphin, as in docs/games.html."""
+    change = round(100 * (statistics.mean(s["ours"][key] / s["dolphin"][key] for s in scenes) - 1))
+    return f"{change:+}%".replace("-", "−")
 
 
-def played(games):
+def overall(games):
     count = [g["state"] for g in games].count
-    intro = f"{len(games)} games tried so far as native programs: {count('Playable')} are playable, and {count('In game')} more get into the game. There are still flaws to fix."
-    rows = sorted(games, key=lambda g: (STATES.index(g["state"]), g["name"]))
-    return intro + "\n\n" + table(("Game", "Console", "State", "How far"), *((g["name"], g["console"], g["state"], g["note"]) for g in rows))
-
-
-def measured(games):
-    rows, scenes = [], []
-    for g in games:
-        # The last scene is the heaviest, as in docs/site.js.
-        name, scene = ([(None, None)] + [s for s in g.get("speed", {}).get("values", {}).items() if s[0] != "unlimited"])[-1]
-        if scene:
-            scenes.append(scene)
-            rows.append((f"{g['name']} ({name.replace('-', ' ')})", versus(scene, "instructions_per_frame", "M"), versus(scene, "cpu_mj_per_frame", "mJ")))
-    fewer, lighter = (sum(s["ours"][k] < s["dolphin"][k] for s in scenes) for k in ("instructions_per_frame", "cpu_mj_per_frame"))
-    date = datetime.date.fromisoformat(max(g["speed"]["date"] for g in games if "speed" in g))
-    return (table(("Mako compared with Dolphin", "Instructions per frame", "Processor energy per frame"),
-                  ("**Average**", *(average(scenes, k) for k in ("instructions_per_frame", "cpu_mj_per_frame"))), *rows)
-            + f"\n\nLast measured on {date.day} {date:%B %Y}. Mako needs fewer instructions in {fewer} of these {len(scenes)} games, and less energy in {lighter}.")
+    # The last scene is the heaviest, as in docs/site.js.
+    speeds = [[s for name, s in g["speed"]["values"].items() if name != "unlimited"] for g in games if "speed" in g]
+    scenes = [s[-1] for s in speeds if s]
+    return f"""- **{count('Playable')} games playable**<br>Out of {len(games)} tried as native programs; {count('In game')} more get into the game. There are still flaws to fix.
+- **{average(scenes, 'cpu_mj_per_frame')} processor energy**<br>For each frame, compared with Dolphin: the average of the {len(scenes)} games measured.
+- **{average(scenes, 'instructions_per_frame')} processor instructions**<br>For each frame too, in the same {len(scenes)} games."""
 
 
 def update(root=ROOT):
     games = list(json.loads((root / "docs" / "games.json").read_text()).values())
     readme = root / "docs" / "README.md"
-    text = readme.read_text()
-    for name, content in (("games", played(games)), ("measures", measured(games))):
-        text, found = re.subn(f"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m: f"{m[1]}\n{content}\n\n{m[2]}", text, flags=re.S)
-        assert found == 1, f"README.md: no place for {name}"
+    text, found = re.subn("(<!-- games -->\n).*?(<!-- /games -->)", lambda m: f"{m[1]}\n{overall(games)}\n\n{m[2]}", readme.read_text(), flags=re.S)
+    assert found == 1, "README.md: no place for the figures"
     readme.write_text(text)
 
 

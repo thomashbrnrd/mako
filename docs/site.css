@@ -36,9 +36,9 @@ section{padding:72px 0}
 section ul,section ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px;margin:30px 0 0;padding:0;list-style:none;counter-reset:step;color:var(--soft)}
 section li strong{display:block;margin-bottom:6px;font-size:19px;color:var(--ink)}
 section li br{display:none}
+section ul+p{margin-top:24px}
 ol li strong::before{counter-increment:step;content:counter(step) ". "}
 p>strong>a{display:inline-block;margin-top:14px;padding:12px 24px;border-radius:99px;background:var(--accent);color:var(--on);text-decoration:none}
-section table{display:block;overflow-x:auto}
 pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:15px}
 section img{display:block;width:100%;height:auto;margin:28px 0 12px;border:1px solid var(--line);border-radius:22px}
 .table{overflow-x:auto}
@@ -72,8 +72,7 @@ nav a{margin-right:18px}
 .text li{max-width:62ch;margin:0 0 10px}
 .text ol li strong::before{content:none}
 [data-tip]{position:relative;cursor:help}
-[data-tip] strong{color:var(--accent)}
 [data-tip]:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:2;right:0;bottom:calc(100% + 6px);padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;line-height:1.45;white-space:pre;pointer-events:none}
-@media(min-width:1000px){.table,section table{overflow:visible}}
+@media(min-width:1000px){.table{overflow:visible}}
 /* A table that scrolls would cut its tooltips */
 @media(max-width:999px){[data-tip]:is(:hover,:focus)::after{position:fixed;inset:auto 16px 16px;text-align:center}}
