@@ -9,7 +9,6 @@ on:
       - CMakeLists.txt
       - ppc/**
       - recomp/**
-      - ruff.toml
       - runtime/**
       - tests/**
       - tools/**

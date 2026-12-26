@@ -1,10 +1,1 @@
 BasedOnStyle: Google
-ColumnLimit: 130
-DerivePointerAlignment: false
-AlignEscapedNewlines: DontAlign
-AllowShortBlocksOnASingleLine: Always
-AllowShortCaseLabelsOnASingleLine: true
-AllowShortIfStatementsOnASingleLine: AllIfsAndElse
-IncludeBlocks: Preserve
-AlignTrailingComments:
-  Kind: Leave
