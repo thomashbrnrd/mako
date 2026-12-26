@@ -49,4 +49,6 @@ Branche `embedded-compiler`, dossier `compiler/`. `mako-cc FICHIERS JEU SORTIE` 
 - **Linux et Windows** : `.github/workflows/compiler.yml` construit `mako-cc` sur les trois systèmes et lui fait compiler le programme que Dolphin a exécuté : 3 552 bonnes réponses partout. LLVM y prend 40 min la première
   fois, puis il est gardé en réserve. Ce programme n'a ni threads ni image : **aucun vrai jeu** n'a encore été compilé et joué sur PC (le C de Double Dash y compile, sans fonction manquante).
 
+**Fusion** (décidé avec l'utilisateur le 2026-12-26) : avec les écrans « Install » de Mako (branche `install-game`), pas avant, pour ne reconstruire les jeux qu'une fois.
+
 Reste à faire : signer la bibliothèque produite selon ce que macOS exige d'une app distribuée (`lld` la signe déjà pour cette machine), refaire la bibliothèque quand le moteur change, puis « Installer ce jeu » dans Mako.
