@@ -2,7 +2,7 @@
 name: Engine
 on:
   push:
-    branches: [main, linux]
+    branches: [main]
     paths: &files
       - .clang-format
       - .github/workflows/engine.yml
