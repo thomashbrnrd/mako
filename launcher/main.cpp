@@ -154,6 +154,12 @@ static fs::path native_game(const std::string& id) {
 // What installs games, and the engine that plays them all: made by installer.sh, downloaded for the first game installed.
 static fs::path installer(const char* file) { return data / "Installer" / file; }
 
+// Downloaded by this version of Mako. Made by hand, to try them, they are kept.
+static bool installer_is_current() {
+  const std::string by = read_file(installer("mako"));
+  return fs::exists(installer("version")) && (by.empty() || by == version);
+}
+
 // The code of a game that Mako installed, for this very engine.
 static fs::path installed_game(const std::string& id) {
   std::string version = read_file(installer("version"));
@@ -204,12 +210,15 @@ static bool share_save(const std::string& id, Saves::Side keep = Saves::Side::No
 static bool took_over, crashed;
 static std::string last_game;
 
+static void renew_installed();
+
 static void reload(bool folder_added = false) {
   std::thread([folders = folders, folder_added] {
     auto found = scan(folders);
     shell::on_main([found = std::move(found), folder_added] {
       games = found;
       send_games();
+      renew_installed();
       if (!last_game.empty()) share_save(last_game);
       if (crashed) send("stopped:" + json(last_game));
       last_game.clear(), crashed = false;
@@ -661,9 +670,13 @@ static struct {
 
 static fs::path workshop() { return data / "Installing"; }
 
+static bool plays_already(const std::string& id) { return games.contains(id) && is_installed(id, games[id]); }
+
+// Not those that still play while the engine is renewed.
 static void send_installs() {
   std::string list;
-  for (const auto& id : installs.games) list += id + ":" + std::to_string(id == installs.games[0] ? installs.percent : 0) + ",";
+  for (const auto& id : installs.games)
+    if (!plays_already(id)) list += id + ":" + std::to_string(id == installs.games[0] ? installs.percent : 0) + ",";
   send("installs:{" + list + "}");
 }
 
@@ -712,6 +725,7 @@ static void end_install(bool done) {
     fs::rename(workshop() / "game.dylib", installed_game(id), error);
     done = !error;
   }
+  if (!done && plays_already(id)) return cancel_install(id);  // with the engine it has: another time
   if (!done) not_installed.push_back(id);
   cancel_install(id);
   send_games();
@@ -752,9 +766,12 @@ static void next_install_step() {
   std::error_code error;
   if (installs.step == installs.Unpacking) {
     if (!fs::exists(workshop() / "installer" / "version")) return end_install(false);
+    std::ofstream(workshop() / "installer" / "mako") << version;
     fs::remove_all(data / "Installer", error);
     fs::rename(workshop() / "installer", data / "Installer", error);
     if (error) return end_install(false);
+    send_games();  // another engine: what was installed is to install again
+    send_installs();
   }
   if (installs.step == installs.Translating) {
     installs.size = 0;
@@ -768,11 +785,24 @@ static void next_install_step() {
     const auto game = games.find(installs.games[0]);
     if (game == games.end()) return;  // the folders are being read
     fs::create_directories(code);
-    if (!fs::exists(installer("version")))
+    if (!installer_is_current())
       download_installer();
+    else if (plays_already(installs.games[0]))
+      cancel_install(installs.games[0]);  // the same engine after all
     else if (!run_step(installs.Translating, {installer("ppcrecomp").string(), "emit", game->second.disc.string(), code}))
       end_install(false);
   }
+}
+
+// After an update of Mako: its engine comes too, and the games installed for another one are installed again.
+static void renew_installed() {
+  std::error_code error;
+  for (const auto& entry : fs::directory_iterator(data / "Installed", error)) {
+    const std::string id = entry.path().filename().string().substr(0, 6);
+    if (!games.contains(id) || std::ranges::find(installs.games, id) != installs.games.end()) continue;
+    if (can_install(id, games[id]) || (plays_already(id) && !installer_is_current())) installs.games.push_back(id);
+  }
+  send_installs();
 }
 
 static void tend_installs() {

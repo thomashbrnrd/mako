@@ -52,7 +52,9 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   - Essayé avec le paquet de GitHub (24 Mo, 2026-12-26) : Double Dash (43 s, machine chargée) et Path of Radiance (34 s) s'installent et démarrent, sans Dolphin ; aucune partie jouée. Sur GitHub, LLVM
     prend 40 min la première fois, puis vient du cache : 8 min en tout.
   - Mesuré sur M4 : Double Dash en 30 s environ, menu fluide pendant ce temps (99 % des images en 19 ms ou moins) ; une priorité réduite n'apporte rien et double presque la durée.
-  - Reste : renouveler `Installer/` quand Mako change de version (aujourd'hui, le premier téléchargé reste) ; les jeux Wii (modules) ; désinstaller ; Windows.
+  - **Renouvelé après chaque mise à jour de Mako** (`renew_installed`) : `Installer/mako` dit quelle version l'a téléchargé. Le nouveau paquet arrive en silence, les jeux installés restent jouables ;
+    ils ne se réinstallent, tout seuls, que si le moteur a changé (`version`). Sans réseau, l'ancien moteur reste, et Mako réessaie au lancement suivant. Fait par `installer.sh`, sans ce fichier, il est gardé.
+  - Reste : les jeux Wii (modules) ; désinstaller ; Windows.
 - **Moteur** (un éclair sur la vignette d'un jeu natif ; un badge « Native » sur son écran ; rien pour les autres) : natif si `~/Library/Application Support/Mako/Native/<ID>/` contient `game.dylib` ou `game` (un programme) et un disque qu'il sait lire
   (`disc`, sinon celui de la bibliothèque) ; sinon Dolphin. `register_native.py` y met des liens pour les jeux « Playable » de `docs/games.json` :
   à relancer quand un état change. Le lanceur ne dit pas au joueur quel moteur tourne.
