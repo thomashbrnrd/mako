@@ -49,11 +49,11 @@ cp "$root/LICENSE" "$3/Licenses/Mako.txt"
 if [ -n "$VCPKG_ROOT" ]; then
   cp "$VCPKG_ROOT/installed/$triplet/share/zstd/copyright" "$3/Licenses/zstd.txt"
   # Aurora downloads these already built, without their licenses.
-  curl -sfL https://raw.githubusercontent.com/encounter/dawn/HEAD/LICENSE -o "$3/Licenses/dawn-LICENSE"
-  curl -sfL https://raw.githubusercontent.com/encounter/nod/HEAD/LICENSE-MIT -o "$3/Licenses/nod-LICENSE-MIT"
+  curl -sfL --retry 5 --retry-all-errors https://raw.githubusercontent.com/encounter/dawn/HEAD/LICENSE -o "$3/Licenses/dawn-LICENSE"
+  curl -sfL --retry 5 --retry-all-errors https://raw.githubusercontent.com/encounter/nod/HEAD/LICENSE-MIT -o "$3/Licenses/nod-LICENSE-MIT"
   if [ -n "$exe" ]; then
-    curl -sfL https://raw.githubusercontent.com/libsdl-org/SDL/HEAD/LICENSE.txt -o "$3/Licenses/SDL3-LICENSE.txt"
-    curl -sfL https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/HEAD/LICENSE.TXT -o "$3/Licenses/dxcompiler-LICENSE.TXT"
+    curl -sfL --retry 5 --retry-all-errors https://raw.githubusercontent.com/libsdl-org/SDL/HEAD/LICENSE.txt -o "$3/Licenses/SDL3-LICENSE.txt"
+    curl -sfL --retry 5 --retry-all-errors https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/HEAD/LICENSE.TXT -o "$3/Licenses/dxcompiler-LICENSE.TXT"
   fi
 fi
 # A game goes with what translated and compiled it: another version, and it is to install again.

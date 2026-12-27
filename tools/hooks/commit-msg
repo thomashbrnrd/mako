@@ -1,0 +1,10 @@
+#!/bin/sh
+# A conventional commit with its gitmoji. In use after: git config core.hooksPath tools/hooks
+head -n 1 "$1" | grep -qE '^(Merge|Revert|Reapply|fixup!|squash!) ' && exit 0
+head -n 1 "$1" | LC_ALL=C grep -qE '^(feat|fix|perf|docs|style|refactor|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^ -~]+ .' && exit 0
+cat >&2 <<'HELP'
+Write the commit as "type(scope): <emoji> What changes", with the emoji of https://gitmoji.dev, for instance:
+  feat(mako): ✨ …    fix(mako): 🐛 …    perf(engine): ⚡️ …    docs: 📝 …    refactor: ♻️ …
+  test: ✅ …          ci: 👷 …           build: 📦️ …           style: 🎨 …   chore: 🔧 …
+HELP
+exit 1

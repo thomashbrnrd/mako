@@ -99,12 +99,13 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 
 ## Versions (macOS et Windows, 2026-12-25)
 
-- **Fabrication** : `.github/workflows/mako.yml`, à chaque push qui touche le lanceur : `launcher/release.sh` sur un Mac et un Windows de GitHub (bibliothèques
-  par vcpkg, faites pour macOS 15), puis `launcher/windows/try.mjs` essaie Mako sur Windows : il installe et joue un mini-disque à nous.
-- **Commits conventionnels et semver** : `feat(mako): …` donne 0.X.0, `fix(mako): …` donne 0.0.X (`launcher/cliff.toml`) ; le texte du commit, en anglais, devient
-  la note de version. Seuls comptent les commits qui touchent le lanceur ou le moteur (`runtime/`, `ppc/`, `recomp/`, `compiler/`).
-- **Publier** (seulement quand l'utilisateur le demande) : `gh workflow run mako.yml -f publish=true`. Rien n'est publié si l'essai Windows échoue. Les noms
-  `Mako-Mac.dmg` et `Mako-Windows.zip` ne changent pas : `docs/install.md` y pointe.
+- **Fabrication** : `.github/workflows/mako.yml` : `launcher/release.sh` sur un Mac et un Windows de GitHub (bibliothèques par vcpkg, faites pour macOS 15), puis
+  `launcher/windows/try.mjs` essaie Mako sur Windows : il installe et joue un mini-disque à nous.
+- **Publication** (demande de l'utilisateur, 2026-12-27) : un push sur `main` qui contient un `feat`, un `fix` ou un `perf` publie une version, en 9 min environ ; les autres ne construisent rien. Des push rapprochés
+  peuvent n'en faire qu'une, qui contient tout. Rien n'est publié si une étape échoue : `gh workflow run mako.yml` la relance. Sur une autre branche
+  (`--ref <branche>`), cette commande essaie sans publier. Les noms `Mako-Mac.dmg` et `Mako-Windows.zip` ne changent pas : `docs/install.md` y pointe.
+- **Commits conventionnels, gitmoji et semver** : `feat(mako): ✨ …` donne 0.X.0, `fix(mako): 🐛 …` et `perf(engine): ⚡️ …` donnent 0.0.X, le reste (`docs: 📝 …`) rien (`launcher/cliff.toml`) ; le texte du
+  commit, en anglais, devient la note de version. `tools/hooks/commit-msg` refuse les autres.
 - **Mises à jour** (demande de l'utilisateur, 2026-12-26 : en un clic, jamais sans l'accord du joueur) : à l'ouverture, Mako lit `releases.atom` sur GitHub (pas l'API,
   limitée en nombre d'appels) ; une version plus récente fait apparaître un bouton rond près de « Quitter ». « Update » télécharge le fichier du site, remplace Mako là où il
   est et le rouvre (`start_update`, `shell::place_update`), en 5 s environ sur Mac. Sans réseau, rien ne s'affiche ; en cas d'échec, l'ancien reste et le site est proposé.
@@ -112,7 +113,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   pas se mettre à jour. Pour essayer : `MAKO_PRETEND=0.0.1` fait croire à une vieille version ; Mako devient alors vraiment celui qui est publié.
 - **Changelog** (demande de l'utilisateur, 2026-12-26 : tenu automatiquement) : `docs/changelog.html` affiche les notes des versions publiées sur GitHub, seule source ;
   publier reconstruit le site. Corriger une ancienne note : `gh release edit`, puis `gh api -X POST repos/thomashbrnrd/mako/pages/builds`. Écrire chaque `feat` et `fix`
-  pour un joueur : ce qu'il voit, sans mot technique ; le reste en `refactor`, `test` ou `docs`. Relire les notes avant de publier (fichier `notes` de l'essai GitHub).
+  pour un joueur : ce qu'il voit, sans mot technique ; le reste (`refactor`, `test`, `docs`…) n'y paraît pas.
 - **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
 - L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.
 - Ni signature Apple ni signature Windows : les deux systèmes avertissent à la première ouverture.

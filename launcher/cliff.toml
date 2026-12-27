@@ -1,4 +1,4 @@
-# git-cliff: the next version and its notes, from the conventional commits that touch the launcher or the engine.
+# git-cliff: the next version and its notes, from the conventional commits.
 [bump]
 features_always_bump_minor = true
 breaking_always_bump_major = false # until 1.0
@@ -16,10 +16,11 @@ trim = true
 [git]
 conventional_commits = true
 filter_unconventional = true
+commit_preprocessors = [{ pattern = '^([a-z]+(\([^)]*\))?!?: )[^\x00-\x7F]+ +', replace = "${1}" }] # the headings have the emoji
 tag_pattern = "^v[0-9]"
 commit_parsers = [
-  { message = "^feat", group = "<!-- 0 -->New" },
-  { message = "^fix", group = "<!-- 1 -->Fixed" },
-  { message = "^perf", group = "<!-- 2 -->Faster" },
+  { message = "^feat", group = "<!-- 0 -->✨ New" },
+  { message = "^fix", group = "<!-- 1 -->🐛 Fixed" },
+  { message = "^perf", group = "<!-- 2 -->⚡️ Faster" },
   { message = ".*", skip = true },
 ]

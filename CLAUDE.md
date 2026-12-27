@@ -23,7 +23,10 @@ la page de son sujet.
   bannières de Dolphin, et nomment l'app construite chez lui à partir de son disque (nom et icône de jeu dans
   `/Applications/GameCube`) ; rien n'est distribué.
 - **Aucun code recompilé ni asset distribué** : la traduction se fait chez le joueur, à partir de son disque.
-- **Versions** : construites et publiées par GitHub Actions, jamais depuis un Mac (`.github/workflows/mako.yml`, « publish »), et seulement quand l'utilisateur le demande.
+- **Versions** : construites et publiées par GitHub Actions, jamais depuis un Mac (`.github/workflows/mako.yml`) : **un push sur `main` qui contient un `feat`, un `fix` ou un `perf` publie une version** (demande de l'utilisateur, 2026-12-27). Ne pousser que ce qui est
+  vérifié ; un essai se pousse sur une autre branche.
+- **Commits** : conventionnels, avec leur [gitmoji](https://gitmoji.dev), en anglais : `feat(mako): ✨ …`, `fix(mako): 🐛 …`, `docs: 📝 …` (demande de l'utilisateur, 2026-12-27). Vérifié par
+  `tools/hooks/commit-msg` ; après un nouveau clone : `git config core.hooksPath tools/hooks`.
 - Dépôt distant **public** : <https://github.com/thomashbrnrd/mako>. Commits et push réguliers, à chaque étape validée.
 - `launcher/` a sa propre discussion (`docs/lanceur.md`) : ne pas y toucher ailleurs.
 

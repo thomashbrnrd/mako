@@ -1,10 +1,11 @@
-# Mako for macOS and Windows: built at each push that touches it, and tried on Windows with a disc of ours.
-# Run by hand with "publish", it also publishes the next version, found from the conventional commits (launcher/cliff.toml).
+# Mako for macOS and Windows: built and tried on Windows with a disc of ours. Each push to main with a feat, fix or perf commit publishes
+# the next version (launcher/cliff.toml). Run by hand on another branch, it only tries; on main, it publishes again after a failure.
 name: Mako
 on:
   push:
-    branches: [main, mako-windows]
-    paths: &files
+    branches: [main]
+  pull_request:
+    paths:
       - .github/workflows/mako.yml
       - compiler/**
       - docs/games.json
@@ -15,15 +16,11 @@ on:
       - runtime/banner.*
       - runtime/dvd.hpp
       - runtime/exi.*
-  pull_request:
-    paths: *files
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the next version
-        type: boolean
 permissions:
   contents: read
+concurrency:  # one version at a time; of the pushes that wait, only the last is built, with the commits of the others
+  group: mako-${{ github.ref }}
 
 jobs:
   version:
@@ -36,11 +33,11 @@ jobs:
           fetch-depth: 0
       - id: next
         run: |
-          cliff() { npx --yes git-cliff@2 --config launcher/cliff.toml --include-path 'launcher/**' --include-path 'runtime/**' --include-path 'ppc/**' --include-path 'recomp/**' --include-path 'compiler/**' "$@"; }
+          cliff() { npx --yes git-cliff@2 --config launcher/cliff.toml "$@"; }
           last=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
-          next=$(cliff --unreleased --bumped-version)  # without it, a tag on a commit that leaves these folders as they were is not seen
-          if [ "${{ inputs.publish }}" = true ]; then
-            [ "$next" != "$last" ] || { echo "::error::Nothing to publish since $last"; exit 1; }
+          next=$(cliff --unreleased --bumped-version)
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            [ "$next" != "$last" ] || { echo "Nothing for players since $last"; exit 0; }  # without a version, the other jobs are skipped
             echo "version=${next#v}" >> "$GITHUB_OUTPUT"
           else
             echo "version=${next#v}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
@@ -51,9 +48,11 @@ jobs:
         with:
           name: notes
           path: notes.md
+          if-no-files-found: ignore
 
   build:
     needs: version
+    if: needs.version.outputs.version
     strategy:
       fail-fast: false
       matrix:
@@ -90,6 +89,8 @@ jobs:
           path: build/launcher/Mako-*.*
 
   installer:  # what Mako downloads to install games: our compiler, the recompiler and the engine
+    needs: version
+    if: needs.version.outputs.version
     strategy:
       fail-fast: false
       matrix:
@@ -176,7 +177,7 @@ jobs:
       - timeout-minutes: 8
         run: |
           7z x -bso0 files/Mako-*[0-9a-f].zip && python tests/demo_disc.py demo
-          curl -sfL https://files.pythonhosted.org/packages/source/v/vgamepad/vgamepad-0.2.0.tar.gz | tar xz
+          curl -sfL --retry 5 --retry-all-errors https://files.pythonhosted.org/packages/source/v/vgamepad/vgamepad-0.2.0.tar.gz | tar xz
           MSYS_NO_PATHCONV=1 msiexec.exe /i 'vgamepad-0.2.0\vgamepad\win\vigem\install\x64\ViGEmBusSetup_x64.msi' /quiet /norestart
           export PYTHONPATH="$(cygpath -w "$PWD/vgamepad-0.2.0")" PPC_ALLOW_CPU_ADAPTER=1  # GitHub has no graphics card
           export MAKO_INSTALLER="$(cygpath -m "$PWD/files/Mako-Installer-Windows.zip")"
@@ -188,7 +189,7 @@ jobs:
           path: pictures
 
   publish:
-    if: inputs.publish
+    if: github.ref == 'refs/heads/main'
     needs: [version, build, installer, try]
     runs-on: ubuntu-latest
     permissions:
