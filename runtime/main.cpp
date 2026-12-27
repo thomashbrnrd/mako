@@ -524,7 +524,7 @@ int main(int argc, char** argv) {
   [[maybe_unused]] const char* icon_path = nullptr;
   const char* memcard_path = nullptr;
   const char* nand_path = nullptr;
-  std::vector<const char*> modules;
+  std::vector<std::string> modules;
 #ifdef PPC_RENDER
   double speed = 1;
   RenderOptions render;
@@ -856,9 +856,8 @@ int main(int argc, char** argv) {
   s->pc = dol->entry;
 
   if (interp) {
-    for (const char* module : modules)
-      if (!dol->add_module(g_run.hw->dvd().disc(), module, &error))
-        return fail(app, error);
+    if (!dol->add_modules(g_run.hw->dvd().disc(), modules, &error))
+      return fail(app, error);
     g_run.wait_loops = ppc::analyze(*dol).wait_loops;
     bool after_rfi = false;
     uint32_t from = 0;

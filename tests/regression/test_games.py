@@ -14,7 +14,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from games import ENGINE, GAMES, paths, player
+from games import ENGINE, paths, player
 
 # Per game: a run that reaches sound (presses, hardware accesses, first second to check).
 SOUND = {
@@ -84,16 +84,10 @@ class GameTests:
         _, command = game(self.game_id)
         iso, dol, _, _ = paths(self.game_id)
         with tempfile.TemporaryDirectory() as tmp:
-            modules = [
-                a
-                for m in GAMES[self.game_id].get("modules", [])
-                for a in ("--module", m)
-            ]
             interpreted = run(
                 [ENGINE / "runtime" / "ppcrun", dol, "--disc", iso],
                 "--max-mmio",
                 str(TRACE_MMIO),
-                *modules,
                 tmp=tmp,
             )
             native = run(

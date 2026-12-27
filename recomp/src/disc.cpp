@@ -76,8 +76,13 @@ bool Disc::open(const std::string& path, std::string* error) {
   uint8_t h[0x62] = {};
   read_at(fd_, 0, h, sizeof h);
   if (!std::memcmp(h, "RVZ\1", 4)) return open_rvz(error);
-  if (be32(h + 0x18) != kWiiMagic) return true;
-  if (!h[0x60] || !h[0x61]) {  // no hashes, not enciphered
+  if (!std::memcmp(h, "PK\3\4", 4)) {
+    *error = "this is a zip archive: unpack it first";
+    return false;
+  }
+  const bool wbfs = !std::memcmp(h, "WBFS", 4);  // holds the disc as it is
+  if (be32(h + 0x18) != kWiiMagic && !wbfs) return true;
+  if (wbfs || !h[0x60] || !h[0x61]) {  // no hashes, not enciphered
     *error = "this Wii image is enciphered: convert it to RVZ with Dolphin";
     return false;
   }

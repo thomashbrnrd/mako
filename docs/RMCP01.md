@@ -19,12 +19,10 @@ Le disque (WBFS) est d'abord converti en RVZ par Dolphin (clic droit, « Convert
 code ne contient ni ne demande de clé. Le résultat va dans `build/discs/RMCP01.rvz`.
 
 L'essentiel du code est dans un module, `rel/StaticR.rel`, que le jeu charge toujours au même endroit. Il est lié et
-recompilé avec le reste :
+recompilé avec le reste ; son adresse est connue du recompilateur (`kModules`, `recomp/src/dol.cpp`), pour cette révision du disque :
 
 ```
-M=rel/StaticR.rel@805102E0,809BD6E0      # où le jeu le charge, et sa bss
-build/cmake/recomp/ppcrecomp emit build/discs/RMCP01.rvz build/gen-rmc --module $M
-cmake --build build/cmake-rmc
+python3 tools/rebuild.py RMCP01
 python3 tools/drive.py tests/routes/RMCP01/race.txt
 ```
 

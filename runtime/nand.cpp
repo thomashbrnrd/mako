@@ -79,7 +79,9 @@ bool Nand::read(const std::string& path, std::vector<uint8_t>* out) const {
 
 // Through a second file: a stop midway leaves the save as it was.
 bool Nand::write(const std::string& path, const std::vector<uint8_t>& data) {
-  const fs::path to = host(path), part = to.string() + ".part";
+  const fs::path to = host(path);
+  fs::path part = to;
+  part += ".part";
   {
     std::ofstream out(part, std::ios::binary);
     if (!out.write(reinterpret_cast<const char*>(data.data()),

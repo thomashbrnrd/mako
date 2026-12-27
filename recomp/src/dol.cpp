@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iterator>
 
@@ -13,6 +14,18 @@ uint32_t be32(const std::vector<uint8_t>& d, size_t off) {
   return (uint32_t(d[off]) << 24) | (uint32_t(d[off + 1]) << 16) |
          (uint32_t(d[off + 2]) << 8) | uint32_t(d[off + 3]);
 }
+
+// Large modules always loaded at the same place, where the game's own code
+// mostly is. Another revision of the disc has other addresses.
+struct KnownModule {
+  const char* id;
+  uint8_t revision;
+  const char* where;
+};
+constexpr KnownModule kModules[] = {
+    {"RMCP01", 0, "rel/StaticR.rel@805102E0,809BD6E0"},
+    {"RSBE01", 2, "module/sora_melee.rel@8070A940,80B84DC0"},
+};
 
 }  // namespace
 
@@ -68,7 +81,23 @@ std::optional<Dol> Dol::parse(const std::vector<uint8_t>& data,
   dol.bss_address = be32(data, 0xD8);
   dol.bss_size = be32(data, 0xDC);
   dol.entry = be32(data, 0xE0);
+  if (!dol.is_text(dol.entry)) {
+    *error = "neither a GameCube or Wii disc nor a DOL";
+    return std::nullopt;
+  }
   return dol;
+}
+
+bool Dol::add_modules(const Disc& disc, std::vector<std::string> modules,
+                      std::string* error) {
+  uint8_t head[8];  // game ID, disc number, revision
+  if (modules.empty() && disc.read(0, head, sizeof head))
+    for (const KnownModule& m : kModules)
+      if (!std::memcmp(head, m.id, 6) && head[7] == m.revision)
+        modules.push_back(m.where);
+  return std::all_of(modules.begin(), modules.end(), [&](const auto& where) {
+    return add_module(disc, where, error);
+  });
 }
 
 // A module: a header, sections whose offsets are from its start (bit 0: code),

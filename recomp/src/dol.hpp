@@ -33,16 +33,21 @@ struct Dol {
   static std::optional<Dol> parse(const std::vector<uint8_t>& data,
                                   std::string* error);
 
-  // Adds a relocatable module (.rel) of the disc, linked where the game loads
-  // it: "path@base,bss", both in hexadecimal. Games that load at a fixed place
-  // get it recompiled with the rest.
-  bool add_module(const Disc& disc, const std::string& where,
-                  std::string* error);
+  // Adds relocatable modules (.rel) of the disc, linked where the game loads
+  // them: "path@base,bss", both in hexadecimal. Games that load at a fixed
+  // place get them recompiled with the rest. Without any, those known for this
+  // disc.
+  bool add_modules(const Disc& disc, std::vector<std::string> modules,
+                   std::string* error);
 
   const Section* section_at(uint32_t addr) const;
   bool is_text(uint32_t addr) const;
   // Big-endian word at a guest address; nullopt outside any loaded section.
   std::optional<uint32_t> read32(uint32_t addr) const;
+
+ private:
+  bool add_module(const Disc& disc, const std::string& where,
+                  std::string* error);
 };
 
 }  // namespace ppc

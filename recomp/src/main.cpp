@@ -21,7 +21,8 @@ int usage() {
       stderr,
       "usage (a disc image does for file.dol; with one, any command may end "
       "with --module PATH@BASE,BSS,\n"
-      "for each .rel module and the addresses where the game loads it, and "
+      "for each .rel module and the addresses where the game loads it (those "
+      "of some games are known), and "
       "--loaded DIR, for the code that the runtime\n"
       "saw the game load, kept in DIR):\n"
       "       ppcrecomp opcodes <file.dol>              opcode histogram of "
@@ -174,17 +175,18 @@ int main(int argc, char** argv) {
   auto dol = ppc::Dol::load(argv[2], &error);
   bool linked = dol.has_value();
   const char* loaded = "";
-  for (; linked && argc > 4 && !std::strncmp(argv[argc - 2], "--", 2);
-       argc -= 2) {
-    if (!std::strcmp(argv[argc - 2], "--loaded")) {
+  std::vector<std::string> modules;
+  for (; argc > 4 && !std::strncmp(argv[argc - 2], "--", 2); argc -= 2) {
+    if (!std::strcmp(argv[argc - 2], "--loaded"))
       loaded = argv[argc - 1];
-      continue;
-    }
-    if (std::strcmp(argv[argc - 2], "--module")) return usage();
-    ppc::Disc disc;
-    linked = disc.open(argv[2], &error) &&
-             dol->add_module(disc, argv[argc - 1], &error);
+    else if (!std::strcmp(argv[argc - 2], "--module"))
+      modules.push_back(argv[argc - 1]);
+    else
+      return usage();
   }
+  if (ppc::Disc disc; linked)
+    linked =
+        disc.open(argv[2], &error) && dol->add_modules(disc, modules, &error);
   if (!linked) {
     std::fprintf(stderr, "error: %s\n", error.c_str());
     return 1;

@@ -28,6 +28,8 @@ conversion des données de la console est la même.
 
 ## Reste à faire
 1. **Un vrai jeu sur un vrai PC**, Windows puis Linux, avec le disque du joueur : image, son, manette, sauvegarde ; même journal que sur le Mac.
+   Ce que le moteur demande à Windows (relevé sur GitHub, 2026-12-27) : `MSVCP140`, `MSVCP140_ATOMIC_WAIT`, `VCRUNTIME140` et `VCRUNTIME140_1`, absentes d'un PC neuf, donc à
+   livrer à côté de lui (Visual Studio les fournit pour cela) ; le reste vient avec Windows 10 ou est déjà copié par la construction.
 2. **Réglages en jeu** : la barre de menus est propre au Mac ; ailleurs, options de la ligne de commande et `settings.ini`, en attendant Mako.
 3. **Outils** : `tools/games.py`, `drive.py` et les bancs supposent encore un Mac.
 4. **Performances face à Dolphin, sur le même PC** : tout a été mesuré sur M4, et x86-64 a 16 registres généraux contre 31.

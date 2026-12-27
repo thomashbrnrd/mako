@@ -57,7 +57,7 @@ colonne « Written for this game » de la page. **12 jeux sur 16 tournent sans r
 | Jeu | Propre au jeu | Sans cela |
 |---|---|---|
 | Path of Radiance | icônes PlayStation (9 lignes) | icônes GameCube d'origine |
-| Mario Kart Wii, Brawl | adresse du second programme (`tools/games.py`) | il passe dans l'interpréteur, plus lent |
+| Mario Kart Wii, Brawl | adresse du second programme (`recomp/src/dol.cpp`) | il passe dans l'interpréteur, plus lent |
 
 - **Profil de vitesse** (PGO, `tools/record_profile.py`) : Path of Radiance, Double Dash, Mario Kart Wii, Brawl, Radiant Dawn, Mario Power Tennis. Facultatif.
 - **Modules chargés en cours de partie** (Twilight Princess 623, Mario Party 6 131, Brawl 125) : interprétés la première fois, appris, puis traduits à la

@@ -4,7 +4,7 @@
     python3 tools/genericity.py [--save]     # --save: docs/games.json, shown by docs/games.html
 
 Game-specific lines are those of the table entries and tests that name a game (its ID, or the first three letters) in
-the sources, and the module addresses of tools/games.py, over all the lines of the recompiler and the runtime.
+the sources, over all the lines of the recompiler and the runtime.
 The share of code translated is left out on purpose: some discs keep data among their code (27 % for Mario Power Tennis).
 """
 
@@ -13,7 +13,7 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from games import GAMES, ROOT, discs, save_result
+from games import ENGINE, GAMES, ROOT, discs, save_result
 
 SOURCES = [
     p
@@ -21,8 +21,8 @@ SOURCES = [
     for p in sorted((ROOT / d).iterdir())
     if p.suffix in (".c", ".cpp", ".h", ".hpp", ".mm")
 ]
-KINDS = {"glyphs.cpp": "button icons"}
-RECOMPILER = ROOT / "build/cmake/recomp/ppcrecomp"
+KINDS = {"glyphs.cpp": "button icons", "dol.cpp": "module address"}
+RECOMPILER = ENGINE / "recomp/ppcrecomp"
 
 
 def entry_lines(lines, first):
@@ -45,8 +45,6 @@ def specific(game, sources):
             if name.search(line):
                 kind = KINDS.get(path.name, path.name)
                 found[kind] = found.get(kind, 0) + entry_lines(lines, i)
-    if modules := GAMES.get(game, {}).get("modules"):
-        found["module address"] = len(modules)
     return found
 
 
@@ -68,7 +66,7 @@ def measure(game, disc, sources):
         "interpreted_modules": len(
             re.findall(r"\.rel$", files, re.MULTILINE | re.IGNORECASE)
         )
-        - lines.get("module address", 0),
+        - ("module address" in lines),
         "speed_profile": (ROOT / "build/profiles" / f"{game}.profdata").exists(),
     }
 
