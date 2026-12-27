@@ -399,7 +399,7 @@ démarrage, listes AX en mots de 16 bits, et dans le recompilateur l'adresse de 
 ## Premier jeu Wii : Mario Kart Wii (RMCP01), commencé le 2026-12-25
 **Le jeu se joue** : courses jusqu'à l'arrivée, deux joueurs, batailles (image, son, manette GameCube). L'utilisateur a demandé de ne pas s'arrêter tant que le jeu ne tourne pas
 correctement. Notes, commandes de construction, pièges et défauts connus : **`docs/RMCP01.md`** ; état de la Wii :
-`docs/wii.md`. Disque converti en RVZ par Dolphin dans `build/discs/RMCP01.rvz` (déjà déchiffré : aucune clé chez nous),
+`docs/wii.md`. Disque converti en RVZ par Dolphin dans `~/roms/wii/RMCP01.rvz` (comme ceux de Radiant Dawn et Monster Hunter Tri ; liens dans `build/discs/`) (déjà déchiffré : aucune clé chez nous),
 build `build/cmake-rmc`, code généré dans `build/gen-rmc` avec `--module` (le jeu est surtout dans un `.rel`).
 
 ## Super Smash Bros. Brawl (RSBE01, USA Rev 2), commencé le 2026-12-25
