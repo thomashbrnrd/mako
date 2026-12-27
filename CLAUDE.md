@@ -27,8 +27,8 @@ performances est aussi un but (CPU, énergie, GPU à résolution égale).
 ## Règles non négociables
 - **Aucun contenu du jeu dans le dépôt** : pas d'ISO, de DOL, de textures, d'audio, de vidéos. Le
   `.gitignore` les exclut. L'utilisateur fournit son propre dump.
-- Le dump local de l'utilisateur est à : `~/roms/gamecube/Fire Emblem - Path of Radiance (Europe) (En,Fr,De,Es,It).iso`
-  (ISO GameCube brut, 1 459 978 240 octets). Ne jamais le copier dans le dépôt.
+- Le dump local de l'utilisateur est à : `~/roms/gamecube/Fire Emblem - Path of Radiance (Europe) (En,Fr,De,Es,It).rvz`
+  (converti le 2026-12-27, comme les autres disques bruts ; identique à l'ISO une fois décompressé). Ne jamais le copier dans le dépôt.
 - **Dolphin est GPLv2** : l'utiliser comme référence externe (comparaison, traces). Ne pas recopier son
   code dans ce dépôt sans décision explicite sur la licence.
 - Pas de marques ni de logos Nintendo dans le nom ou l'interface du projet lui-même. Exception (décidée le
@@ -353,7 +353,7 @@ l'avertissement, dont une part d'interpréteur : `ppc::execute`). DolRecomp est 
 - Ce que le code généré exige du compilateur (alias, options de clang) et ce qui a été gagné : `docs/optimisations.md`.
 
 ## Deuxième jeu : Mario Kart: Double Dash!! (GM4P01, EU), commencé le 2026-12-10
-Dump : `~/roms/gamecube/Mario Kart - Double Dash!! (Europe) (En,Fr,De,Es,It).iso` ; `build/GM4P01.dol`.
+Dump : `~/roms/gamecube/Mario Kart - Double Dash!! (Europe) (En,Fr,De,Es,It).rvz` ; `build/GM4P01.dol`.
 - Un seul exécutable (pas de `.rel`) ; 13 496 fonctions, 301 tables de saut, 3 sauts indirects non résolus,
   99,77 % du code couvert ; 60 boucles d'attente.
 - Corrigé pour lui (générique) : la région de la console suit le disque (4e lettre de l'ID), le registre vidéo
@@ -420,7 +420,7 @@ Ce fichier et `docs/*.md` portent tout l'état du projet : les tenir à jour à 
 l'utilisateur, 2026-12-09), car la conversation peut être supprimée.
 **`docs/histoire.md`** garde la progression pour une future vidéo (demande de l'utilisateur, 2026-12-25) : y ajouter chaque étape marquante, impasse ou
 erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
-- Extraire le DOL : `python3 tools/extract_dol.py "<iso>" --out build` → `build/GFEP01.dol`.
+- Extraire le DOL (ISO brut seulement ; inutile pour jouer, le moteur lit le disque) : `python3 tools/extract_dol.py "<iso>" --out build` → `build/GFEP01.dol`.
 - **Moteur et jeux séparés** (demande de l'utilisateur, 2026-12-27) : le moteur est la console, commune à tous ; un jeu est une bibliothèque qu'il charge (`--code`), comme dans Mako.
   `python3 tools/rebuild.py [ID …]` construit le moteur (`build/engine`), puis compile avec `mako-cc` les jeux qui ne lui vont plus (`<traduction>/game.lib`, version dans `code.txt`). Un changement du
   runtime ou d'Aurora ne demande que le moteur ; un jeu n'est recompilé que si son C, les en-têtes de `ppc/` ou `mako-cc` changent. `--check` liste ceux à refaire. Aurora `f77492f` et LLVM (`compiler/get_llvm.sh`) sont dans `~/dev/_ext`.

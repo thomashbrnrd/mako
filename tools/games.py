@@ -22,11 +22,11 @@ CARDS = Path.home() / "Library" / "Application Support" / "ppcrecomp"
 
 GAMES = {
     "GFEP01": {
-        "iso": ROMS / "Fire Emblem - Path of Radiance (Europe) (En,Fr,De,Es,It).iso",
+        "iso": ROMS / "Fire Emblem - Path of Radiance (Europe) (En,Fr,De,Es,It).rvz",
         "build": ROOT / "build" / "cmake",
     },
     "GM4P01": {
-        "iso": ROMS / "Mario Kart - Double Dash!! (Europe) (En,Fr,De,Es,It).iso",
+        "iso": ROMS / "Mario Kart - Double Dash!! (Europe) (En,Fr,De,Es,It).rvz",
         "build": ROOT / "build" / "cmake-gm4",
     },
     "GOME01": {
