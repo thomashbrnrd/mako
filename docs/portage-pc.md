@@ -9,7 +9,7 @@ conversion des données de la console est la même.
 
 ## Vérifié
 - **Linux et Windows, à chaque push** qui touche le moteur (`.github/workflows/engine.yml`) : compilation, `ctest` (dont un programme à nous traduit puis exécuté : mêmes 3 552 réponses que
-  Dolphin), puis `tests/demo_disc.py` fabrique un petit disque à nous, traduit et construit comme un jeu ; `tests/show_demo.py` le joue, photographie l'écran et vérifie les couleurs. La photo
+  Dolphin), puis `tests/demo_disc.py` fabrique un petit disque à nous (une case par défaut d'image déjà rencontré dans un jeu : sa couleur si le moteur est juste, magenta ou vide sinon ; en ajouter une à chaque nouveau défaut, et vérifier qu'elle devient fausse quand on le remet), traduit et construit comme un jeu ; `tests/show_demo.py` le joue, photographie l'écran et vérifie les couleurs. La photo
   est jointe à chaque passage. Ces serveurs n'ont pas de carte graphique : l'image y est calculée par le processeur, et les performances n'y disent rien. Aucun contenu de jeu n'y va.
 - **Path of Radiance en x86-64, sur le Mac par Rosetta**, sans image : journal matériel, son et mémoire identiques à la version ARM sur 8 millions d'accès, vidéo d'intro comprise.
   Pour refaire l'essai (zstd n'est là qu'en ARM : disque ISO seulement) :

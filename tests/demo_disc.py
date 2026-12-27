@@ -1,6 +1,7 @@
-"""Writes demo.iso and demo.dol, a GameCube disc of our own: a coloured triangle on blue, drawn sixty times a second.
+"""Writes demo.iso and demo.dol, a GameCube disc of our own: one still picture, each square an effect a real game broke.
 
-It shows that a translated game opens its window and draws, where no real disc can go:
+A square has a colour of its own when the engine is right, and turns to WRONG or stays empty when it is not:
+tests/show_demo.py plays the disc and looks for them. No real disc can go where these tests run (GitHub).
   python3 tests/demo_disc.py DIRECTORY
 """
 
@@ -11,8 +12,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from dolphin_semantics import d, spr
 
-CODE, STREAM, FIFO = 0x80003100, 0x80010000, 0x00100000
+CODE, DATA, FIFO = 0x80003100, 0x80010000, 0x00100000
 FIELD = 675_000  # time base ticks in a sixtieth of a second
+FAR = float(0xFFFFFF)
+
+WRONG = (255, 0, 255)
+SQUARES = {
+    "a texture changed in memory is read again": (0, 255, 255),  # Gauntlet's movies
+    "a draw without an alpha test": (255, 255, 0),  # kept the previous draw's
+    "more than 20 palettes": (255, 128, 0),  # Gauntlet
+    "a depth texture": (0, 255, 128),  # Double Dash
+    "a coplanar draw": (128, 128, 255),  # Mario Power Tennis
+    "vertices of index 0xFFFF": (255, 128, 128),  # Mario Power Tennis
+    "missing texture coordinates": (128, 255, 0),  # Harry Potter
+    "lines 480 to 528": (0, 128, 255),  # European games
+}
 
 
 def bp(register, value):
@@ -28,55 +42,239 @@ def xf(address, *values):
     return struct.pack(">BHH", 0x10, len(words) - 1, address) + b"".join(words)
 
 
-def frame():
+class Data:
+    """What the disc loads at DATA, each part on a cache line."""
+
+    def __init__(self):
+        self.bytes = b""
+
+    def place(self, content):
+        address = DATA + len(self.bytes)
+        self.bytes += content + bytes(-len(content) % 32)
+        return address
+
+
+def rgb565(colour):
+    r, g, b = colour
+    return r >> 3 << 11 | g >> 2 << 5 | b >> 3
+
+
+def texture(address, form=4, size=4, place=0):  # RGB565, a single tile
+    return b"".join(
+        [
+            bp(0x80 + place, 0),
+            bp(0x84 + place, 0),
+            bp(0x88 + place, form << 20 | (size - 1) << 10 | size - 1),
+            bp(0x8C + place, 0x0D8000 + 0x100 * place),
+            bp(0x90 + place, 0x0DC000 + 0x100 * place),
+            bp(0x94 + place, (address & 0x1FFFFFF) >> 5),
+            bp(0x30, size - 1),
+            bp(0x31, size - 1),
+        ]
+    )
+
+
+def area(x, y, width, height):
+    """Draws go to this part of the picture, with nothing left of the state before."""
+    centre = 342.0 + x + width / 2, 342.0 + y + height / 2
+    return b"".join(
+        [
+            xf(0x101A, width / 2, -height / 2, FAR, *centre, FAR),
+            bp(0x28, 0),
+            bp(0x40, 0),  # no depth test
+            bp(0x41, 0x18),
+            bp(0xF3, 0x3F0000),  # no alpha test
+            bp(0xF5, 0),
+            state(),
+        ]
+    )
+
+
+def state(textured=False, coordinates=None, mode=0, place=0):
+    """The colour is the vertex's or the texture's; `coordinates`: whether vertices hold some."""
+    coordinates = textured if coordinates is None else coordinates
+    return b"".join(
+        [
+            cp(0x50, 0x2200),  # a vertex: position, colour, texture coordinates
+            cp(0x60, coordinates),
+            xf(0x1008, 0x10 * coordinates + 1),
+            xf(0x103F, int(textured)),
+            bp(0x00, mode | 0x10 | textured),
+            bp(0x28, (0x40 | place) * textured),
+            bp(0xC0, 0x08FFF8 if textured else 0x08FFFA),
+            bp(0xC1, 0x08FFC0 if textured else 0x08FFD0),
+        ]
+    )
+
+
+CORNERS = [(-0.9, 0.9), (0.9, 0.9), (0.9, -0.9), (-0.9, -0.9)]
+
+
+def quad(colour, z=-0.5, alpha=255, coordinates=False):
+    vertices = b"".join(
+        struct.pack(">3f4B", x, y, z, *colour, alpha)
+        + (struct.pack(">2f", x > 0, y < 0) if coordinates else b"")
+        for x, y in CORNERS
+    )
+    return struct.pack(">BH", 0x80, 4) + vertices
+
+
+def triangle():
     corners = [
         (0.0, 0.7, 0xFF0000FF),
         (0.7, -0.7, 0x00FF00FF),
         (-0.7, -0.7, 0x0000FFFF),
     ]
-    far = float(0xFFFFFF)
-    stream = b"".join(
+    return struct.pack(">BH", 0x90, 3) + b"".join(
+        struct.pack(">3fI", x, y, -0.5, colour) for x, y, colour in corners
+    )
+
+
+def alpha_test(right, data):
+    return b"".join(
         [
-            cp(0x30, 0),
-            cp(0x50, 0x2200),  # a vertex: position, then colour
-            cp(0x60, 0),
-            cp(0x70, 1 << 30 | 5 << 14 | 1 << 13 | 4 << 1 | 1),  # xyz floats, RGBA8
-            xf(0x0000, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0),
-            xf(0x1008, 1, 1),
-            xf(0x100E, 1),  # colour and opacity from the vertex
-            xf(0x1010, 1),
-            xf(0x1018, 0),
-            xf(0x101A, 320.0, -240.0, far, 662.0, 582.0, far),
-            xf(0x1020, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1),
-            xf(0x103F, 0),
-            bp(0x00, 0x000010),
-            bp(0x20, 342 << 12 | 342),  # scissor: the whole picture
-            bp(0x21, 981 << 12 | 821),
-            bp(0x59, 171 << 10 | 171),
-            bp(0x28, 0),
-            bp(0xC0, 0x08FFFA),  # the vertex's colour, as it is
-            bp(0xC1, 0x08FFD0),
-            bp(0x40, 0),
-            bp(0x41, 0x18),
-            bp(0x43, 0),
+            bp(0xF3, 7 << 19 | 4 << 16 | 0x80),  # above 128 only
+            quad(WRONG),
             bp(0xF3, 0x3F0000),
-            struct.pack(">BH", 0x90, len(corners)),
-            *(struct.pack(">3fI", px, py, -0.5, color) for px, py, color in corners),
-            bp(0x4F, 0xFF20),  # the next picture starts blue
-            bp(0x50, 0x4080),
-            bp(0x51, 0xFFFFFF),
-            bp(0x49, 0),
-            bp(0x4A, 479 << 10 | 639),
-            bp(0x4B, 0x00200000 >> 5),
-            bp(0x4D, 640 * 2 >> 5),
-            bp(0x4E, 256),
-            bp(0x52, 0x4803),  # to the screen, then clear
+            quad(right, alpha=0),
         ]
     )
-    return stream + bytes(-len(stream) % 32)
 
 
-def program(words):
+def palettes(right, data):
+    texels = data.place(b"\x11" * 32)  # C4: colour 1 everywhere
+    first = 0x200  # in texture memory
+    loads = []
+    for n in [23, *range(23)]:  # the one drawn with goes first: no other may replace it
+        colour = rgb565(right if n == 23 else WRONG)
+        address = data.place(struct.pack(">16H", *[colour] * 16))
+        loads += [bp(0x64, (address & 0x1FFFFFF) >> 5), bp(0x65, 1 << 10 | first + n)]
+    return b"".join(
+        [
+            *loads,
+            state(textured=True),
+            texture(texels, form=8, size=8),
+            bp(0x98, 1 << 10 | first + 23),  # RGB565
+            quad(WRONG, coordinates=True),
+        ]
+    )
+
+
+def depth_texture(right, data):
+    far = data.place(b"\xff" * 64)  # RGBA8
+    return b"".join(
+        [
+            bp(0x40, 0x1F),  # always drawn, depth written
+            quad(WRONG, z=-0.9),
+            state(textured=True),
+            texture(far, form=6),
+            bp(0x41, 0),  # depth only
+            bp(0xF4, 0),
+            bp(0xF5, 2 << 2 | 2),  # the texel replaces the depth, 24 bits
+            quad(WRONG, z=-0.95, coordinates=True),
+            bp(0xF5, 0),
+            bp(0x41, 0x18),
+            state(),
+            bp(0x40, 0x17),  # if not behind
+            quad(right),
+        ]
+    )
+
+
+def coplanar(right, data):
+    return b"".join(
+        [
+            bp(0x40, 0x1F),
+            quad(WRONG),
+            state(mode=3 << 14),  # an invisible reference, in front
+            quad(WRONG, z=-0.7),
+            state(mode=1 << 19),  # takes its depth
+            bp(0x40, 0x17),
+            quad(right, z=-0.3),
+        ]
+    )
+
+
+def skipped_vertices(right, data):
+    corners = data.place(b"".join(struct.pack(">3f", x, y, -0.5) for x, y in CORNERS))
+    indices = [0xFFFF, 0, 1, 2, 2, 3, 0]
+    return b"".join(
+        [
+            quad(WRONG),
+            cp(0x50, 0x2600),  # positions by 16-bit index
+            cp(0xA0, corners & 0x1FFFFFF),
+            cp(0xB0, 12),
+            struct.pack(">B", 0x48),
+            struct.pack(">BH", 0x90, len(indices)),
+            *(struct.pack(">H4B", i, *right, 255) for i in indices),
+        ]
+    )
+
+
+def missing_coordinates(right, data):
+    texels = [right] + [WRONG] * 15  # read as zero: the first one
+    address = data.place(struct.pack(">16H", *map(rgb565, texels)))
+    return state(textured=True, coordinates=False) + texture(address) + quad(WRONG)
+
+
+def pictures(data):
+    """The commands of the first picture, those of all the others, and the texture that changes between them."""
+    again, alpha, many, depth, plane, skipped, missing, lines = SQUARES.values()
+    texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
+    start = [
+        cp(0x30, 60 << 6),
+        cp(
+            0x70, 1 << 30 | 4 << 22 | 1 << 21 | 5 << 14 | 1 << 13 | 4 << 1 | 1
+        ),  # floats, RGBA8
+        xf(0x0000, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0),
+        xf(0x00F0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0),
+        xf(0x100E, 1),  # colour and opacity from the vertex
+        xf(0x1010, 1),
+        xf(0x1012, 0),
+        xf(0x1018, 60 << 6),
+        xf(0x1020, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1),
+        xf(0x1040, 5 << 7),  # texture coordinates from the vertex
+        bp(0x20, 342 << 12 | 342),  # scissor: the whole picture
+        bp(0x21, 981 << 12 | 869),
+        bp(0x59, 171 << 10 | 171),
+        bp(0x43, 0),
+    ]
+    end = [
+        bp(0x4F, 0xFF20),  # the next picture starts blue
+        bp(0x50, 0x4080),
+        bp(0x51, 0xFFFFFF),
+        bp(0x49, 0),
+        bp(0x4A, 527 << 10 | 639),
+        bp(0x4B, 0x00200000 >> 5),
+        bp(0x4D, 640 * 2 >> 5),
+        bp(0x4E, 256),
+        bp(0x40, 0x1F),  # the depth is cleared too
+        bp(0x52, 0x4803),  # to the screen, then clear
+    ]
+    changing = area(480, 240, 160, 240) + state(textured=True, place=1)
+    changing += quad(WRONG, coordinates=True)
+    first = [*start, texture(texels, place=1), changing, *end]
+    others = [
+        *start,
+        area(0, 0, 160, 240) + triangle(),
+        area(160, 0, 160, 240) + alpha_test(alpha, data),
+        area(320, 0, 160, 240) + palettes(many, data),
+        area(480, 0, 160, 240) + depth_texture(depth, data),
+        area(0, 240, 160, 240) + coplanar(plane, data),
+        area(160, 240, 160, 240) + skipped_vertices(skipped, data),
+        area(320, 240, 160, 240) + missing_coordinates(missing, data),
+        bp(0x66, 0x1000),  # the texture is not set again
+        bp(0x66, 0x1100),
+        changing,
+        area(0, 480, 640, 48) + quad(lines),
+        *end,
+    ]
+    parts = [b"".join(p) for p in (first, others)]
+    streams = [(data.place(p), (len(p) + 31) // 32 * 8) for p in parts]
+    return *streams, texels, rgb565(again) * 0x10001
+
+
+def program(first, others, texels, colour):
     code = []
 
     def load(register, value):
@@ -87,6 +285,21 @@ def program(words):
         load(4, address)
         code.append(d(opcode, 3, 4, 0))
 
+    def show(stream, words):
+        load(4, stream)
+        load(5, words)
+        code.append(spr(467, 5, 9))
+        code.extend([d(32, 3, 4, 0), d(14, 4, 4, 4), d(36, 3, 6, 0), 0x4200FFF4])
+        code.append(spr(371, 7, 268))
+        code.extend(
+            [
+                spr(371, 8, 268),
+                31 << 26 | 8 << 21 | 7 << 16 | 8 << 11 | 40 << 1,  # r8 = r8 - r7
+                31 << 26 | 8 << 16 | 9 << 11 | 32 << 1,
+                0x4180FFF4,  # until a field has passed
+            ]
+        )
+
     end = FIFO + 0xFFE0
     for address, value in ((0x0C, FIFO), (0x10, end), (0x14, FIFO)):
         store(36, 0xCC003000 + address, value)
@@ -96,33 +309,24 @@ def program(words):
     store(44, 0xCC000002, 0x11)  # the GPU reads what the CPU writes
     load(6, 0xCC008000)
     load(9, FIELD)
+    show(*first)
+    for word in range(8):
+        store(36, (texels | 0xC0000000) + 4 * word, colour)  # past the CPU's cache
     start = len(code)
-    load(4, STREAM)
-    load(5, words)
-    code.append(spr(467, 5, 9))
-    code.extend([d(32, 3, 4, 0), d(14, 4, 4, 4), d(36, 3, 6, 0), 0x4200FFF4])
-    code.append(spr(371, 7, 268))
-    code.extend(
-        [
-            spr(371, 8, 268),
-            31 << 26 | 8 << 21 | 7 << 16 | 8 << 11 | 40 << 1,  # r8 = r8 - r7
-            31 << 26 | 8 << 16 | 9 << 11 | 32 << 1,
-            0x4180FFF4,  # until a field has passed
-        ]
-    )
+    show(*others)
     code.append(18 << 26 | ((start - len(code)) * 4 & 0x03FFFFFC))
     return struct.pack(f">{len(code)}I", *code)
 
 
 def dol():
-    stream = frame()
-    code = program(len(stream) // 4)
+    data = Data()
+    code = program(*pictures(data))
     code += bytes(-len(code) % 32)
     offsets, addresses, sizes = [0] * 18, [0] * 18, [0] * 18
     offsets[0], addresses[0], sizes[0] = 0x100, CODE, len(code)
-    offsets[7], addresses[7], sizes[7] = 0x100 + len(code), STREAM, len(stream)
+    offsets[7], addresses[7], sizes[7] = 0x100 + len(code), DATA, len(data.bytes)
     header = struct.pack(">57I", *offsets, *addresses, *sizes, 0, 0, CODE)
-    return header.ljust(0x100, b"\0") + code + stream
+    return header.ljust(0x100, b"\0") + code + data.bytes
 
 
 def disc(executable):
