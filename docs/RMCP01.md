@@ -16,7 +16,7 @@ Contrôles du 2026-12-25 :
 ## Construire et jouer
 
 Le disque (WBFS) est d'abord converti en RVZ par Dolphin (clic droit, « Convertir »), qui le déchiffre au passage : notre
-code ne contient ni ne demande de clé. Le résultat va dans `build/discs/RMCP01.rvz`.
+code ne contient ni ne demande de clé. Le résultat est `~/roms/wii/RMCP01.rvz`.
 
 L'essentiel du code est dans un module, `rel/StaticR.rel`, que le jeu charge toujours au même endroit. Il est lié et
 recompilé avec le reste ; son adresse est connue du recompilateur (`kModules`, `recomp/src/dol.cpp`), pour cette révision du disque :

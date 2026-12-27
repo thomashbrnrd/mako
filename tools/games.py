@@ -37,7 +37,7 @@ GAMES = {
         "build": ROOT / "build" / "cmake-gome",
     },
     "RMCP01": {  # Mario Kart Wii
-        "iso": WII / "RMCP01.rvz",
+        "iso": ROMS.with_name("wii") / "RMCP01.rvz",
         "build": ROOT / "build" / "cmake-rmc",
     },
     "RSBE01": {  # Super Smash Bros. Brawl
@@ -48,7 +48,8 @@ GAMES = {
         "build": ROOT / "build" / "games" / "RSBE01" / "cmake",
     },
     "RFEP01": {  # Fire Emblem: Radiant Dawn
-        "iso": WII / "Fire Emblem - Radiant Dawn (Europe) (En,Fr,De,Es,It).rvz",
+        "iso": ROMS.with_name("wii")
+        / "Fire Emblem - Radiant Dawn (Europe) (En,Fr,De,Es,It).rvz",
         "build": ROOT / "build" / "games" / "RFEP01" / "cmake",
     },
 }

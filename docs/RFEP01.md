@@ -1,7 +1,7 @@
 # Fire Emblem: Radiant Dawn (RFEP01, Europe)
 
 Un seul exécutable, sans `.rel` : 13 102 fonctions, 881 117 instructions. Se joue à la manette GameCube. Disque converti en RVZ
-par Dolphin dans `build/discs/`, build `build/games/RFEP01/cmake` (`python3 tools/try_game.py RFEP01`).
+par Dolphin dans `~/roms/wii/`, build `build/games/RFEP01/cmake` (`python3 tools/try_game.py RFEP01`).
 
 - **Sauvegarde de test** (hors dépôt) : `~/Library/Application Support/ppcrecomp/RFEP01/test-cards/battle`, une sauvegarde
   en combat au premier tour du prologue. Trajet : `tests/routes/RFEP01/fight.txt` (Edward attaque le bandit, en 3D).
