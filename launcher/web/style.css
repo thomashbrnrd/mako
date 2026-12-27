@@ -201,9 +201,17 @@ progress::-webkit-progress-value {
 }
 .tile progress {
   position: absolute;
+  z-index: 1;
   inset: auto 1.2rem 1.2rem;
   width: auto;
   background: #000a;
+}
+.tile .picture:has(progress)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0009;
 }
 .name {
   position: relative;
