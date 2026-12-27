@@ -423,7 +423,7 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
 - Extraire le DOL : `python3 tools/extract_dol.py "<iso>" --out build` → `build/GFEP01.dol`.
 - **Moteur et jeux séparés** (demande de l'utilisateur, 2026-12-27) : le moteur est la console, commune à tous ; un jeu est une bibliothèque qu'il charge (`--code`), comme dans Mako.
   `python3 tools/rebuild.py [ID …]` construit le moteur (`build/engine`), puis compile avec `mako-cc` les jeux qui ne lui vont plus (`<traduction>/game.lib`, version dans `code.txt`). Un changement du
-  runtime ou d'Aurora ne demande que le moteur ; un changement du recompilateur ou de `ppc/`, tous les jeux. `--check` liste ceux à refaire. Aurora `f77492f` et LLVM (`compiler/get_llvm.sh`) sont dans `~/dev/_ext`.
+  runtime ou d'Aurora ne demande que le moteur ; un jeu n'est recompilé que si son C, les en-têtes de `ppc/` ou `mako-cc` changent. `--check` liste ceux à refaire. Aurora `f77492f` et LLVM (`compiler/get_llvm.sh`) sont dans `~/dev/_ext`.
 - **Jeu et moteur liés en un programme** : `python3 tools/rebuild.py --linked ID` (`build/cmake…`), pour `record_profile.py`, `install-app` et comparer : `PPC_LINKED=1` devant n'importe quel outil le joue.
 - **Code chargé en cours de partie** : ce que le jeu charge et exécute hors de son programme est retenu en jouant (avec `--render`) dans
   `~/Library/Application Support/ppcrecomp/<ID>/code/`, puis traduit au `rebuild.py <ID>` suivant. Pour un jeu à modules : jouer son trajet, puis le reconstruire (`docs/optimisations.md`).

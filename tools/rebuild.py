@@ -59,43 +59,38 @@ def build_engine():
     run(ROOT / "compiler/build.sh", LLVM, COMPILER)
 
 
-def code_version():
-    """What translates and compiles games, and what they expect of the engine: another version, another library."""
-    files = COMPILER / "bin/mako-cc-files"
-    sources = [
-        ENGINE / "recompiler.txt",
-        ROOT / "compiler/main.cpp",
-        ROOT / "compiler/get_llvm.sh",
-        *sorted(p for p in files.rglob("*") if p.is_file()),
-    ]
-    return hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()[:16]
-
-
-def up_to_date(game):
-    made_by = translation(game) / "code.txt"
-    return made_by.exists() and made_by.read_text() == code_version()
-
-
 def translate(game):
-    iso, dol, _, _ = paths(game)
-    modules = [
-        arg for m in GAMES.get(game, {}).get("modules", []) for arg in ("--module", m)
-    ]
     gen = translation(game)
-    source = iso if modules else dol
     run(
-        *(ENGINE / "recomp/ppcrecomp", "emit", source, gen),
-        *(*modules, *loaded_code(game)),
+        *(ENGINE / "recomp/ppcrecomp", "emit", paths(game)[0], gen),
+        *loaded_code(game),
     )
     return gen
 
 
-def rebuild(game):
+def version(gen):
+    """The game's C, what compiles it and what it expects of the engine: another version, another library."""
+    sources = [
+        ROOT / "compiler/main.cpp",
+        ROOT / "compiler/get_llvm.sh",
+        *sorted(p for p in (COMPILER / "bin/mako-cc-files").rglob("*") if p.is_file()),
+        *sorted(gen.glob("*.[ch]")),
+    ]
+    return hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()[:16]
+
+
+def rebuild(game, check=False):
+    """Says whether the game was, or with `check` is to be, compiled again."""
     gen = translate(game)
-    made_by = gen / "code.txt"
-    made_by.unlink(missing_ok=True)
-    run(COMPILER / "bin/mako-cc", COMPILER / "bin/mako-cc-files", gen, gen / "game.lib")
-    made_by.write_text(code_version())
+    made_by, wanted = gen / "code.txt", version(gen)
+    if made_by.exists() and made_by.read_text() == wanted:
+        return False
+    if not check:
+        made_by.unlink(missing_ok=True)
+        files = COMPILER / "bin/mako-cc-files"
+        run(COMPILER / "bin/mako-cc", files, gen, gen / "game.lib")
+        made_by.write_text(wanted)
+    return True
 
 
 def rebuild_linked(game):
@@ -117,11 +112,11 @@ if __name__ == "__main__":
     known = [*GAMES, *(d.name for d in (ROOT / "build/games").glob("*"))]
     for game in named or dict.fromkeys(g for g in known if translation(g).exists()):
         start = time.time()
-        if check:
-            print(game, "up to date" if up_to_date(game) else "to rebuild")
-        elif linked:
+        if linked:
             rebuild_linked(game)
-            print(f"{game} linked in {time.time() - start:.0f} s", flush=True)
-        elif named or not up_to_date(game):  # named: it may have new loaded code
-            rebuild(game)
-            print(f"{game} compiled in {time.time() - start:.0f} s", flush=True)
+            result = "linked"
+        elif rebuild(game, check):
+            result = "to compile" if check else "compiled"
+        else:
+            result = "up to date"
+        print(f"{game} {result} ({time.time() - start:.0f} s)", flush=True)

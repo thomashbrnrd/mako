@@ -39,9 +39,6 @@ GAMES = {
     "RMCP01": {  # Mario Kart Wii
         "iso": WII / "RMCP01.rvz",
         "build": ROOT / "build" / "cmake-rmc",
-        "modules": [
-            "rel/StaticR.rel@805102E0,809BD6E0"
-        ],  # where the game loads it, and its bss
     },
     "RSBE01": {  # Super Smash Bros. Brawl
         "iso": Path.home()
@@ -49,9 +46,6 @@ GAMES = {
         / "wii"
         / "Super Smash Bros. Brawl (USA) (Rev 2).nkit.iso",
         "build": ROOT / "build" / "games" / "RSBE01" / "cmake",
-        "modules": [
-            "module/sora_melee.rel@8070A940,80B84DC0"
-        ],  # always loaded there, unlike stages and characters
     },
     "RFEP01": {  # Fire Emblem: Radiant Dawn
         "iso": WII / "Fire Emblem - Radiant Dawn (Europe) (En,Fr,De,Es,It).rvz",
