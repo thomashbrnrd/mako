@@ -17,7 +17,7 @@ Mako turns the games you own into programs for your computer. Choose one in a me
 </tr>
 <tr>
 <td width="50%" valign="top"><picture><source srcset="images/mako-controllers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-controllers.webp" alt="Four players, each with their controller and its battery" width="100%"></picture><br><b>Up to four players</b><br>PlayStation, Xbox and Switch controllers. The PS5 one is the best tested. Everyone presses a button to choose their place.</td>
-<td width="50%" valign="top"><picture><source srcset="images/mako-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-settings.webp" alt="Nine settings, among them the resolution, the aspect ratio and the sound" width="100%"></picture><br><b>Few settings</b><br>Resolution, aspect ratio, button icons, light or dark. Mako also tells you when a new version is out, and installs it if you accept.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-settings.webp" alt="Ten settings, among them the resolution, the aspect ratio, the camera and the sound" width="100%"></picture><br><b>Few settings</b><br>Resolution, widescreen or original picture, button icons, camera, light or dark. Mako also tells you when a new version is out, and installs it if you accept.</td>
 </tr>
 </table>
 
