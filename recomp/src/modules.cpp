@@ -14,7 +14,8 @@ using Bytes = std::vector<uint8_t>;
 // 0 past the end.
 uint32_t be(const Bytes& d, uint64_t at, int size) {
   uint32_t v = 0;
-  for (int i = 0; i < size; ++i) v = v << 8 | (at + i < d.size() ? d[at + i] : 0);
+  for (int i = 0; i < size; ++i)
+    v = v << 8 | (at + i < d.size() ? d[at + i] : 0);
   return v;
 }
 uint32_t be32(const Bytes& d, uint64_t at) { return be(d, at, 4); }
@@ -63,13 +64,13 @@ std::vector<Bytes> modules_in(const Bytes& d) {
   for (uint64_t e = entries; e < entries + 20ull * count && e < d.size();
        e += 20) {
     std::string name;
-    for (uint64_t c = names + (be32(d, e + 4) & 0xFFFFFF);
-         c < d.size() && d[c]; ++c)
+    for (uint64_t c = names + (be32(d, e + 4) & 0xFFFFFF); c < d.size() && d[c];
+         ++c)
       name += char(d[c]);
     const uint64_t start = data + be32(d, e + 8), size = be32(d, e + 12);
     if (ends_with(name, ".rel") && start + size <= d.size())
-      out.push_back(unpack({d.begin() + long(start),
-                            d.begin() + long(start + size)}));
+      out.push_back(
+          unpack({d.begin() + long(start), d.begin() + long(start + size)}));
   }
   return out;
 }
@@ -133,7 +134,7 @@ bool link_module(Bytes d, uint32_t base, uint32_t bss, bool moves,
       if (moves && text && type != kNone && (far || type < kRel24) &&
           !(half && module == 0)) {
         const uint32_t instruction = base + (place & ~3u);
-        out->moving[instruction] = half              ? 0xFFFF
+        out->moving[instruction] = half             ? 0xFFFF
                                    : type == kRel24 ? 0x03FFFFFC
                                                     : 0xFFFFFFFF;
       }
@@ -179,7 +180,8 @@ bool link_module(Bytes d, uint32_t base, uint32_t bss, bool moves,
     }
   }
   out->id = id;
-  if (const uint8_t section = d[0x30]) out->prolog = address(section) + be32(d, 0x34);
+  if (const uint8_t section = d[0x30])
+    out->prolog = address(section) + be32(d, 0x34);
   for (uint32_t i = 0; i < count; ++i) {
     const uint32_t offset = be32(d, table + 8 * i), start = offset & ~1u,
                    size = be32(d, table + 8 * i + 4);
@@ -199,7 +201,8 @@ std::vector<Module> read_modules(const Disc& disc,
   std::vector<Module> out;
   auto add = [&](Bytes file) {
     Module m;
-    const uint32_t bss = PPC_MODULE_BASE + ((uint32_t(file.size()) + 31) & ~31u);
+    const uint32_t bss =
+        PPC_MODULE_BASE + ((uint32_t(file.size()) + 31) & ~31u);
     if (link_module(std::move(file), PPC_MODULE_BASE, bss, true, &m))
       out.push_back(std::move(m));
   };
