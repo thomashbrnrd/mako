@@ -1,6 +1,6 @@
 # Mako: a launcher for GameCube and Wii games, on Mac and Windows
 
-Mako shows the games you own in a full-screen menu, made for a TV and a controller. It runs them with Dolphin, and can install it for you.
+Mako shows the games you own in a full-screen menu, made for a TV and a controller. It translates each one into a program for your computer when you install it.
 
 **[Download for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg)** **[Download for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip)**
 
@@ -10,15 +10,15 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 
 ## Features
 
-- **Library**<br>Reads .iso, .gcm, .rvz and .wbfs files from the folders you choose. Covers come from GameTDB.
+- **Library**<br>Reads .iso, .gcm and .rvz files from the folders you choose. Covers come from GameTDB.
 - **Controllers**<br>PlayStation, Xbox and Switch controllers, up to four players. The PS5 controller is the best tested.
 - **HOME menu**<br>Hold the two middle buttons for a second to pause the game, then continue or quit.
 - **Updates**<br>Mako tells you when a new version is out, and installs it when you accept.
-- **Limits**<br>Wii games that need a Wii Remote are not supported yet. The Windows version has been tried on few computers.
+- **Limits**<br>Not every game works yet: see [the list](https://thomashbrnrd.github.io/mako/games.html). Wii games that need a Wii Remote are not supported, nor encrypted Wii discs. On Windows, only a small test disc has been checked so far.
 
-## Native games
+## Performance
 
-Mako is also a static recompiler: it translates a game's PowerPC code into a native Mac program when you install it, where Dolphin translates it during play. On a Mac, three games install this way so far: Path of Radiance, Double Dash and Mario Power Tennis.
+Mako is a static recompiler: it translates a game's PowerPC code into a native program when you install it, where the Dolphin emulator translates it during play.
 
 <!-- games -->
 
@@ -41,7 +41,7 @@ Of the 16 games tried, 6 are playable. The table gives the processor instruction
 
 Mako is a personal, open source project under the [MIT license](https://github.com/thomashbrnrd/mako/blob/main/LICENSE). Most of the code is written with AI, under supervision, and checked against Dolphin by automatic tests.
 
-It relies on [Dolphin](https://dolphin-emu.org) and does not aim to replace it. Thank you to everyone who has contributed to it.
+[Dolphin](https://dolphin-emu.org) is its reference: the tests and the pictures are compared with it. Thank you to everyone who has contributed to it.
 
 <!-- on GitHub only -->
 
