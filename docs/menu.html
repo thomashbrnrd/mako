@@ -1,0 +1,89 @@
+---
+layout: null
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mako's menu</title>
+<!-- Mako's own menu, launcher/web of the main branch, with the games of games.json. The home page shows it, to try,
+     then menu.html#install and menu.html#home. Nothing is copied: covers from GameTDB, logos from libretro-thumbnails. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thomashbrnrd/mako@main/launcher/web/style.css">
+<body>
+<script type="module">
+const WEB = 'https://cdn.jsdelivr.net/gh/thomashbrnrd/mako@main/launcher/web/';
+const ART = {  // the best part of each cover, in %, and the logo, as Mako chose them (its folder "Art")
+  GFEP01: [76, "GameCube/Fire Emblem - Path of Radiance (Europe) (En,Fr,De,Es,It).png"],
+  GM4P01: [69, "GameCube/Mario Kart - Double Dash!! (Europe) (En,Fr,De,Es,It).png"],
+  RMCP01: [79, "Wii/Mario Kart Wii (Europe, Australia) (En,Fr,De,Es,It).png"],
+  RSBE01: [73, "Wii/Dairantou Smash Brothers X (Japan).png"],
+  GOME01: [73, "GameCube/Mario Power Tennis (Europe) (En,Fr,De,Es,It).png"],
+  GAGP70: [40, "GameCube/Asterix _ Obelix XXL (Europe) (En,Fr,De,Es,It).png"],
+  GUNP5D: [79, "GameCube/Gauntlet - Dark Legacy (Europe) (En,Fr,De).png"],
+  GALP01: [73, "GameCube/Dairantou Smash Brothers DX (Japan) (En,Ja).png"],
+  GP6P01: [30, "GameCube/Mario Party 6 (Europe) (En,Fr,De,Es,It).png"],
+  G4QE01: [76, "GameCube/Super Mario Strikers (USA).png"],
+  G4SP01: [73, "GameCube/Legend of Zelda, The - Four Swords Adventures (Europe) (En,Fr,De,Es,It).png"],
+  GH4P69: [73, "GameCube/Harry Potter and the Goblet of Fire (Europe).png"],
+  GZ2P01: [79, "GameCube/Legend of Zelda, The - Twilight Princess (Europe) (En,Fr,De,Es,It).png"],
+  RFEP01: [76, "Wii/Fire Emblem - Akatsuki no Megami (Japan).png"],
+  SMNE01: [26, "Wii/New Super Mario Bros. Wii (Asia).png"],
+  RMHP08: [76, "Wii/Monster Hunter 3 tri- (Japan).png"],
+  GZLP01: [86, "GameCube/Legend of Zelda, The - The Wind Waker (Europe) (En,Fr,De,Es,It).png"],
+  GMSP01: [17, ""]
+};
+const [page, data] = await Promise.all([fetch(WEB + 'index.html').then(r => r.text()), fetch('games.json').then(r => r.json())]);
+
+const coverOf = (id, kind) => `url(https://art.gametdb.com/wii/${kind}/${id[3] === 'E' ? 'US' : 'EN'}/${id}.png)`;
+const partOf = id => ART[id]?.[0] ?? 50;
+const whole = id => `${coverOf(id, 'coverfullHQ')} 95.7% ${partOf(id)}% / 238.1% auto`;  // heavy: only for an open game
+const ids = Object.fromEntries(Object.entries(data).map(([id, g]) => [g.name, id]));
+const games = () => Object.entries(data).map(([id, g]) => ({id, title: g.name, file: g.name, header: '', banner: '', cover: null, logo: false,
+  native: location.hash !== '#install' && ['Perfect', 'Playable'].includes(g.state)}));
+const system = matchMedia('(prefers-color-scheme: dark)');
+const theme = () => parent.document.documentElement.dataset.theme ?? (system.matches ? 'dark' : 'light');
+const settings = () => ({version: '', folders: 'Games', sound: 'Off', appearance: theme() === 'dark' ? 'Dark' : 'Light'});
+
+function dress(name) {
+  const id = ids[name.textContent];
+  if (!id) return;
+  const cover = Object.assign(document.createElement('div'), {className: 'cover'});
+  const open = name.closest('#game') ? whole(id) + ', ' : '';
+  cover.style.background = `linear-gradient(rgb(0 0 0 / var(--dim, .2)) 0 0), ${open}${coverOf(id, 'cover')} 50% ${partOf(id)}% / 100% auto`;
+  const [folder, file] = (ART[id]?.[1] ?? '').split('/');
+  const src = `https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_${folder}/master/Named_Logos/${encodeURIComponent(file)}`;
+  name.replaceWith(cover, file ? Object.assign(document.createElement('img'), {className: 'logo', src, alt: ''}) : '');
+}
+
+const scenes = {
+  '#install'() {
+    document.querySelector('[data-id=GM4P01]').click();
+    receive({installs: {GM4P01: 64}});
+  },
+  '#home'() {
+    receive({playing: 'GFEP01', stage: 'paused'});
+    receive({controllers: [90, 60, 40].map(battery => ({name: '', battery}))});
+  },
+};
+
+document.body.innerHTML = page.slice(page.indexOf('<svg hidden'), page.indexOf('<script type="module"'));
+new MutationObserver(() => {
+  if (document.querySelector('[data-id=AzureKingdom]')) {  // the made-up games of the page
+    receive({settings: settings(), games: games()});
+    scenes[location.hash]?.();
+  }
+  document.querySelectorAll('.picture > .name').forEach(dress);
+  const paused = ids[document.querySelector('#running:not([hidden]) h1')?.textContent];
+  document.body.style.background = paused ? whole(paused) : '';  // in Mako, the game is behind
+}).observe(document.body, {childList: true, subtree: true});
+system.onchange = () => receive({settings: settings()});
+new MutationObserver(system.onchange).observe(parent.document.documentElement, {attributeFilter: ['data-theme']});
+if (location.hash) {  // these two are only looked at: a controller must not move them
+  navigator.getGamepads = () => [];
+  addEventListener('gamepadconnected', event => event.stopImmediatePropagation());
+}
+await import(WEB + 'app.js');
+parent.document.activeElement.blur();  // the menu takes the focus: the arrow keys must still scroll the page
+</script>

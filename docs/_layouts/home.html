@@ -12,3 +12,14 @@ layout: default
 {% for part in parts offset: 1 %}
 <section{% cycle ' class="band"', '' %}><div class="wrap"><h2{{ part }}</div></section>
 {% endfor %}
+<div class="wrap"><p class="soft small credits">Covers: <a href="https://www.gametdb.com/">GameTDB</a>. Logos: <a href="https://github.com/libretro-thumbnails">libretro</a>.</p></div>
+<script>
+// Mako's real menu, with real games, in place of the README's pictures of made-up ones
+for (const [name, hash] of [['menu', ''], ['install', '#install'], ['home', '#home']]) {
+  const picture = document.querySelector(`img[src$="mako-${name}.png"], img[src$="mako-${name}.webp"]`);
+  const frame = Object.assign(document.createElement('iframe'), {src: 'menu.html' + hash, title: picture.alt.replace(', with made-up games', ''), loading: 'lazy', inert: Boolean(hash)});
+  frame.sandbox = 'allow-scripts allow-same-origin';  // without autofocus, which would scroll the page
+  frame.onmouseleave = () => frame.blur();
+  picture.parentElement.replaceWith(frame);
+}
+</script>

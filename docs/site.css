@@ -32,6 +32,9 @@ pre{overflow-x:auto;background:var(--band);border:1px solid var(--line);border-r
 .hero h1+p{font-size:18px;color:var(--soft);margin-bottom:24px}
 .hero p>strong>a{display:inline-block;margin:0 8px 8px 0;padding:10px 20px;border:1px solid var(--fill);border-radius:6px;background:var(--fill);color:#fff;font-weight:600}
 .hero p>strong+strong>a{border-color:var(--line);background:none;color:var(--accent)}
+iframe{display:block;width:100%;aspect-ratio:8/5;margin-bottom:10px;border:1px solid var(--line);border-radius:8px}
+.hero iframe{margin-top:32px}
+.credits{padding-bottom:20px}
 .hero img{display:block;width:100%;height:auto;margin-top:32px;border:1px solid var(--line);border-radius:8px}
 section{padding-block:44px}
 .band{background:var(--band);border-block:1px solid var(--line)}
@@ -43,7 +46,7 @@ section li br{display:none}
 section table:has(img) :is(tbody,tr){display:contents}
 section table:has(img){display:grid;grid-template-columns:1fr 1fr;gap:28px 24px}
 section table:has(img) td{display:block;width:auto;padding:0;border:0;color:var(--soft)}
-section td picture+br{display:none}
+section td :is(picture,iframe)+br{display:none}
 section td img{display:block;height:auto;margin-bottom:10px;border:1px solid var(--line);border-radius:8px}
 section td b{color:var(--ink);font-weight:600}
 

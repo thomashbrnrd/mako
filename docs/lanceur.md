@@ -115,6 +115,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   publier reconstruit le site. Corriger une ancienne note : `gh release edit`, puis `gh api -X POST repos/thomashbrnrd/mako/pages/builds`. Écrire chaque `feat` et `fix`
   pour un joueur : ce qu'il voit, sans mot technique ; le reste (`refactor`, `test`, `docs`…) n'y paraît pas.
 - **Images du site** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change. Jaquettes des jeux inventés : `launcher/covers.mjs`, pour ces images seulement (pas dans l'app).
+- **Vrai menu sur l'accueil** (demande de l'utilisateur, 2026-12-27) : `docs/menu.html` affiche `launcher/web` de `main` (par jsDelivr, à jour en 12 h au plus) avec les jeux de `docs/games.json`, jaquettes et logos par
+  lien, jamais copiés. Il remplace trois images du README, qui gardent des jeux inventés sur GitHub. Un nouveau jeu y entre seul ; son logo et son cadrage s'ajoutent dans `ART`, depuis le dossier `Art` de Mako.
 - **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
 - L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.
 - Ni signature Apple ni signature Windows : les deux systèmes avertissent à la première ouverture.

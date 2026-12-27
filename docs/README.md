@@ -21,7 +21,7 @@ Mako turns the games you own into programs for your computer. Choose one in a me
 </tr>
 </table>
 
-*The pictures show made-up games. Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
+*Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
 
 ## Before you start
 
