@@ -59,7 +59,7 @@ def main():
     good &= step(
         "our disc",
         [PYTHON, "tests/demo_disc.py", DEMO],
-        [ENGINE / "recomp/ppcrecomp", "emit", DEMO / "demo.dol", DEMO / "gen"],
+        [ENGINE / "recomp/ppcrecomp", "emit", DEMO / "demo.iso", DEMO / "gen"],
         [compiler, compiler.with_name("mako-cc-files"), DEMO / "gen", library],
         [
             PYTHON,

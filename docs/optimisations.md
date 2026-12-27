@@ -178,16 +178,24 @@ invalide son cache d'instructions (`icbi`) là où du code vient d'être écrit 
 2. `ppcrecomp emit … --loaded <ce dossier>` (fait par `tools/rebuild.py`) traduit ses fonctions pour l'adresse où il était.
 3. À chaque `icbi`, une fonction est mise en service si la mémoire contient exactement ses instructions, retirée sinon. Une erreur ne peut donc que ralentir.
 
-Limite : un module placé à une adresse jamais vue est interprété, jusqu'à la prochaine traduction. Pour qu'un nouveau jeu en profite : le jouer, puis `rebuild.py`.
+**Modules traduits dès l'installation (2026-12-27)** : `ppcrecomp emit` trouve lui-même les `.rel` du disque (compressés en Yaz0 et dans `RELS.arc` compris, `recomp/src/modules.cpp`) et les
+traduit une fois, pour n'importe quelle adresse. Avant, Mako installait un jeu sans rien connaître de ses modules : un joueur les interprétait à chaque partie, pour toujours.
+- Chaque module est lié à une adresse fictive (`PPC_MODULE_BASE`, après la mémoire de la GameCube). Son code ajoute `moved`, l'écart avec l'adresse réelle, à tout ce qui est une adresse à lui.
+- Une valeur que l'éditeur de liens du jeu complète (moitié d'adresse, appel vers un autre module) est lue dans l'instruction en mémoire ; celles qui visent le programme principal sont
+  connues d'avance.
+- Mise en service quand le jeu invalide la fin d'une section (`runtime/loaded_code.cpp`) : le module est reconnu par la liste que tient le SDK (`0x800030C8`), puis toutes ses instructions sont
+  comparées, sauf les champs complétés. Une différence, et il est interprété.
+- Instructions par image, avant / après, chez un joueur qui vient d'installer : Wind Waker (île) 61,2 → 48,6 M, Twilight Princess (premières scènes) 79,1 → 70,2, Mario Party 6 (plateau)
+  30,7 → 26,7. Plus aucun bloc inconnu sur ces trajets, contre 42 (Twilight Princess), 5 et 11 (Brawl). Autant que ce que nos parties avaient appris (48,5 sur l'île).
+- Prix : `game.lib` de 18 à 46 Mo (Wind Waker), 71 (Twilight Princess), 69 (Mario Party 6), 98 (Brawl) ; `emit` prend 2 à 4 s ; compilation de Wind Waker : 109 s, machine chargée.
+- Restent retenus en jouant, puis traduits pour une seule adresse (points 1 à 3) : les blocs compressés à la façon d'un jeu (Mario Tennis, Monster Hunter), les `.rel.LZ` de New Super Mario
+  Bros. Wii, et tout module chargé dans la seconde mémoire de la Wii.
+- Vérifié par une case de notre disque (`tests/demo_disc.py`) : sa couleur vient d'un module, et l'essai échoue si la traduction n'a pas servi.
 
-**À faire en premier (constaté le 2026-12-27)** : Mako installe un jeu sans `--loaded` (`launcher/main.cpp`, étape `Translating`). Chez un joueur, les modules sont donc interprétés à chaque
-partie, pour toujours. Wind Waker en a 235 (personnages, objets, végétation) : sur l'île au calme, 61,2 M d'instructions par image, contre 48,5 M avec ceux que nos parties ont appris.
-Concerne aussi Twilight Princess (623), Mario Party 6 (131), Brawl (125).
-- Piste : traduire les `.rel` depuis le disque à l'installation, sans connaître leur adresse. Leur table de relocations dit quelles instructions dépendent de l'endroit : lire ces valeurs dans la
-  mémoire au lieu de les figer, et calculer les adresses de retour depuis la base du module. Mise en service comme aujourd'hui, à l'`icbi`, en comparant tout sauf ces champs.
-- À mesurer : l'île de Wind Waker sans aucun module appris, puis la taille de `game.lib` et la durée d'installation.
-- Les arrêts de 1 à 3 s des parties de l'utilisateur (neuf, puis trois, puis aucun au-delà de 0,3 s) restent inexpliqués : modules interprétés et effets graphiques préparés pour la première
-  fois sont les deux suspects.
+**Arrêts de 1 à 3 s dans Wind Waker : expliqués (2026-12-28).** Ce n'était pas la vitesse. Les mêmes images de la même partie, rejouée sans aucun effet préparé d'avance, prennent 8 ms au
+lieu de 1,2 à 2 s. Le journal de macOS (`log show`) montre pour 8 des 11 arrêts un menu de la barre qui s'ouvre puis un choix, à la milliseconde près : le jeu s'arrête tant qu'un menu est ouvert.
+Un autre est le démarrage ; les deux derniers (1,1 s, dans la première partie) n'ont rien laissé dans le journal. À vérifier d'abord la prochaine fois qu'un joueur signale un arrêt net.
+
 Aussi : les tables de `switch` de GCC (distances ajoutées à l'adresse de la table), que nous ne reconnaissions pas.
 
 ### Où en sont les autres jeux (2026-12-26, un passage chacun ; Tennis, Brawl et Strikers : trois)

@@ -99,7 +99,6 @@
     "adaptations": [
      "button icons"
     ],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   }
@@ -262,7 +261,6 @@
     "adaptations": [
      "widescreen"
     ],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   }
@@ -423,7 +421,6 @@
     "adaptations": [
      "module address"
     ],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   }
@@ -549,7 +546,6 @@
     "adaptations": [
      "module address"
     ],
-    "interpreted_modules": 125,
     "speed_profile": true
    }
   },
@@ -579,7 +575,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   },
@@ -648,7 +643,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": false
    }
   },
@@ -678,7 +672,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": false
    }
   },
@@ -708,7 +701,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   },
@@ -785,7 +777,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 131,
     "speed_profile": true
    }
   },
@@ -811,7 +802,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   },
@@ -884,7 +874,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   },
@@ -965,7 +954,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": false
    }
   }
@@ -982,7 +970,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 623,
     "speed_profile": true
    }
   },
@@ -1133,7 +1120,6 @@
     "adaptations": [
      "widescreen"
     ],
-    "interpreted_modules": 0,
     "speed_profile": false
    }
   }
@@ -1246,7 +1232,6 @@
     "adaptations": [
      "widescreen"
     ],
-    "interpreted_modules": 235,
     "speed_profile": false
    }
   }
@@ -1370,7 +1355,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": true
    }
   },
@@ -1396,7 +1380,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": false
    }
   }
@@ -1413,7 +1396,6 @@
     "specific_lines": 0,
     "total_lines": 15150,
     "adaptations": [],
-    "interpreted_modules": 0,
     "speed_profile": false
    }
   }

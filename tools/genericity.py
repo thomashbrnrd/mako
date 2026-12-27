@@ -10,10 +10,9 @@ The share of code translated is left out on purpose: some discs keep data among 
 
 import argparse
 import re
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from games import ENGINE, GAMES, ROOT, discs, save_result
+from games import GAMES, ROOT, discs, save_result
 
 SOURCES = [
     p
@@ -27,7 +26,6 @@ KINDS = {
     "game_patches.hpp": "widescreen",
     "screen_sides.hpp": "widescreen",
 }
-RECOMPILER = ENGINE / "recomp/ppcrecomp"
 
 
 def entry_lines(lines, first):
@@ -53,14 +51,7 @@ def specific(game, sources):
     return found
 
 
-def measure(game, disc, sources):
-    files = subprocess.run(
-        [RECOMPILER, "files", disc],
-        capture_output=True,
-        text=True,
-        errors="replace",
-        check=True,
-    ).stdout
+def measure(game, sources):
     total = sum(map(len, sources.values()))
     lines = specific(game, sources)
     return {
@@ -68,10 +59,6 @@ def measure(game, disc, sources):
         "specific_lines": sum(lines.values()),
         "total_lines": total,
         "adaptations": sorted(lines),
-        "interpreted_modules": len(
-            re.findall(r"\.rel$", files, re.MULTILINE | re.IGNORECASE)
-        )
-        - ("module address" in lines),
         "speed_profile": (ROOT / "build/profiles" / f"{game}.profdata").exists(),
     }
 
@@ -85,17 +72,15 @@ def main():
     sources = {p: p.read_text().splitlines() for p in SOURCES}
     found = {**discs(), **{g: v["iso"] for g, v in GAMES.items() if v["iso"].exists()}}
     with ThreadPoolExecutor(4) as pool:
-        results = dict(
-            zip(found, pool.map(lambda g: measure(g, found[g], sources), found))
-        )
+        results = dict(zip(found, pool.map(lambda g: measure(g, sources), found)))
     print(
-        "| Jeu | Code propre au jeu | Adaptations | Modules interprétés | Profil de vitesse |\n"
-        "|---|---|---|---|---|"
+        "| Jeu | Code propre au jeu | Adaptations | Profil de vitesse |\n"
+        "|---|---|---|---|"
     )
     for game, r in sorted(results.items()):
         print(
             f"| `{game}` | {r['specific_percent']} % ({r['specific_lines']} lignes) | {', '.join(r['adaptations']) or '—'} | "
-            f"{r['interpreted_modules']} | {'oui' if r['speed_profile'] else '—'} |"
+            f"{'oui' if r['speed_profile'] else '—'} |"
         )
         if args.save:
             save_result(game, "generic", r)

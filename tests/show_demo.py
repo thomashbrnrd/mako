@@ -5,6 +5,7 @@ python3 tests/show_demo.py EXECUTABLE DIRECTORY [OPTION ...]   needs Pillow; wri
 
 import io
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -53,6 +54,10 @@ def main():
     command += ["--window", "640x480"]  # whole on the small screen of GitHub's Windows
     command += sys.argv[3:]
     env = os.environ | {"PPC_ALLOW_CPU_ADAPTER": "1"}  # GitHub has no graphics card
+    home = folder.resolve() / "home"  # nothing of an earlier run or of the user
+    shutil.rmtree(home, ignore_errors=True)
+    home.mkdir()
+    env |= dict.fromkeys(["HOME", "APPDATA", "XDG_DATA_HOME"], str(home))
     with open(folder / "log.txt", "w") as log:
         game = subprocess.Popen(command, stdout=log, stderr=log, env=env)
     try:
@@ -72,6 +77,8 @@ def main():
         sys.exit(f"the game stopped by itself: {ended}")
     if missing or wrong:
         sys.exit(f"not right on the screen: {missing or 'a part of a square'}")
+    if list(home.rglob("DEME01/code/*")):
+        sys.exit("the module's translation was not used")
     print("every square is right")
 
 

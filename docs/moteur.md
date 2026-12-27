@@ -411,7 +411,7 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
   runtime ou d'Aurora ne demande que le moteur ; un jeu n'est recompilé que si son C, les en-têtes de `ppc/` ou `mako-cc` changent. `--check` liste ceux à refaire. Aurora `f77492f` et LLVM (`compiler/get_llvm.sh`) sont dans `~/dev/_ext`.
 - **Jeu et moteur liés en un programme** : `python3 tools/rebuild.py --linked ID` (`build/cmake…`), pour `record_profile.py`, `install-app` et comparer : `PPC_LINKED=1` devant n'importe quel outil le joue.
 - **Code chargé en cours de partie** : ce que le jeu charge et exécute hors de son programme est retenu en jouant (avec `--render`) dans
-  `~/Library/Application Support/ppcrecomp/<ID>/code/`, puis traduit au `rebuild.py <ID>` suivant. Pour un jeu à modules : jouer son trajet, puis le reconstruire (`docs/optimisations.md`).
+  `~/Library/Application Support/ppcrecomp/<ID>/code/`, puis traduit au `rebuild.py <ID>` suivant. Les modules `.rel` du disque n'en ont pas besoin, ils sont traduits d'avance (`docs/optimisations.md`).
 - **Traces de débogage** : viser une seule image, jamais toute la partie (760 Mo en trois minutes, disque presque plein le 2026-12-26).
 - Jouer : `build/engine/runtime/ppcrun_native build/GFEP01.dol --disc "<iso>" --code build/gen/game.lib --render` (DualSense : ✕ = A).
 - **Sessions de jeu enregistrées** : `python3 tools/play_session.py <ID>` ouvre le jeu pour l'utilisateur et garde tout ce qu'il

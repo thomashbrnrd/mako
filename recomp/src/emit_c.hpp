@@ -6,12 +6,14 @@
 
 #include "analysis.hpp"
 #include "dol.hpp"
+#include "modules.hpp"
 
 namespace ppc {
 
 struct EmitStats {
   size_t functions = 0;
   size_t loaded_functions = 0;
+  size_t modules = 0, module_sections = 0;
   size_t files = 0;
   size_t instructions = 0;
   size_t dynamic_transfers =
@@ -20,9 +22,11 @@ struct EmitStats {
 
 // Writes one C function per discovered function into `dir`: gen_NNNN.c chunks,
 // funcs.h and table.c. `loaded`: code seen in memory in earlier sessions, each
-// translated for the address where it was.
+// translated for the address where it was. `modules`: the disc's, translated
+// for any address.
 bool emit_c(const Dol& dol, const Analysis& an,
-            const std::vector<Section>& loaded, const std::string& dir,
+            const std::vector<Section>& loaded,
+            const std::vector<Module>& modules, const std::string& dir,
             EmitStats* stats, std::string* error);
 
 }  // namespace ppc

@@ -57,7 +57,7 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
       - name: Build our demo disc as a game
         run: |
-          python tests/demo_disc.py demo && build/recomp/ppcrecomp emit demo/demo.dol demo/gen
+          python tests/demo_disc.py demo && build/recomp/ppcrecomp emit demo/demo.iso demo/gen
           cmake build -DPPC_GEN_DIR=$PWD/demo/gen && cmake --build build --target ppcrun_native
       - name: Play it
         run: |

@@ -126,18 +126,18 @@ std::vector<ppc::Section> read_loaded(const ppc::Dol& dol, const char* dir) {
 }
 
 int cmd_emit(const ppc::Dol& dol, const std::vector<ppc::Section>& loaded,
-             const char* dir) {
+             const std::vector<ppc::Module>& modules, const char* dir) {
   const ppc::Analysis an = ppc::analyze(dol);
   ppc::EmitStats st;
   std::string error;
-  if (!ppc::emit_c(dol, an, loaded, dir, &st, &error)) {
+  if (!ppc::emit_c(dol, an, loaded, modules, dir, &st, &error)) {
     std::fprintf(stderr, "error: %s\n", error.c_str());
     return 1;
   }
   std::printf(
-      "%zu functions, %zu more loaded by the game, %zu instructions in %zu "
-      "files; %zu dynamic transfers\n",
-      st.functions, st.loaded_functions, st.instructions, st.files,
+      "%zu functions, %zu more loaded by the game (%zu modules), %zu "
+      "instructions in %zu files; %zu dynamic transfers\n",
+      st.functions, st.loaded_functions, st.modules, st.instructions, st.files,
       st.dynamic_transfers);
   return 0;
 }
@@ -184,7 +184,8 @@ int main(int argc, char** argv) {
     else
       return usage();
   }
-  if (ppc::Disc disc; linked)
+  ppc::Disc disc;
+  if (linked)
     linked =
         disc.open(argv[2], &error) && dol->add_modules(disc, modules, &error);
   if (!linked) {
@@ -202,7 +203,8 @@ int main(int argc, char** argv) {
     return 0;
   }
   if (!std::strcmp(argv[1], "emit") && argc > 3)
-    return cmd_emit(*dol, read_loaded(*dol, loaded), argv[3]);
+    return cmd_emit(*dol, read_loaded(*dol, loaded),
+                    ppc::read_modules(disc, dol->modules), argv[3]);
   if (!std::strcmp(argv[1], "functions"))
     return cmd_functions(*dol, argc > 3 ? argv[3] : nullptr);
   return usage();

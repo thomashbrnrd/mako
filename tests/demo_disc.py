@@ -10,15 +10,19 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from dolphin_semantics import d, spr
+from dolphin_semantics import d, spr, x
 
 CODE, DATA, FIFO = 0x80003100, 0x80010000, 0x00100000
 FIELD = 675_000  # time base ticks in a sixtieth of a second
 FAR = float(0xFFFFFF)
 
+INVERT = CODE + 4  # a function of the executable: inverts r3
+MODULE_LIST = 0x800030C8  # where the SDK's linker keeps it
+
 WRONG = (255, 0, 255)
 SQUARES = {
-    "a texture changed in memory is read again": (0, 255, 255),  # Gauntlet's movies
+    # Gauntlet's movies; the new colour comes from a module, like The Wind Waker's
+    "a texture changed in memory is read again": (0, 255, 255),
     "a draw without an alpha test": (255, 255, 0),  # kept the previous draw's
     "more than 20 palettes": (255, 128, 0),  # Gauntlet, The Wind Waker
     "a depth texture": (0, 255, 128),  # Double Dash
@@ -57,6 +61,9 @@ class Data:
 def rgb565(colour):
     r, g, b = colour
     return r >> 3 << 11 | g >> 2 << 5 | b >> 3
+
+
+CHANGED = rgb565(next(iter(SQUARES.values()))) * 0x10001
 
 
 def texture(address, form=4, size=4, place=0):  # RGB565, a single tile
@@ -221,7 +228,7 @@ def missing_coordinates(right, data):
 
 def pictures(data):
     """The commands of the first picture, those of all the others, and the texture that changes between them."""
-    again, alpha, many, depth, plane, skipped, missing, lines = SQUARES.values()
+    _, alpha, many, depth, plane, skipped, missing, lines = SQUARES.values()
     texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
     start = [
         cp(0x30, 60 << 6),
@@ -273,11 +280,57 @@ def pictures(data):
     ]
     parts = [b"".join(p) for p in (first, others)]
     streams = [(data.place(p), (len(p) + 31) // 32 * 8) for p in parts]
-    return *streams, texels, rgb565(again) * 0x10001
+    return *streams, texels
 
 
-def program(first, others, texels, colour):
-    code = []
+def module(colour):
+    """A relocatable module (.rel) whose only function returns `colour`; and where its code and its data start."""
+    header, sections, code, constant = 0x4C, 0x4C, 0x60, 0x80
+    instructions = [
+        spr(339, 12, 8),  # keeps the return address
+        d(15, 4, 0, 0),  # r4 = high half of the constant's address
+        d(32, 3, 4, 0),  # r3 = the constant, at its low half
+        0x48000001,  # calls INVERT
+        spr(467, 12, 8),
+        0x4E800020,
+    ]
+    relocations = [  # distance from the previous one, type, section, offset
+        (0, 202, 0, 0),  # in section 0:
+        (6, 6, 1, 0),
+        (4, 4, 1, 0),
+        (0, 203, 0, 0),
+    ]
+    calls = [(0, 202, 0, 0), (12, 10, 0, INVERT), (0, 203, 0, 0)]
+    imports = 0xA0
+    tables = imports + 16
+    image = struct.pack(">12I", 1, 0, 0, 2, sections, 0, 0, 3, 0, 0, imports, 16)
+    image = image.ljust(header, b"\0")
+    image += struct.pack(">4I", code | 1, 4 * len(instructions), constant, 4)
+    image = image.ljust(code, b"\0") + struct.pack(">6I", *instructions)
+    image = image.ljust(constant, b"\0") + struct.pack(">I", colour ^ 0xFFFFFFFF)
+    image = image.ljust(imports, b"\0")
+    image += struct.pack(">4I", 1, tables, 0, tables + 8 * len(relocations))
+    for entry in relocations + calls:
+        image += struct.pack(">HBBI", *entry)
+    return image, code, constant
+
+
+def linked(colour, base):
+    """The same as a game leaves it in memory once it has loaded it at `base`."""
+    image, code, constant = module(colour)
+    image, data = bytearray(image), base + constant
+    struct.pack_into(">I", image, 0x10, base + 0x4C)
+    struct.pack_into(">I", image, 0x4C, base + code | 1)
+    struct.pack_into(">I", image, 0x54, data)
+    struct.pack_into(">H", image, code + 6, data + 0x8000 >> 16)
+    struct.pack_into(">H", image, code + 10, data & 0xFFFF)
+    branch = 0x48000001 | (INVERT - (base + code + 12)) & 0x03FFFFFC
+    struct.pack_into(">I", image, code + 12, branch)
+    return bytes(image), base + code
+
+
+def program(first, others, texels, loaded, function):
+    code = [0x4800000C, x(31, 3, 3, 3, 124), 0x4E800020]  # INVERT, and over it
 
     def load(register, value):
         code.extend([d(15, register, 0, value >> 16), d(24, register, register, value)])
@@ -312,8 +365,13 @@ def program(first, others, texels, colour):
     load(6, 0xCC008000)
     load(9, FIELD)
     show(*first)
+    store(36, MODULE_LIST, loaded)
+    load(4, function)
+    code.append(x(31, 0, 0, 4, 982))  # icbi: the module is ready
+    code.extend([spr(467, 4, 9), 0x4E800421])  # calls it
     for word in range(8):
-        store(36, (texels | 0xC0000000) + 4 * word, colour)  # past the CPU's cache
+        load(4, (texels | 0xC0000000) + 4 * word)  # past the CPU's cache
+        code.append(d(36, 3, 4, 0))
     start = len(code)
     show(*others)
     code.append(18 << 26 | ((start - len(code)) * 4 & 0x03FFFFFC))
@@ -322,7 +380,12 @@ def program(first, others, texels, colour):
 
 def dol():
     data = Data()
-    code = program(*pictures(data))
+    parts = pictures(data)
+    loaded = data.place(module(CHANGED)[0])
+    image, function = linked(CHANGED, loaded)
+    at = loaded - DATA
+    data.bytes = data.bytes[:at] + image + data.bytes[at + len(image) :]
+    code = program(*parts, loaded, function)
     code += bytes(-len(code) % 32)
     offsets, addresses, sizes = [0] * 18, [0] * 18, [0] * 18
     offsets[0], addresses[0], sizes[0] = 0x100, CODE, len(code)
@@ -332,9 +395,11 @@ def dol():
 
 
 def disc(executable):
-    files = struct.pack(">3I", 1 << 24, 0, 1)  # an empty root directory
     at, table = 0x3000, 0x2800
-    image = bytearray(at) + executable
+    rel = module(CHANGED)[0]
+    end = at + (len(executable) + 31) // 32 * 32
+    files = struct.pack(">6I", 1 << 24, 0, 2, 0, end, len(rel)) + b"shown.rel\0"
+    image = bytearray(at) + executable.ljust(end - at, b"\0") + rel
     image[0:6] = b"DEME01"
     image[0x1C:0x20] = bytes.fromhex("C2339F3D")
     image[0x20:0x29] = b"Mako demo"

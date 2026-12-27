@@ -28,6 +28,19 @@ std::vector<std::pair<uint32_t, uint32_t>>
     g_by_line;  // (cache line, function that has code there), sorted
 std::map<uint32_t, Range> g_ranges;  // code loaded, by start address
 uint32_t g_last_line = 0, g_last_start = 0;
+
+// The code of a module in memory: what was translated of it is used once the
+// game's linker, which invalidates each section when it is done with it, has
+// reached its end.
+struct Linked {
+  uint32_t start, end;
+  const PPCModuleCode* code;  // null while it is being linked
+};
+std::multimap<uint32_t, const PPCModuleCode*> g_modules;  // by module
+std::vector<Linked> g_linked;
+Linked g_linking = {};  // the section being invalidated
+uint32_t g_linking_module = 0;
+
 uint32_t g_seen_start = 0,
          g_seen_end = 0;  // the interpreter is in this range, already examined
 
@@ -84,7 +97,81 @@ bool is_kept(uint32_t start, const uint8_t* code, size_t size, size_t at) {
   return false;
 }
 
+void use_functions(const Linked& l, bool use) {
+  const uint32_t moved = l.start - l.code->addr;
+  if (use) *l.code->moved = moved;
+  for (uint32_t i = 0; i < l.code->function_count; ++i) {
+    const PPCFuncEntry& f = l.code->functions[i];
+    if (use || ppc_lookup(f.addr + moved) == f.fn)
+      ppc_set_function(f.addr + moved, use ? f.fn : nullptr);
+  }
+}
+
+// The section of a module that holds `line`, from the list of modules that the
+// SDK's linker keeps, for debuggers.
+Linked find_section(PPCState* s, uint32_t line) {
+  constexpr uint32_t kFirstModule = 0x800030C8;
+  constexpr int kMostModules = 1000;
+  auto read = [&](uint32_t at) {
+    return ppc_ram_ptr(s, at, 4) ? ppc_read32(s, at) : 0;
+  };
+  uint32_t module = read(kFirstModule);
+  for (int n = 0; module && n < kMostModules; ++n, module = read(module + 4)) {
+    const uint32_t count = std::min(read(module + 12), 64u),
+                   table = read(module + 16);
+    for (uint32_t i = 0; i < count; ++i) {
+      const uint32_t start = read(table + 8 * i),
+                     size = read(table + 8 * i + 4);
+      if ((start & 1) && line + kLine > start && line < start + size) {
+        g_linking_module = read(module);
+        return {start & ~1u, (start & ~1u) + size, nullptr};
+      }
+    }
+  }
+  return {};
+}
+
+uint64_t hash_linked(const PPCModuleCode& m, const uint8_t* linked) {
+  std::vector<uint8_t> code(linked, linked + m.size);
+  for (uint32_t i = 0; i < m.moving_count; ++i)
+    for (uint32_t b = 0, at = m.moving[i] & ~3u; b < 4 && at + b < m.size; ++b)
+      code[at + b] &= uint8_t(~ppc_moving_mask(m.moving[i]) >> (24 - 8 * b));
+  return ppc_code_hash(code.data(), code.size());
+}
+
+void module_invalidated(PPCState* s, uint32_t line) {
+  static uint32_t last = 0;
+  if (std::exchange(last, line) + kLine != line || line >= g_linking.end)
+    g_linking = find_section(s, line);
+  std::erase_if(g_linked, [&](const Linked& l) {
+    const bool changed = line + kLine > l.start && line < l.end;
+    if (changed) use_functions(l, false);
+    return changed;
+  });
+  if (line + kLine < g_linking.end || !g_linking.end) return;
+  const uint32_t size = g_linking.end - g_linking.start;
+  const uint8_t* code = ppc_ram_ptr(s, g_linking.start, size);
+  const auto [first, last_one] = g_modules.equal_range(g_linking_module);
+  for (auto i = first; code && i != last_one; ++i) {
+    if (i->second->size != size ||
+        hash_linked(*i->second, code) != i->second->hash)
+      continue;
+    g_linked.push_back({g_linking.start, g_linking.end, i->second});
+    use_functions(g_linked.back(), true);
+    break;
+  }
+}
+
 }  // namespace
+
+uint32_t loaded_code_end() {
+  // They are in the console's main memory, which ends there.
+  if (game->module_count) return PPC_MODULE_BASE;
+  uint32_t end = 0;
+  for (uint32_t i = 0; i < game->loaded_count; ++i)
+    end = std::max(end, game->loaded[i].addr);
+  return end;
+}
 
 void start_loaded_code(const std::string& directory) {
   g_directory = directory;
@@ -94,11 +181,14 @@ void start_loaded_code(const std::string& directory) {
          line += kLine)
       g_by_line.push_back({line, i});
   }
+  for (uint32_t i = 0; i < game->module_count; ++i)
+    g_modules.insert({game->modules[i].id, &game->modules[i]});
   std::sort(g_by_line.begin(), g_by_line.end());
 }
 
 void code_invalidated(PPCState* s, uint32_t line) {
   add_line(line);
+  if (!g_modules.empty()) module_invalidated(s, line);
   const auto [first, last] = functions_at(line);
   for (auto i = first; i != last; ++i) {
     const PPCLoadedFunction& f = game->loaded[i->second];

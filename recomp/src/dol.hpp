@@ -26,6 +26,7 @@ struct Dol {
   uint32_t entry = 0;
   uint32_t bss_address = 0;
   uint32_t bss_size = 0;
+  std::vector<std::string> modules;  // paths of those added below
 
   // A DOL file, or a disc image: its main executable.
   static std::optional<Dol> load(const std::string& path, std::string* error);
@@ -37,7 +38,7 @@ struct Dol {
   // them: "path@base,bss", both in hexadecimal. Games that load at a fixed
   // place get them recompiled with the rest. Without any, those known for this
   // disc.
-  bool add_modules(const Disc& disc, std::vector<std::string> modules,
+  bool add_modules(const Disc& disc, std::vector<std::string> places,
                    std::string* error);
 
   const Section* section_at(uint32_t addr) const;

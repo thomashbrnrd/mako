@@ -65,11 +65,10 @@ function picture(image) {
 
 function code(generic) {
   if (!generic) return [text('Not checked yet.')];
-  const {adaptations, specific_percent, specific_lines, interpreted_modules, speed_profile} = generic.values;
+  const {adaptations, specific_percent, specific_lines, speed_profile} = generic.values;
   const facts = [adaptations.length
     ? `${words(adaptations.join(', '))}: ${plural(specific_lines, 'line')}, ${specific_percent}% of Mako's code.`
     : "Nothing in Mako's code is written for this game."];
-  if (interpreted_modules) facts.push(`${interpreted_modules} parts of its program are loaded during play. One that was not translated beforehand runs slower.`);
   if (speed_profile) facts.push('For speed, it was also measured compiled with a recording of how it is played.');
   return [el('ul', {className: 'soft'}, ...facts.map(textContent => el('li', {textContent}))), el('p', {}, link('measures.html#written-for-a-game', 'What this means'))];
 }

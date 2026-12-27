@@ -29,6 +29,44 @@ typedef struct PPCLoadedFunction {
 extern const PPCLoadedFunction ppc_gen_loaded[];
 extern const size_t ppc_gen_loaded_count;
 
+/* The code of a relocatable module, translated once for wherever the game loads
+ * it. Addresses are those it has at PPC_MODULE_BASE; `*moved` is what to add,
+ * which its functions read. */
+#define PPC_MODULE_BASE 0x81800000u
+typedef struct PPCModuleCode {
+  uint32_t id; /* the module's */
+  uint32_t addr, size;
+  uint64_t hash;          /* of its instructions, without the bits below */
+  const uint32_t* moving; /* by address: PPCMoving + distance from `addr` */
+  uint32_t moving_count;
+  const PPCFuncEntry* functions;
+  uint32_t function_count;
+  uint32_t* moved;
+} PPCModuleCode;
+/* The bits of an instruction that depend on where modules are: all, an
+ * immediate or a branch's distance. */
+enum PPCMoving { PPC_MOVING_ALL, PPC_MOVING_HALF, PPC_MOVING_BRANCH };
+static inline uint32_t ppc_moving_mask(uint32_t moving) {
+  return (moving & 3) == PPC_MOVING_ALL    ? 0xFFFFFFFFu
+         : (moving & 3) == PPC_MOVING_HALF ? 0xFFFFu
+                                           : 0x03FFFFFCu;
+}
+extern const PPCModuleCode ppc_gen_modules[];
+extern const size_t ppc_gen_module_count;
+
+/* The immediate that the game's linker gave to the instruction at `code`. */
+static inline uint32_t ppc_linked_half(const uint8_t* code) {
+  uint16_t v;
+  memcpy(&v, code + 2, 2);
+  return __builtin_bswap16(v);
+}
+/* Where it made the branch at `code` go, from the branch. */
+static inline uint32_t ppc_linked_distance(const uint8_t* code) {
+  uint32_t v;
+  memcpy(&v, code, 4);
+  return (uint32_t)((int32_t)((__builtin_bswap32(v) & 0x03FFFFFCu) << 6) >> 6);
+}
+
 static inline uint64_t ppc_code_hash(const uint8_t* code, size_t size) {
   uint64_t h = 0xCBF29CE484222325u; /* FNV-1a, by words */
   for (size_t i = 0; i + 4 <= size; i += 4) {
@@ -39,11 +77,10 @@ static inline uint64_t ppc_code_hash(const uint8_t* code, size_t size) {
   return h;
 }
 
-/* The loaded ones only make room in the table: ppc_set_function adds and
- * removes them. */
+/* `end`: where the memory ends to which the game may load more functions, that
+ * ppc_set_function adds and removes; or 0. */
 void ppc_register_functions(const PPCFuncEntry* list, size_t count,
-                            const PPCLoadedFunction* loaded,
-                            size_t loaded_count);
+                            uint32_t end);
 void ppc_set_function(uint32_t addr, PPCFunc fn);
 PPCFunc ppc_lookup(uint32_t addr);
 /* The functions that save where a thread is and continue one from there: the

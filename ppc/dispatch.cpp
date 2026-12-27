@@ -16,15 +16,13 @@ PPCFuncEntry g_contexts[4] = {};  // the functions kept out of the table
 PPCCallTable ppc_call_table = {nullptr, 0, 0};
 
 extern "C" void ppc_register_functions(const PPCFuncEntry* list, size_t count,
-                                       const PPCLoadedFunction* loaded,
-                                       size_t loaded_count) {
-  uint32_t lo = UINT32_MAX, hi = 0;
+                                       uint32_t end) {
+  uint32_t lo = UINT32_MAX, hi = end;
   for (size_t i = 0; i < count; ++i) {
     lo = std::min(lo, list[i].addr);
     hi = std::max(hi, list[i].addr);
   }
   if (!count) return;
-  for (size_t i = 0; i < loaded_count; ++i) hi = std::max(hi, loaded[i].addr);
   g_base = lo;
   g_count = ((hi - lo) >> 2) + 1;
   std::free(g_table);

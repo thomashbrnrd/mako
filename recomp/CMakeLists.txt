@@ -5,6 +5,7 @@ add_library(ppcrecomp_core STATIC
     src/effects.cpp
     src/emit_c.cpp
     src/locals.cpp
+    src/modules.cpp
 )
 target_include_directories(ppcrecomp_core PUBLIC src)
 target_link_libraries(ppcrecomp_core PUBLIC ppc)

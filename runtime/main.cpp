@@ -912,8 +912,8 @@ int main(int argc, char** argv) {
 #ifdef PPC_NATIVE
   for (size_t i = 0; i < game->wait_loop_count; ++i)
     g_run.wait_loops[game->wait_loops[i].head] = game->wait_loops[i].wait;
-  ppc_register_functions(game->functions, game->function_count, game->loaded,
-                         game->loaded_count);
+  ppc_register_functions(game->functions, game->function_count,
+                         loaded_code_end());
   ppc_enable_direct_calls(game->contexts);
   if (game->call_table) *game->call_table = ppc_call_table;
   ppc_call(s.get(), dol->entry, 0);

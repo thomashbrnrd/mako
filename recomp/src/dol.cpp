@@ -6,6 +6,8 @@
 #include <fstream>
 #include <iterator>
 
+#include "modules.hpp"
+
 namespace ppc {
 
 namespace {
@@ -88,22 +90,18 @@ std::optional<Dol> Dol::parse(const std::vector<uint8_t>& data,
   return dol;
 }
 
-bool Dol::add_modules(const Disc& disc, std::vector<std::string> modules,
+bool Dol::add_modules(const Disc& disc, std::vector<std::string> places,
                       std::string* error) {
   uint8_t head[8];  // game ID, disc number, revision
-  if (modules.empty() && disc.read(0, head, sizeof head))
+  if (places.empty() && disc.read(0, head, sizeof head))
     for (const KnownModule& m : kModules)
       if (!std::memcmp(head, m.id, 6) && head[7] == m.revision)
-        modules.push_back(m.where);
-  return std::all_of(modules.begin(), modules.end(), [&](const auto& where) {
+        places.push_back(m.where);
+  return std::all_of(places.begin(), places.end(), [&](const auto& where) {
     return add_module(disc, where, error);
   });
 }
 
-// A module: a header, sections whose offsets are from its start (bit 0: code),
-// and for each module it refers to, a list of relocations: distance from the
-// previous one, type, target section and offset. Module 0 is the DOL, by
-// address.
 bool Dol::add_module(const Disc& disc, const std::string& where,
                      std::string* error) {
   const size_t at = where.rfind('@'), comma = where.rfind(',');
@@ -115,106 +113,15 @@ bool Dol::add_module(const Disc& disc, const std::string& where,
   const uint32_t bss =
       uint32_t(std::strtoul(where.c_str() + comma + 1, nullptr, 16));
   std::vector<uint8_t> d;
+  modules.push_back(where.substr(0, at));
   for (const auto& f : disc.files())
-    if (f.path == where.substr(0, at)) {
+    if (f.path == modules.back()) {
       d.resize(f.size);
       if (!disc.read(f.offset, d.data(), d.size())) return false;
     }
-  if (d.size() < 0x48) return false;
-  const uint32_t id = be32(d, 0), count = be32(d, 0x0C), table = be32(d, 0x10),
-                 imports = be32(d, 0x28), imports_size = be32(d, 0x2C);
-  if (table + 8ull * count > d.size() ||
-      imports + uint64_t(imports_size) > d.size())
-    return false;
-  auto address = [&](uint32_t section) {
-    const uint32_t offset =
-        section < count ? be32(d, table + 8 * section) & ~1u : 0;
-    return offset ? base + offset : bss;
-  };
-  enum : uint8_t {
-    kAddr32 = 1,
-    kAddr24,
-    kAddr16,
-    kLow,
-    kHigh,
-    kHighAdjusted,
-    kAddr14,
-    kRel24 = 10,
-    kRel14,
-    kNone = 201,
-    kSection,
-    kEnd = 203
-  };
-  for (uint32_t i = imports; i < imports + imports_size; i += 8) {
-    const uint32_t module = be32(d, i);
-    const bool known = module == 0 || module == id;
-    bool text = false;
-    uint32_t place = 0;
-    for (uint32_t r = be32(d, i + 4); r + 8 <= d.size(); r += 8) {
-      const uint8_t type = d[r + 2];
-      if (type == kEnd) break;
-      if (type == kSection) {
-        place = be32(d, table + 8 * d[r + 3]);
-        text = place & 1;
-        place &= ~1u;
-        continue;
-      }
-      place += uint32_t(d[r]) << 8 | d[r + 1];
-      if (place + 4 > d.size()) return false;
-      if (!known) {  // linked at run time: an invalid word leaves that
-                     // instruction to the interpreter, which reads RAM
-        if (text && type != kNone)
-          std::fill_n(d.begin() + (place & ~3u), 4, uint8_t(0));
-        continue;
-      }
-      const uint32_t target = be32(d, r + 4) + (module ? address(d[r + 3]) : 0);
-      auto put = [&](uint32_t mask, uint32_t value) {
-        const uint32_t word = (be32(d, place) & ~mask) | (value & mask);
-        for (int b = 0; b < 4; ++b)
-          d[place + b] = uint8_t(word >> (24 - 8 * b));
-      };
-      switch (type) {
-        case kAddr32:
-          put(0xFFFFFFFF, target);
-          break;
-        case kAddr24:
-          put(0x03FFFFFC, target);
-          break;
-        case kAddr16:
-        case kLow:
-          put(0xFFFF0000, target << 16);
-          break;
-        case kHigh:
-          put(0xFFFF0000, target);
-          break;
-        case kHighAdjusted:
-          put(0xFFFF0000, target + 0x8000);
-          break;
-        case kRel24:
-          put(0x03FFFFFC, target - (base + place));
-          break;
-        case kAddr14:
-          put(0x0000FFFC, target);
-          break;
-        case kRel14:
-          put(0x0000FFFC, target - (base + place));
-          break;
-        default:
-          break;  // kNone, or a mark
-      }
-    }
-  }
-  for (uint32_t i = 0; i < count; ++i) {
-    const uint32_t offset = be32(d, table + 8 * i), start = offset & ~1u,
-                   size = be32(d, table + 8 * i + 4);
-    if (!start || !size) continue;
-    if (start + uint64_t(size) > d.size()) return false;
-    sections.push_back({(offset & 1) != 0,
-                        int(i),
-                        base + start,
-                        size,
-                        {d.begin() + start, d.begin() + start + size}});
-  }
+  Module m;
+  if (!link_module(std::move(d), base, bss, false, &m)) return false;
+  std::move(m.sections.begin(), m.sections.end(), std::back_inserter(sections));
   return true;
 }
 

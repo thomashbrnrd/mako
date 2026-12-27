@@ -40,6 +40,8 @@ typedef struct PPCGame {
   size_t wait_loop_count;
   const PPCLoadedFunction* loaded;
   size_t loaded_count;
+  const PPCModuleCode* modules;
+  size_t module_count;
   const PPCContextFunctions* contexts;
   uint32_t entry;
   void** engine;            /* null when linked with the engine */

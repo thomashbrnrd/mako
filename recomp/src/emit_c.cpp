@@ -35,14 +35,21 @@ void put(std::string& out, const char* fmt, ...) {
 class FunctionEmitter {
  public:
   // `fixed`: the functions always in memory, which can be called by name.
+  // `module`: the one the function is in, if any, whose name starts with
+  // `prefix`; it is then `moved` away from the address it has here.
   FunctionEmitter(const Dol& dol, const Analysis& an, const Analysis& fixed,
-                  const Function& f, EmitStats& stats, std::string& out)
+                  const Function& f, EmitStats& stats, std::string& out,
+                  const Module* module = nullptr,
+                  const std::string& prefix = {})
       : dol_(dol),
         an_(an),
         fixed_(fixed),
         f_(f),
         stats_(stats),
         out_(out),
+        module_(module),
+        prefix_(prefix),
+        moved_(module ? " + moved" : ""),
         local_(!saves_context()),
         blocks_(analyse_blocks(dol, f, an.wait_loops, local_)) {}
 
@@ -53,6 +60,11 @@ class FunctionEmitter {
     // branch to unknown code) is handed to the interpreter until the function
     // returns there; LR itself may by then hold an inner call's return.
     put(out_, "  const uint32_t lr0 = g->lr;\n  (void)lr0;\n");
+    if (module_)
+      put(out_,
+          "  const uint32_t moved = %smoved;\n  const uint8_t* const code = "
+          "g->ram + ((0x%08Xu + moved) & 0x3FFFFFFFu);\n  (void)code;\n",
+          prefix_.c_str(), f_.start);
     if (local_)
       put(out_,
           "  PPCState l, *const s = &l;\n  l.ram = g->ram; l.l2c = g->l2c; "
@@ -75,9 +87,9 @@ class FunctionEmitter {
       if (b.safepoint) {
         sync();
         put(out_,
-            "  if (waiting) {\n  waiting = 0;\n  ppc_safepoint(g, 0x%08Xu, "
+            "  if (waiting) {\n  waiting = 0;\n  ppc_safepoint(g, 0x%08Xu%s, "
             "%d);\n  }\n",
-            start, an_.wait_loops.at(start));
+            start, moved_, an_.wait_loops.at(start));
       }
       bool falls_through = true;
       for (uint32_t a = start; a < b.end; a += 4) {
@@ -132,14 +144,23 @@ class FunctionEmitter {
   }
 
   // Calls `target` as a function that returns to `ret` (a C expression).
-  void transfer(uint32_t target, const char* ret) {
+  void transfer(uint32_t target, const char* ret, uint32_t from = 0) {
     if (an_.os.loads(target)) {
       put(out_, "  ppc_load_context(g, 0x%08Xu);\n", target);
     } else if (fixed_.functions.count(target)) {
       put(out_, "  f_%08X(g);\n", target);
+    } else if (module_ && an_.functions.count(target)) {
+      put(out_, "  %s%08X(g);\n", prefix_.c_str(), target);
+    } else if (from && moving(from)) {  // to another module
+      ++stats_.dynamic_transfers;
+      put(out_,
+          "  ppc_call_indirect(g, 0x%08Xu + moved + ppc_linked_distance(code + "
+          "%u), %s);\n",
+          from, from - f_.start, ret);
     } else {
       ++stats_.dynamic_transfers;
-      put(out_, "  ppc_call_indirect(g, 0x%08Xu, %s);\n", target, ret);
+      put(out_, "  ppc_call_indirect(g, 0x%08Xu%s, %s);\n", target,
+          dol_.section_at(target) ? moved_ : "", ret);
     }
   }
 
@@ -152,10 +173,13 @@ class FunctionEmitter {
       put(out_, "  goto L_%08X;\n", target);
     } else {
       store(dirty_);
-      transfer(target, "lr0");
+      transfer(target, "lr0", from);
       put(out_, "  return;\n");
     }
   }
+
+  // Whether the game's linker completes the instruction.
+  bool moving(uint32_t a) const { return module_ && module_->moving.count(a); }
 
   // Whether the instruction has a cheaper variant (ppc_op_<name>_sc) because of
   // a register known to hold singles: frC, which the Gekko rounds, or the one
@@ -205,15 +229,15 @@ class FunctionEmitter {
       case Op::b: {
         const uint32_t t = ppc_branch_target(w, a);
         if (ppc_lk(w)) {
-          put(out_, "  s->lr = 0x%08Xu;\n", a + 4);
+          put(out_, "  s->lr = 0x%08Xu%s;\n", a + 4, moved_);
           sync();
           if (an_.os.saves(t)) {
             put(out_,
-                "  if (!_setjmp(*ppc_save_point(g, 0x%08Xu))) f_%08X(g);\n",
-                a + 4, t);
+                "  if (!_setjmp(*ppc_save_point(g, 0x%08Xu%s))) f_%08X(g);\n",
+                a + 4, moved_, t);
             return true;
           }
-          transfer(t, "g->lr");
+          transfer(t, "g->lr", a);
           return !an_.os.loads(t);
         }
         jump(a, t);
@@ -224,9 +248,9 @@ class FunctionEmitter {
         if (ppc_lk(w)) {
           // bcl to the next instruction only reads the pc into LR.
           put(out_,
-              "  { int taken = ppc_bc_taken(s, 0x%08Xu); s->lr = 0x%08Xu; "
+              "  { int taken = ppc_bc_taken(s, 0x%08Xu); s->lr = 0x%08Xu%s; "
               "(void)taken;\n",
-              w, a + 4);
+              w, a + 4, moved_);
           if (t != a + 4) {
             sync();
             put(out_, "  if (taken) {\n");
@@ -249,11 +273,11 @@ class FunctionEmitter {
         if (ppc_lk(w)) {
           put(out_,
               "  { uint32_t t = s->lr & ~3u; int taken = ppc_bc_taken(s, "
-              "0x%08Xu); s->lr = 0x%08Xu;\n",
-              w, a + 4);
+              "0x%08Xu); s->lr = 0x%08Xu%s;\n",
+              w, a + 4, moved_);
           sync();
-          put(out_, "  if (taken) ppc_call_indirect(g, t, 0x%08Xu); }\n",
-              a + 4);
+          put(out_, "  if (taken) ppc_call_indirect(g, t, 0x%08Xu%s); }\n",
+              a + 4, moved_);
           return true;
         }
         if (always_taken(w)) {
@@ -270,17 +294,17 @@ class FunctionEmitter {
         if (ppc_lk(w)) {
           put(out_,
               "  { uint32_t t = s->ctr & ~3u; int taken = ppc_bcctr_taken(s, "
-              "0x%08Xu); s->lr = 0x%08Xu;\n",
-              w, a + 4);
+              "0x%08Xu); s->lr = 0x%08Xu%s;\n",
+              w, a + 4, moved_);
           sync();
-          put(out_, "  if (taken) ppc_call_indirect(g, t, 0x%08Xu); }\n",
-              a + 4);
+          put(out_, "  if (taken) ppc_call_indirect(g, t, 0x%08Xu%s); }\n",
+              a + 4, moved_);
           return true;
         }
         if (!always) put(out_, "  if (ppc_bcctr_taken(s, 0x%08Xu)) {\n", w);
         for (const JumpTable& jt : f_.jump_tables) {
           if (jt.bctr != a) continue;
-          put(out_, "  switch (s->ctr) {\n");
+          put(out_, "  switch (s->ctr%s) {\n", module_ ? " - moved" : "");
           std::set<uint32_t> seen;
           for (uint32_t t : jt.targets) {
             if (!seen.insert(t).second) continue;
@@ -298,9 +322,9 @@ class FunctionEmitter {
       case Op::sc:
         sync();
         put(out_,
-            "  g->pc = 0x%08Xu;\n  ppc_op_sc(g, 0x%08Xu);\n  ppc_call(g, "
-            "g->npc, 0x%08Xu);\n",
-            a, w, a + 4);
+            "  g->pc = 0x%08Xu%s;\n  ppc_op_sc(g, 0x%08Xu);\n  ppc_call(g, "
+            "g->npc, 0x%08Xu%s);\n",
+            a, moved_, w, a + 4, moved_);
         return true;
       case Op::rfi:
         sync();
@@ -321,25 +345,30 @@ class FunctionEmitter {
       case Op::mtmsr:
         sync();
         put(out_,
-            "  ppc_op_mtmsr(g, 0x%08Xu);\n  ppc_safepoint(g, 0x%08Xu, "
+            "  ppc_op_mtmsr(g, 0x%08Xu);\n  ppc_safepoint(g, 0x%08Xu%s, "
             "PPC_WAIT_NO);\n",
-            w, a + 4);
+            w, a + 4, moved_);
         return true;
       case Op::tw:
       case Op::twi:
         sync();
-        put(out_, "  g->pc = 0x%08Xu;\n  ppc_op_%s(g, 0x%08Xu);\n", a,
+        put(out_, "  g->pc = 0x%08Xu%s;\n  ppc_op_%s(g, 0x%08Xu);\n", a, moved_,
             op_name(op), w);
         return true;
       case Op::invalid:  // the interpreter reads what RAM holds there: a module
                          // may have been linked
         sync();
-        put(out_, "  ppc_call(g, 0x%08Xu, lr0);\n  return;\n", a);
+        put(out_, "  ppc_call(g, 0x%08Xu%s, lr0);\n  return;\n", a, moved_);
         return false;
       default:
         if (st.sync) sync();
-        put(out_, "  ppc_op_%s%s(%s, 0x%08Xu);\n", op_name(op),
-            known_single(op, w) ? "_sc" : "", st.sync ? "g" : "s", w);
+        put(out_, "  ppc_op_%s%s(%s, ", op_name(op),
+            known_single(op, w) ? "_sc" : "", st.sync ? "g" : "s");
+        if (moving(a))
+          put(out_, "0x%08Xu | ppc_linked_half(code + %u));\n", w & 0xFFFF0000,
+              a - f_.start);
+        else
+          put(out_, "0x%08Xu);\n", w);
         return true;
     }
   }
@@ -350,7 +379,10 @@ class FunctionEmitter {
   const Function& f_;
   EmitStats& stats_;
   std::string& out_;
-  const bool local_;                        // registers in local variables
+  const Module* const module_;
+  const std::string prefix_;
+  const char* const moved_;  // makes an address of this code the actual one
+  const bool local_;         // registers in local variables
   const std::map<uint32_t, Block> blocks_;  // by start address
   // At the point being emitted: registers held in `s`, those modified there,
   // FPR slots known to hold a single.
@@ -375,7 +407,8 @@ bool write_file(const std::filesystem::path& path, const std::string& text,
 }  // namespace
 
 bool emit_c(const Dol& dol, const Analysis& an,
-            const std::vector<Section>& loaded, const std::string& dir,
+            const std::vector<Section>& loaded,
+            const std::vector<Module>& modules, const std::string& dir,
             EmitStats* stats, std::string* error) {
   namespace fs = std::filesystem;
   std::error_code ec;
@@ -406,9 +439,10 @@ bool emit_c(const Dol& dol, const Analysis& an,
   };
 
   auto emit = [&](const Dol& code, const Analysis& a, const Function& f,
-                  const std::string& name) {
+                  const std::string& name, const Module* module = nullptr,
+                  const std::string& prefix = {}) {
     put(funcs, "void %s(PPC_NOESCAPE PPCState* s);\n", name.c_str());
-    FunctionEmitter(code, a, an, f, *stats, chunk).run(name);
+    FunctionEmitter(code, a, an, f, *stats, chunk, module, prefix).run(name);
     in_chunk += (f.end - f.start) / 4;
     return in_chunk < kInstructionsPerFile || flush();
   };
@@ -446,6 +480,72 @@ bool emit_c(const Dol& dol, const Analysis& an,
       if (!emit(with, a, f, name)) return false;
     }
   }
+
+  // Some are on the disc twice.
+  std::string module_table, module_parts;
+  std::set<std::pair<uint32_t, uint64_t>> known;
+  for (const Module& m : modules) {
+    Dol alone;
+    alone.sections = m.sections;
+    alone.entry = m.prolog;
+    char prefix[16];
+    std::snprintf(prefix, sizeof prefix, "m%zu_", stats->modules);
+    Analysis a = analyze(alone);
+    a.os = an.os;
+    std::erase_if(a.functions,
+                  [](const auto& f) { return f.second.hit_invalid; });
+    bool used = false;
+    for (const Section& s : m.sections) {
+      if (!s.is_text) continue;
+      std::vector<uint8_t> code = s.bytes;
+      std::string moving, functions;
+      size_t moving_count = 0, function_count = 0;
+      for (auto it = m.moving.lower_bound(s.address);
+           it != m.moving.end() && s.contains(it->first); ++it) {
+        const uint32_t at = it->first - s.address,
+                       kind = it->second == 0xFFFF       ? PPC_MOVING_HALF
+                              : it->second == 0xFFFFFFFF ? PPC_MOVING_ALL
+                                                         : PPC_MOVING_BRANCH;
+        for (uint32_t b = 0; b < 4 && at + b < s.size; ++b)
+          code[at + b] &= uint8_t(~it->second >> (24 - 8 * b));
+        put(moving, "%u,", at | kind);
+        ++moving_count;
+      }
+      const uint64_t hash = ppc_code_hash(code.data(), code.size());
+      if (!known.emplace(m.id, hash).second) continue;
+      used = true;
+      for (auto it = a.functions.lower_bound(s.address);
+           it != a.functions.end() && s.contains(it->first); ++it) {
+        char name[32];
+        std::snprintf(name, sizeof name, "%s%08X", prefix, it->first);
+        put(functions, "{0x%08Xu,%s},\n", it->first, name);
+        ++function_count;
+      }
+      if (!function_count) continue;
+      put(module_parts, "static const uint32_t %smoving_%d[] = {", prefix,
+          s.index);
+      module_parts += moving + "0};\n";
+      put(module_parts, "static const PPCFuncEntry %sfunctions_%d[] = {\n",
+          prefix, s.index);
+      module_parts += functions + "};\n";
+      put(module_table,
+          "  {%u, 0x%08Xu, %u, 0x%016llXu, %smoving_%d, %zu, %sfunctions_%d, "
+          "%zu, &%smoved},\n",
+          m.id, s.address, s.size, (unsigned long long)hash, prefix, s.index,
+          moving_count, prefix, s.index, function_count, prefix);
+      ++stats->module_sections;
+    }
+    if (!used) continue;
+    put(funcs, "extern uint32_t %smoved;\n", prefix);
+    put(module_parts, "uint32_t %smoved;\n", prefix);
+    ++stats->modules;
+    for (const auto& [start, f] : a.functions) {
+      char name[32];
+      std::snprintf(name, sizeof name, "%s%08X", prefix, start);
+      ++stats->loaded_functions;
+      if (!emit(alone, a, f, name, &m, prefix)) return false;
+    }
+  }
   if (!flush()) return false;
   put(table,
       "};\nconst size_t ppc_gen_function_count = %zu;\n\nconst PPCWaitLoop "
@@ -461,8 +561,11 @@ bool emit_c(const Dol& dol, const Analysis& an,
       an.os.save_context, an.os.load_context, an.os.save_jump, an.os.load_jump);
   put(table, "const uint32_t ppc_gen_entry = 0x%08Xu;\n", dol.entry);
   table += "const PPCLoadedFunction ppc_gen_loaded[] = {\n" + loaded_table;
-  put(table, "};\nconst size_t ppc_gen_loaded_count = %zu;\n",
-      stats->loaded_functions);
+  put(table, "};\nconst size_t ppc_gen_loaded_count = %zu;\n", done.size());
+  table += module_parts + "const PPCModuleCode ppc_gen_modules[] = {\n" +
+           module_table;
+  put(table, "};\nconst size_t ppc_gen_module_count = %zu;\n",
+      stats->module_sections);
   old.erase("table.c");
   for (const auto& name : old) fs::remove(fs::path(dir) / name, ec);
   return write_file(fs::path(dir) / "funcs.h", funcs, error) &&

@@ -12,12 +12,12 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Mario Power Tennis | `GOME01` | jouable : matchs complets, victoire relue après redémarrage ; essayé par l'utilisateur | validé à l'écoute | coupe non essayée |
 | Astérix & Obélix XXL | `GAGP70` | en jeu : premier niveau, personnage à l'écran | mesuré | compresseur audio non fait ; le blocage intermittent au lancement d'une partie est corrigé (2026-12-26, attente par pointeur de fonction : `docs/optimisations.md`) |
 | Gauntlet: Dark Legacy | `GUNP5D` | en jeu : la tour, premier dialogue ; menus identiques à Dolphin | non vérifié | — |
-| Mario Party 6 | `GP6P01` | en jeu : une partie commence, premier plateau | non vérifié | 131 modules `.rel`, appris en jouant puis traduits |
+| Mario Party 6 | `GP6P01` | en jeu : une partie commence, premier plateau | non vérifié | — |
 | Super Mario Strikers | `G4QE01` | en jeu : un match | non vérifié | terrain noir pendant les premières secondes, à comparer avec Dolphin |
 | Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | — |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
 | Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde relue après redémarrage |
-| Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; trois parties de l'utilisateur, en 16:9 pour les deux dernières | comparé à la console (×1,00) | rien au-delà d'Outset ; arrêts de 1 à 2 s, cause inconnue |
+| Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; trois parties de l'utilisateur, en 16:9 pour les deux dernières | comparé à la console (×1,00) | rien au-delà d'Outset |
 | Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
@@ -63,8 +63,8 @@ partie « Written for this game » de la page de chaque jeu. **12 jeux sur 16 to
 | Mario Kart Wii, Brawl | adresse du second programme (`recomp/src/dol.cpp`) | il passe dans l'interpréteur, plus lent |
 
 - **Profil de vitesse** (PGO, `tools/record_profile.py`) : Path of Radiance, Double Dash, Mario Kart Wii, Brawl, Radiant Dawn, Mario Power Tennis. Facultatif.
-- **Modules chargés en cours de partie** (Twilight Princess 623, Mario Party 6 131, Brawl 125) : interprétés la première fois, appris, puis traduits à la
-  construction suivante (`docs/optimisations.md`). Ce qui n'a pas encore été joué reste lent.
+- **Modules chargés en cours de partie** (Wind Waker 415, Twilight Princess 757, Mario Party 6 128, Brawl 125) : traduits dès l'installation, comme le reste
+  (`docs/optimisations.md`).
 - « Rien d'écrit pour lui » ne veut pas dire « marche du premier coup » : voir la liste suivante, ajoutée au fil des jeux.
 - La part de code traduit n'est pas retenue comme indicateur : Mario Power Tennis aurait 27 %, à cause de données rangées dans son code.
 

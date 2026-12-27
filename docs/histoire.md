@@ -116,6 +116,9 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
   Il rejoue, tout tient : Wind Waker ouvre la liste des jeux vérifiés, ceux qui démarrent en 16:9 d'office.
 - **Voir ce qui manque** (27 déc.) : pour vérifier les autres jeux, un moteur d'essai dézoome à l'excès. Les Toads de Sunshine disparaissent du tapis, Peach se dédouble dans la chaleur, le menu de
   Double Dash se coupe en deux. Double Dash entre dans la liste, à quatre joueurs sur dix circuits ; Melee et Path of Radiance attendront.
+- **Les morceaux que personne n'avait traduits** (27 déc.) : Wind Waker range ses personnages et ses arbustes dans 415 petits programmes, placés en mémoire au fil du jeu. Les nôtres étaient
+  traduits parce que nous avions joué ; chez un nouveau joueur, ils restaient interprétés pour toujours, et rien ne le montrait. Ils sont maintenant traduits dès l'installation, sans savoir
+  où le jeu les mettra. Leçon : mesurer aussi avec l'installation toute neuve d'un joueur, pas seulement avec la nôtre.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

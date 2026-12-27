@@ -143,7 +143,7 @@ std::vector<uint8_t> translated(const char* path, size_t count) {
   for (const auto& section : dol->sections)
     std::memcpy(ram + (section.address & 0x3FFFFFFF), section.bytes.data(),
                 section.bytes.size());
-  ppc_register_functions(game->functions, game->function_count, nullptr, 0);
+  ppc_register_functions(game->functions, game->function_count, 0);
   const auto s = new_state(ram, l2c);
   if (!setjmp(g_finished)) ppc_lookup(dol->entry)(s.get());
   const uint8_t* out = ram + (kOutput & 0x3FFFFFFF);

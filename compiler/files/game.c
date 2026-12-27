@@ -51,6 +51,8 @@ SHOWN const PPCGame* mako_game(void) {
   game.wait_loop_count = ppc_gen_wait_loop_count;
   game.loaded = ppc_gen_loaded;
   game.loaded_count = ppc_gen_loaded_count;
+  game.modules = ppc_gen_modules;
+  game.module_count = ppc_gen_module_count;
   game.contexts = &ppc_gen_contexts;
   game.entry = ppc_gen_entry;
   game.engine = mako_engine;

@@ -7,8 +7,8 @@ and gives it a part of its window; elsewhere, and for tests, the same game is a 
 
 ```mermaid
 flowchart LR
-  disc[("The player's disc<br>.iso .rvz .nkit")] --> rec["Recompiler<br>recomp/"]
-  loaded["Code seen while playing<br>(loaded by the game)"] --> rec
+  disc[("The player's disc<br>.iso .rvz .nkit<br>its program and its modules")] --> rec["Recompiler<br>recomp/"]
+  loaded["Other code seen while playing<br>(unpacked by the game)"] --> rec
   rec -->|"one C function<br>for each of the game's"| cc["C compiler<br>+ profile of a real race, fight…"]
   sem["Meaning of each<br>PowerPC instruction<br>ppc/"] --> cc
   engine["Engine<br>runtime/"] --> cc
