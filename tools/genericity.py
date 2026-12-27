@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What in Mako is written for one game only.
 
-    python3 tools/genericity.py [--save]     # --save: docs/games.json, shown by docs/games.html
+    python3 tools/genericity.py [--save]     # --save: docs/games.json, shown by the site
 
 Game-specific lines are those of the table entries and tests that name a game (its ID, or the first three letters) in
 the sources, over all the lines of the recompiler and the runtime.

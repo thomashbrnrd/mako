@@ -1,5 +1,5 @@
-// Films the menus for the site, with the made-up games of the page: a game is installed, played, paused and left.
-// node launcher/video.mjs   (needs Google Chrome, and Python with Pillow): docs/images/mako-video*.webp, which GitHub's README plays too
+// Films the menus for GitHub's README, with the made-up games of the page: a game is installed, played, paused and left.
+// node launcher/video.mjs   (needs Google Chrome, and Python with Pillow): docs/images/mako-video*.webp
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import Text from '../layouts/Text.astro';
+import { day } from '../site.js';
+
+const releases = (await getCollection('releases')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const notes = await Promise.all(releases.map(async release => ({ ...release, ...(await render(release)) })));
+---
+<Text section="What’s new" title="What’s new in Mako" description="What each version of Mako brings to your GameCube and Wii games, on a Mac or on Windows.">
+  <h1>What’s new in Mako</h1>
+  {notes.map(({ id, data, Content }) => (
+    <section>
+      <h2 {id}>{id}</h2>
+      <p>{day(data.date)}</p>
+      <Content />
+    </section>
+  ))}
+</Text>

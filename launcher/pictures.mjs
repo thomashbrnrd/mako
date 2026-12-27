@@ -1,4 +1,4 @@
-// Takes the site's pictures of the menus, light and dark, with the made-up games of the page: docs/images/mako-*.
+// Takes the pictures of the menus for the site and the README, light and dark, with the made-up games of the page: docs/images/mako-*.
 // node launcher/pictures.mjs   (needs Google Chrome; to run again when the menus change)
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';

@@ -64,6 +64,6 @@ A picture that was wrong in a game should also get its own square on our test di
 
 ## Find your way
 
-[The architecture](docs/architecture.md) shows the parts and how they fit together. The other notes in `docs/` are in French: [the engine](docs/moteur.md), [the launcher](docs/lanceur.md), [the games tried](docs/compatibilite.md), [Windows and Linux](docs/portage-pc.md).
+[The architecture](https://github.com/thomashbrnrd/mako/blob/main/docs/architecture.md) shows the parts and how they fit together. The other notes in `docs/` are in French: [the engine](https://github.com/thomashbrnrd/mako/blob/main/docs/moteur.md), [the launcher](https://github.com/thomashbrnrd/mako/blob/main/docs/lanceur.md), [the games tried](https://github.com/thomashbrnrd/mako/blob/main/docs/compatibilite.md), [Windows and Linux](https://github.com/thomashbrnrd/mako/blob/main/docs/portage-pc.md).
 
-By contributing, you agree that your work is published under the [MIT license](LICENSE).
+By contributing, you agree that your work is published under the [MIT license](https://github.com/thomashbrnrd/mako/blob/main/LICENSE).

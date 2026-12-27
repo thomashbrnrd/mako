@@ -111,10 +111,14 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   est et le rouvre (`start_update`, `shell::place_update`), en 5 s environ sur Mac. Sans réseau, rien ne s'affiche ; en cas d'échec, l'ancien reste et le site est proposé.
   Windows : un programme ouvert se renomme mais ne se remplace pas, l'ancien attend dans `Mako.old` jusqu'à l'ouverture suivante. Les versions jusqu'à la 0.6.0 ne savent
   pas se mettre à jour. Pour essayer : `MAKO_PRETEND=0.0.1` fait croire à une vieille version ; Mako devient alors vraiment celui qui est publié.
-- **Changelog** (demande de l'utilisateur, 2026-12-26 : tenu automatiquement) : `docs/changelog.html` affiche les notes des versions publiées sur GitHub, seule source ;
-  publier reconstruit le site. Corriger une ancienne note : `gh release edit`, puis `gh api -X POST repos/thomashbrnrd/mako/pages/builds`. Écrire chaque `feat` et `fix`
+- **Changelog** (demande de l'utilisateur, 2026-12-26 : tenu automatiquement) : la page `changelog.html` du site affiche les notes des versions publiées sur GitHub, seule source ;
+  publier reconstruit le site. Corriger une ancienne note : `gh release edit`, puis `gh workflow run site.yml`. Écrire chaque `feat` et `fix`
   pour un joueur : ce qu'il voit, sans mot technique ; le reste (`refactor`, `test`, `docs`…) n'y paraît pas.
-- **Images du site** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change. `node launcher/video.mjs` refait la vidéo, dont la partie est une scène dessinée par nous. Jaquettes des jeux inventés : `launcher/covers.mjs`, pour ces images seulement (pas dans l'app).
+- **Site** (refait le 2026-12-27 avec Astro et Tailwind, à la demande de l'utilisateur) : dossier `site/`, publié par `.github/workflows/site.yml` à chaque push sur `main` qui le touche. L'essayer : `npm ci`
+  puis `npm run dev` dans `site/`. Chaque information n'est écrite qu'une fois : `docs/install.md`, `docs/measures.md` et `CONTRIBUTING.md` y sont des pages, `docs/games.json` donne tous les chiffres et une page
+  par jeu. Le `docs/README.md` reste court et renvoie au site. L'accueil montre le vrai menu (`launcher/web`), avec les jeux essayés et leurs jaquettes par lien (GameTDB), jamais copiées. Les adresses en `.html`
+  ne changent pas : Mako et les notes des versions y renvoient.
+- **Images du site et du README** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change. `node launcher/video.mjs` refait la vidéo, dont la partie est une scène dessinée par nous. Jaquettes des jeux inventés : `launcher/covers.mjs`, pour ces images seulement (pas dans l'app).
 - **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
 - L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.
 - Ni signature Apple ni signature Windows : les deux systèmes avertissent à la première ouverture.

@@ -1,0 +1,48 @@
+---
+// Mako's own menu, launcher/web, as it opens in a browser: only its made-up games are replaced by those we tried. The home page shows it.
+import '../../../launcher/web/style.css';
+import menu from '../../../launcher/web/index.html?raw';
+import { coverOf, games, playable } from '../games.js';
+
+const body = menu.slice(menu.indexOf('<svg hidden'), menu.indexOf('<script type="module"'));
+const shown = games.map(game => ({ id: game.id, title: game.name, file: game.name, header: '', banner: '', cover: null, logo: false, native: playable.includes(game) }));
+const covers = Object.fromEntries(games.map(({ id, name }) => [name, { small: coverOf(id), large: coverOf(id, 'coverfullHQ') }]));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Mako's menu</title>
+    <style is:global>
+      .picture > .name { display: none }
+    </style>
+  </head>
+  <body>
+    <Fragment set:html={body} />
+    <script is:inline define:vars={{ shown, covers }}>
+      const theme = () => (parent.document.documentElement.dataset.theme === 'dark' ? 'Dark' : 'Light');
+      new MutationObserver(() => {
+        if (document.querySelector('[data-id=AzureKingdom]'))
+          receive({ settings: { version: '', folders: 'Games', sound: 'Off', appearance: theme() }, games: structuredClone(shown) });
+        for (const name of document.querySelectorAll('.picture > .name')) {
+          const cover = covers[name.textContent];
+          if (!cover) continue;
+          // The large one, the whole sleeve, only for an open game
+          const large = name.closest('#game') ? `url(${cover.large}) 95.7% 40% / 238.1% auto, ` : '';
+          name.parentElement.style.background = `${large}url(${cover.small}) 50% 25% / cover`;
+          name.remove();
+        }
+        // In Mako, the paused game is behind its menu.
+        const paused = covers[document.querySelector('#running:not([hidden]) h1')?.textContent];
+        document.body.style.background = paused ? `url(${paused.large}) 95.7% 40% / 238.1% auto` : '';
+      }).observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(() => receive({ settings: { version: '', folders: 'Games', sound: 'Off', appearance: theme() } }))
+        .observe(parent.document.documentElement, { attributeFilter: ['data-theme'] });
+    </script>
+    <script>
+      import '../../../launcher/web/app.js';
+    </script>
+  </body>
+</html>

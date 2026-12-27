@@ -1,0 +1,9 @@
+---
+// A plain tile when it cannot be loaded
+import { coverOf } from '../games.js';
+
+const { id, class: className } = Astro.props;
+---
+<span class:list={['block aspect-[5/7] overflow-hidden rounded-lg bg-line', className]}>
+  <img src={coverOf(id)} alt="" loading="lazy" width="160" height="224" class="size-full object-cover" onerror="this.remove()">
+</span>
