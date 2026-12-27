@@ -79,3 +79,20 @@ chaque commande à Aurora (`aurora::gx::fifo::write_data`, en-tête interne), li
   pixel. Remplacer la ligne de profondeur de la projection ne suffit pas : les arrondis diffèrent d'un modèle à l'autre et le sol masque encore les lignes.
 
 Premier écran correct : avertissement santé et sécurité.
+
+## Écran large et caméra (2026-12-27)
+Deux options du moteur, dans `settings.ini` ou en ligne de commande. Le bouton dans Mako reste à faire (discussion du lanceur).
+
+- **`widescreen=1`, `--widescreen`** (désactivé par défaut) : un jeu GameCube remplit un écran 16:9. Règle générale, dans `widen()` de `render.cpp` :
+  - la projection de chaque dessin 3D est resserrée, donc la scène montre plus de décor sur les côtés ;
+  - la 2D garde ses proportions ; `screen_sides.hpp` regroupe les éléments qui se touchent : un groupe entièrement à gauche va au bord gauche, à droite au bord droit, sinon il
+    reste au centre (dialogues, menus) ;
+  - ce qui couvre toute la largeur (fondus, fonds, même en plusieurs morceaux) est étiré ;
+  - Aurora ne lit la projection que si ses sept registres arrivent ensemble.
+- **Par jeu** : `flat_scenery()` nomme les fonds de menu qui sont des modèles 3D (Wind Waker).
+- **Coût** : aucun mesurable (Wind Waker, une scène calme de l'île : 62,1 M d'instructions par image dans les deux cas, un passage chacun).
+- **Reste à corriger** : Sunshine, un personnage en double (l'effet de chaleur relit l'écran en 4:3) ; Path of Radiance, le fond du menu principal ne couvre pas les côtés ; Wind Waker, deux
+  bandes plus sombres autour de « SAVE ». Vus sans autre défaut, sur quelques écrans seulement : Double Dash, Melee. Un jeu peut aussi cacher ce qu'il croit hors de l'écran : pas vu pour l'instant.
+- **`modern_camera=1`** (par défaut ; `--original-camera` l'enlève) : dans Wind Waker, le stick droit tourne la vue dans le sens où il penche, l'inverse de l'original. `game_patches.hpp`
+  change le signe de la vitesse horizontale des dix caméras libres (table en `8035B2E8`, 0x84 octets par caméra, vitesse en `+0x68`, `+0x54` pour la verticale). La baguette lit le stick
+  ailleurs ; pas encore essayée. Une partie enregistrée avant ce changement se rejoue avec `options --original-camera`.

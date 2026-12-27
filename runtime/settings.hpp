@@ -9,8 +9,10 @@ struct Settings {
 
   float scale = 0;  // times the original resolution; 0 = the window's pixels
   bool fullscreen = false;
-  bool keep_aspect = true;  // 4:3 (Wii: 16:9) with black bars, rather than
-                            // stretched to the window
+  bool keep_aspect = true;    // 4:3 (Wii: 16:9) with black bars, rather than
+                              // stretched to the window
+  bool widescreen = false;    // GameCube games in 16:9: see render.cpp, widen()
+  bool modern_camera = true;  // see game_patches.hpp
   Glyphs glyphs = Glyphs::kAuto;
   std::string disc;  // the disc image chosen when launched without arguments
 

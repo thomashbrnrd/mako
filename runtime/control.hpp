@@ -10,15 +10,19 @@
 
 // Remote control through a named pipe, read once per video field, so a script
 // or an agent can play:
-//   press a+start [fields]   hold buttons (default 6 fields), then release them
-//   for 2 fields stick X Y [fields] [a+b] main stick, -128..127, with buttons
-//   held wait fields              do nothing speed N                  run N
-//   times faster than real time (1 = normal) scale N                  render at
-//   N times the original resolution (0 = the window's pixels) mark TEXT print
-//   "control: mark TEXT" on stderr when reached (tools/drive.py waits for it)
-//   peek BASE [OFFSET ...]   print the 4 words the pointers lead to
-//   (hexadecimal): each offset is added, after
-//                            reading the pointer at the address so far
+//   press a+start [fields]     hold buttons (default 6 fields), then release
+//                              them for 2 fields
+//   stick X Y [fields] [a+b]   main stick, -128..127, with buttons held
+//   cstick X Y [fields] [a+b]  the other stick
+//   wait fields                do nothing
+//   speed N                    run N times faster than real time (1 = normal)
+//   scale N                    render at N times the original resolution (0 =
+//                              the window's pixels)
+//   mark TEXT                  print "control: mark TEXT" on stderr when
+//                              reached (tools/drive.py waits for it)
+//   peek BASE [OFFSET ...]     print the 4 words the pointers lead to
+//                              (hexadecimal): each offset is added, after
+//                              reading the pointer at the address so far
 // Commands run one after the other; buttons: a b x y start z l r up down left
 // right. A command may start with p2, p3 or p4 to play that controller port
 // instead of the first (each port has its own queue, so players act together);
@@ -40,6 +44,7 @@ class Control {
     uint32_t fields = 0;
     std::string mark;
     std::vector<uint32_t> peek;
+    bool has_c_stick = false;
   };
   size_t receive(char* out, size_t size);
   void read_commands();

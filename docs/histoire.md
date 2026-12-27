@@ -110,6 +110,8 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
   et Mario nage à Delfino. Le volume, lui, était faux : deux corrections plausibles laissaient le même jingle deux fois trop fort. C'est qu'il fallait les deux à la fois.
 - **Le bouton B invisible** (27 déc.) : dans The Wind Waker, le mot « ITEMS » et le bouton rouge manquaient, seulement après avoir rechargé une partie. Le code traduit était hors de
   cause : l'interpréteur montrait la même image. Le jeu laisse un bit parasite dans l'adresse de la palette ; la GameCube l'ignore, nous allions lire la mémoire de la Wii, vide.
+- **Du 4:3 au 16:9** (27 déc.) : « ça fait assez daté », dit l'utilisateur devant Wind Waker. Premier essai : tout est étiré, Aurora ignorait nos deux registres sur sept. Deuxième : un
+  vrai 16:9, mais les cœurs flottent au milieu. Troisième : chaque élément rejoint son bord. Et la caméra, inversée depuis 2003, tourne enfin dans le sens du stick.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

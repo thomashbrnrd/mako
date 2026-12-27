@@ -27,12 +27,15 @@
 #include <cstring>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
+#include "game_patches.hpp"
 #include "gfx/recording.hpp"  // Aurora internal: size of the frame
 #include "glyphs.hpp"
 #include "gx/fifo.hpp"  // Aurora internal: raw FIFO writes
 #include "ppc_state.h"
+#include "screen_sides.hpp"
 
 namespace fifo = aurora::gx::fifo;
 
@@ -65,11 +68,14 @@ class AuroraSink final : public GxSink {
   double screen_aspect = 4.0 / 3, shape = 1;  // see set_picture_shape
 
   Glyphs& glyphs() { return glyphs_; }
-  AuroraSink(uint8_t* ram, bool wii, const char* frame_times)
+  AuroraSink(uint8_t* ram, const RenderOptions& options)
       : ram_(ram),
-        wii_(wii),
+        wii_(options.wii),
+        widen_(options.settings.widescreen && !options.wii),
+        modern_camera_(options.settings.modern_camera),
         glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
-    if (frame_times && (frame_times_ = std::fopen(frame_times, "w")))
+    if (options.frame_times &&
+        (frame_times_ = std::fopen(options.frame_times, "w")))
       std::setvbuf(frame_times_, nullptr, _IOLBF, 0);
   }
 
@@ -86,6 +92,9 @@ class AuroraSink final : public GxSink {
     bool depth_replaced = false;
     if (op >= 0x80 && op < 0xC0) {
       size_arrays(p, size);
+      const uint32_t vertices = uint32_t(p[1]) << 8 | p[2];
+      if (widen_)
+        widen(p[0] & 7, p + 3, vertices, (size - 3) / std::max(vertices, 1u));
       depth_replaced = begin_draws(1);
       keep_reference(p, size);
     }
@@ -137,6 +146,9 @@ class AuroraSink final : public GxSink {
     if (list.triangles.empty()) return;
     const size_t size = list.vertex_data.size() + 2 * list.triangles.size();
     size_arrays(list);
+    if (widen_)
+      widen(list.vat & 7, list.vertex_data.data(), list.vertices,
+            list.vertex_data.size() / list.vertices);
     const bool depth_replaced = begin_draws(list.draws);
     if (references_wanted()) {
       const uint16_t* last = list.triangles.data() + list.triangles.size() - 3;
@@ -273,6 +285,9 @@ class AuroraSink final : public GxSink {
       std::memcpy(&bits, &value, 4);
       for (int i = 0; i < 4; ++i) o[i] = uint8_t(bits >> (24 - 8 * i));
     };
+    for (uint32_t reg : {0x1020u, 0x1021u})
+      adjust(reg, [&](float v) { return v * narrow_; });
+    adjust(0x1021, [&](float v) { return v + shift_; });
     for (uint32_t reg : {0x1024u, 0x1025u})
       adjust(reg, [](float v) { return v * (1.0f - 0x1p-23f); });
     if (viewport) {
@@ -291,6 +306,40 @@ class AuroraSink final : public GxSink {
       if (first + i >= 0x101A && first + i < 0x1020)
         viewport_[first + i - 0x101A] = be32(copy + 5 + 4 * i);
     fifo::write_data(copy, uint32_t(size));
+  }
+
+  // Widescreen for a 4:3 game: the picture fills the wider screen, and what is
+  // drawn on it is narrowed as much. A 3D view then shows more on its sides and
+  // 2D keeps its proportions, by the edge it was at (ScreenSides), but for what
+  // covers the whole width (fades, backgrounds, videos). Smaller viewports draw
+  // textures: left alone.
+  void widen(uint32_t vat, const uint8_t* vertices, uint32_t count,
+             size_t size) {
+    const uint32_t* view = &xf_[0x101A];
+    float narrow = to_float(view[0]) >= 300 ? float(0.75 * shape_) : 1.0f;
+    int side = 0;
+    if (xf_[0x1026] == 0 && flat_scenery(ram_, bp_[0x88], count)) narrow = 1;
+    if (narrow != 1 && xf_[0x1026] != 0) {  // orthographic
+      ScreenSides::Box box;
+      double at[4];
+      const float was_narrow = std::exchange(narrow_, 1.0f),
+                  was_shift = std::exchange(shift_, 0.0f);
+      for (uint32_t i = 0; i < count; ++i)
+        if (project(vat, vertices + i * size, at))
+          box.add((at[0] - to_float(view[3])) / to_float(view[0]),
+                  (at[1] - to_float(view[4])) / -to_float(view[1]));
+      narrow_ = was_narrow, shift_ = was_shift;
+      if (sides_.background(box, uint64_t(bp_[0x94]) << 32 | bp_[0x88], narrow))
+        narrow = 1;
+      else
+        side = sides_.side(box);
+    }
+    const float shift = float(side) * (1 - narrow);
+    if (narrow == narrow_ && shift == shift_) return;
+    narrow_ = narrow, shift_ = shift;
+    uint8_t cmd[5 + 28] = {0x10, 0x00, 0x06, 0x10, 0x20};  // Aurora wants all 7
+    std::memcpy(cmd + 5, &xf_[0x1020], 28);
+    xf(cmd, sizeof cmd);
   }
 
   void write_viewport(const uint32_t (&words)[6]) {
@@ -373,9 +422,9 @@ class AuroraSink final : public GxSink {
         be32(reinterpret_cast<const uint8_t*>(&proj[6])) != 0;
     const double w = orthographic ? 1.0 : -eye[2],
                  other = orthographic ? 1.0 : eye[2];
-    out[0] = to_float(view[0]) *
+    out[0] = narrow_ * to_float(view[0]) *
                  (to_float(proj[0]) * eye[0] + to_float(proj[1]) * other) +
-             to_float(view[3]) * w;
+             to_float(view[3]) * w + shift_ * to_float(view[0]);
     out[1] = to_float(view[1]) *
                  (to_float(proj[2]) * eye[1] + to_float(proj[3]) * other) +
              to_float(view[4]) * w;
@@ -674,7 +723,7 @@ class AuroraSink final : public GxSink {
     copied_lines_ = 0;
     if (shape != shape_) {
       shape_ = shape;
-      aurora::window::set_screen_aspect(screen_aspect * shape);
+      if (!widen_) aurora::window::set_screen_aspect(screen_aspect * shape);
     }
     if (lines == lines_) return;
     lines_ = lines;
@@ -748,6 +797,8 @@ class AuroraSink final : public GxSink {
           std::chrono::duration<double, std::milli>(now - last_frame_).count());
       last_frame_ = now;
     }
+    if (modern_camera_) patch_camera(ram_);
+    sides_.next_picture();
     glyphs_.update();
     if (++frames_ % 60 == 0) {
       const AuroraStats* stats = aurora_get_stats();
@@ -786,6 +837,10 @@ class AuroraSink final : public GxSink {
   };
   uint8_t* ram_;
   bool wii_;
+  bool widen_;  // see widen()
+  bool modern_camera_;
+  float narrow_ = 1, shift_ = 0;  // of the projection Aurora has
+  ScreenSides sides_;
   Glyphs glyphs_;
   uint32_t cp_[0x100] = {};  // CP registers as the stream set them (vertex
                              // formats, array strides)
@@ -880,8 +935,8 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.vsync = true;
   config.windowWidth = options.width ? options.width : 1280;
   config.windowHeight = options.height ? options.height
-                        : options.wii  ? 720
-                                       : 960;
+                        : options.wii || options.settings.widescreen ? 720
+                                                                     : 960;
   config.startFullscreen = options.settings.fullscreen;
   SDL_Point there;  // a point of the screen to open on, given by the launcher
   if (const char* screen = std::getenv("PPC_SCREEN");
@@ -914,10 +969,9 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   set_keep_aspect(options.settings.keep_aspect);
   PADInit();
   aurora_begin_frame();
-  auto sink =
-      std::make_unique<AuroraSink>(ram, options.wii, options.frame_times);
+  auto sink = std::make_unique<AuroraSink>(ram, options);
   g_sink = sink.get();
-  if (options.wii) {
+  if (options.wii || options.settings.widescreen) {
     sink->screen_aspect = 16.0 / 9;
     VILockAspectRatio(16, 9);
   }

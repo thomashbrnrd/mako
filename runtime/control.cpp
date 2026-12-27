@@ -91,7 +91,8 @@ void Control::parse(const std::string& line) {
     in >> cmd;
   }
   std::deque<Step>& steps_ = this->steps_[port];
-  if (cmd == "press" || cmd == "stick" || cmd == "wait") driven_ |= 1u << port;
+  if (cmd == "press" || cmd == "stick" || cmd == "cstick" || cmd == "wait")
+    driven_ |= 1u << port;
   if (cmd == "press") {
     std::string names;
     uint32_t fields = 6;
@@ -102,16 +103,18 @@ void Control::parse(const std::string& line) {
     steps_.push_back(press);
     steps_.push_back(Step{PadInput{}, false,
                           2});  // release, so repeated presses are distinct
-  } else if (cmd == "stick") {
+  } else if (cmd == "stick" || cmd == "cstick") {
     int x = 0, y = 0;
     uint32_t fields = 6;
     std::string names;
     in >> x >> y >> fields >> names;
     Step move;
     move.pad.buttons = button_bits(names);
-    move.pad.stick_x = uint8_t(x + 0x80);
-    move.pad.stick_y = uint8_t(y + 0x80);
-    move.has_stick = true;
+    const bool right = cmd == "cstick";
+    (right ? move.pad.c_x : move.pad.stick_x) = uint8_t(x + 0x80);
+    (right ? move.pad.c_y : move.pad.stick_y) = uint8_t(y + 0x80);
+    move.has_stick = !right;
+    move.has_c_stick = right;
     move.fields = fields;
     steps_.push_back(move);
   } else if (cmd == "wait") {
@@ -171,6 +174,10 @@ void Control::apply(uint32_t port, PadInput& pad) {
   if (step.has_stick) {
     pad.stick_x = step.pad.stick_x;
     pad.stick_y = step.pad.stick_y;
+  }
+  if (step.has_c_stick) {
+    pad.c_x = step.pad.c_x;
+    pad.c_y = step.pad.c_y;
   }
   --step.fields;
 }

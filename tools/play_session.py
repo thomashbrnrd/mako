@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Records a play session, to replay it exactly without the player: to debug, to measure.
 
-Usage: tools/play_session.py RMCP01 [--from SAVE]
+Usage: tools/play_session.py RMCP01 [--from SAVE] [options for the engine, such as --widescreen]
 
 Opens the game at normal speed, with sound; close the window to stop. A session goes on from the save the last one
 left; the first starts from SAVE, a copy of the player's own save, or nothing. Each has its folder in
@@ -32,7 +32,7 @@ def main():
     parser.add_argument(
         "--from", dest="save", type=Path, help="memory card, or folder of Wii storage"
     )
-    args = parser.parse_args()
+    args, options = parser.parse_known_args()
     command = player(args.game)
     wii = is_wii(args.game)
     suffix = "" if wii else ".raw"
@@ -57,6 +57,7 @@ def main():
     (folder / "route.txt").write_text(
         f"# Played on {folder.name}, commit {commit}.\ngame {args.game}\n"
         + (f"card {start}\n" if save.exists() else "")
+        + (f"options {' '.join(options)}\n" if options else "")
         + "replay tape.txt\nreplay-end\ncapture end\n"
     )
     print(folder, flush=True)
@@ -71,6 +72,7 @@ def main():
                 folder / "frame-times.txt",
                 "--nand" if wii else "--memcard",
                 end,
+                *options,
             ],
             stdout=subprocess.DEVNULL,
             stderr=log,

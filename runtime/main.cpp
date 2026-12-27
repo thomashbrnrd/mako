@@ -459,7 +459,9 @@ int usage() {
                "                                 wait fields, speed N (see "
                "runtime/control.hpp)\n"
                "              [--render [--speed N] [--scale N] [--window WxH] "
-               "[--fullscreen] [--stretch] [--mute] [--frame-times FILE] "
+               "[--fullscreen] [--stretch] [--widescreen] "
+               "[--original-camera] [--mute] "
+               "[--frame-times FILE] "
                "[--glyphs auto|playstation|original]]\n"
                "                                 play in a window: N times "
                "faster; N times the original resolution (0 =\n"
@@ -555,6 +557,10 @@ int main(int argc, char** argv) {
       render.settings.fullscreen = true;
     else if (!std::strcmp(argv[i], "--stretch"))
       render.settings.keep_aspect = false;
+    else if (!std::strcmp(argv[i], "--widescreen"))
+      render.settings.widescreen = true;
+    else if (!std::strcmp(argv[i], "--original-camera"))
+      render.settings.modern_camera = false;
     else if (!std::strcmp(argv[i], "--mute"))
       mute_playback();
     else if (!std::strcmp(argv[i], "--glyphs") && i + 1 < argc) {

@@ -6,6 +6,7 @@ Usage: tools/drive.py tests/routes/GM4P01/race-2p.txt [--out DIR] [--keep]
 A route is a list of control pipe commands (runtime/control.hpp: press, stick, wait, p2 ..., speed), plus:
   game GAMEID          which game (first line)
   card PATH            memory card, or folder of Wii storage, to start from (copied first; default: a new one)
+  options ...          for the engine, such as --widescreen
   replay FILE          controllers recorded by tools/play_session.py, next to the route
   replay-end           wait until the recording is over
   autorace             drive to the finish of the race about to start (tools/autorace.py)
@@ -66,6 +67,8 @@ def main():
         for w in ("--replay", args.route.parent / l[7:].strip())
     ]
 
+    options = [w for l in lines if l.startswith("options ") for w in l.split()[1:]]
+
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         card = tmp / "card.raw"
@@ -93,6 +96,7 @@ def main():
                 "--nand",
                 args.nand or tmp / "nand",
                 *replay,
+                *options,
                 *(["--wav", args.out / "sound.wav"] if args.wav else []),
             ],
             stdout=subprocess.DEVNULL,
@@ -103,7 +107,7 @@ def main():
                 os.open(pipe, os.O_RDWR), "w"
             ) as control:  # not blocked by a game that never reads it
                 for l in lines:
-                    if l.startswith(("game ", "card ", "replay ")):
+                    if l.startswith(("game ", "card ", "options ", "replay ")):
                         continue
                     if l.startswith("capture "):
                         name = l.split(maxsplit=1)[1]
