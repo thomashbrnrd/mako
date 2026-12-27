@@ -2,6 +2,7 @@
 """A game on our port against Dolphin, on the same scenes at the same resolution.
 
 Usage: tools/bench_dolphin.py GM4P01 --card CARD [--repeat N] [--sides ours,dolphin,dolphin-default] [--out DIR]
+       tools/bench_dolphin.py GM4P01 --card CARD --before ENGINE   # a change to the engine: a copy of the old one
        tools/bench_dolphin.py GM4P01 --report DIR [--save LABEL]
 
 One launch plays the scenario tests/routes/<ID>/bench.txt, the same commands on both sides: those of the control
@@ -18,6 +19,7 @@ measure is kept to check that the scenes match.
 Judge on instructions per frame: they repeat within 1 % from run to run, where CPU time varies by 4 to 8 % and energy
 by 13 to 27 %, as macOS moves the work between fast and efficient cores and changes their clock. Cycles per frame
 check that fewer instructions are not slower ones (cache misses, stalls); compare them on several runs.
+So --before runs each engine once, and twice more only if their instructions differ by more than 1 %.
 """
 
 import argparse
@@ -249,7 +251,7 @@ def copy_save(source, target):
 
 
 class Ours(Side):
-    def __init__(self, game, work, card, _):
+    def __init__(self, game, work, card, engine):
         storage = work / ("ours.nand" if is_wii(game) else "ours.raw")
         copy_save(card, storage)
         pipe = work / "ours.pipe"
@@ -258,7 +260,7 @@ class Ours(Side):
         self.marks, self.next_mark, self.log = set(), 0, work / "ours.times"
         self.proc = subprocess.Popen(
             [
-                *player(game),
+                *([engine, *player(game)[1:]] if engine else player(game)),
                 "--render",
                 "--mute",
                 "--frame-times",
@@ -278,7 +280,8 @@ class Ours(Side):
         )
         threading.Thread(target=self.read_log, daemon=True).start()
         time.sleep(1)
-        self.control = open(pipe, "w", buffering=1)  # noqa: SIM115
+        # not blocked by a game that stopped before reading it
+        self.control = open(os.open(pipe, os.O_RDWR), "w", buffering=1)  # noqa: SIM115
 
     def read_log(self):
         for line in self.proc.stderr:
@@ -496,6 +499,18 @@ def medians(out):
     }
 
 
+def same_speed(out):
+    """Whether --before and the present engine are within 1 % in every measure of their first run."""
+    counts = {
+        run["side"]: [w["instructions_per_frame"] for w in run["windows"]]
+        for run in quiet_runs(out)[1]
+    }
+    return len(counts) == 2 and all(
+        abs(now / then - 1) <= 0.01
+        for now, then in zip(counts["ours"], counts["before"], strict=True)
+    )
+
+
 def report(out):
     """A markdown table per measure: median (smallest to largest) of the runs in `out`."""
     runs, quiet = quiet_runs(out)
@@ -572,7 +587,10 @@ def main():
     )
     parser.add_argument("game", nargs="?")
     parser.add_argument("--scenario", type=Path, help="instead of the game's bench.txt")
-    parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--repeat", type=int, help="default: 1, or 3 (see --before)")
+    parser.add_argument(
+        "--before", type=Path, help="compare the engine with this one, not Dolphin"
+    )
     parser.add_argument("--sides", default="ours,dolphin,dolphin-default")
     parser.add_argument(
         "--card",
@@ -597,11 +615,18 @@ def main():
     if not args.game or not args.card:
         parser.error("a game ID and --card are required")
     scenario = args.scenario or ROOT / "tests" / "routes" / args.game / "bench.txt"
+    sides = args.sides.split(",")
+    if args.before:
+        SIDES["before"] = (Ours, args.before.resolve())
+        sides = ["before", "ours"]
+        args.out /= "before"
+        shutil.rmtree(args.out, ignore_errors=True)
     work = args.out / "work"
     work.mkdir(parents=True, exist_ok=True)
-    sides = args.sides.split(",")
     keep_display_on()
-    for i in range(args.repeat):
+    for i in range(args.repeat or (3 if args.before else 1)):
+        if i == 1 and args.before and not args.repeat and same_speed(args.out):
+            break
         for name in (
             sides[i % len(sides) :] + sides[: i % len(sides)]
         ):  # rotate the order: heat, background load

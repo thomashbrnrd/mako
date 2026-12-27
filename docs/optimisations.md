@@ -213,6 +213,18 @@ Preuve d'équivalence : journal matériel (1,5 M d'accès, horloge comprise) et 
 Écarté : ne pas renvoyer des uniformes identiques (5 % seulement le sont). Reste, si besoin : 30 matrices par tracé, presque toutes inutilisées, et le coût de Dawn par
 tracé (~10 000 instructions, un tiers du total de Twilight Princess).
 
+## Mesurer un changement du moteur
+Garder une copie de l'ancien moteur (`cp build/engine/runtime/ppcrun_native <ailleurs>`), reconstruire, puis `python3 tools/bench_dolphin.py <ID> --card CARTE --before <copie>` : un passage
+de chaque (2 min 30 par passage), et deux de plus seulement si les instructions par image s'écartent de plus de 1 %. Un combat peut se dérouler autrement d'un passage à l'autre
+(Brawl : 30,4 ou 31,9 M pour le même moteur) : un écart ne compte que s'il se répète.
+
+### Brawl, où passe le temps (2026-12-27)
+Combat du banc : 29,3 M d'instructions par image, dont 22 sur le fil principal (60 % code du jeu, 40 % moteur) et 5 sur le fil de rendu. Regardé, sans gain facile :
+- **Listes d'affichage** : bien réutilisées (0,2 % refaites) ; vérifier qu'elles n'ont pas changé prend du temps, mais c'est la lecture de la mémoire, pas le calcul (XXH3 : aucun effet, retiré).
+- **Petites fonctions intégrées chez l'appelant** : 38 à 43 % des appels de Brawl et de Mario Kart Wii vont à des feuilles de moins de 32 lignes, mais quelques dizaines de milliers
+  par image seulement ; 1 à 2 % espérés au mieux (estimation), pour un gros changement de l'émetteur. Non essayé.
+- **Fil de rendu** : presque tout est dans le pilote d'Apple.
+
 ## Pistes, par gain attendu
 
 | # | Piste | Gain attendu | Coût | Quand |

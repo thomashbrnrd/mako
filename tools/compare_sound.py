@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import wave
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -66,9 +67,7 @@ def levels(sound, rate):
     centre, sides = sound.mean(1), (sound[:, 0] - sound[:, 1]) / 2
     spectrum = np.abs(np.fft.rfft(centre)) ** 2
     edges = [int(hz * len(centre) / rate) for hz in BANDS]
-    bands = [
-        np.sqrt(2 * spectrum[a:b].sum()) / len(centre) for a, b in zip(edges, edges[1:])
-    ]
+    bands = [np.sqrt(2 * spectrum[a:b].sum()) / len(centre) for a, b in pairwise(edges)]
     return np.array([np.sqrt((x**2).mean()) for x in (centre, sides)] + bands)
 
 
