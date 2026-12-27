@@ -62,14 +62,14 @@ th,td{padding:10px 0 10px 24px;border-top:1px solid var(--line)}
 th{border:0;font-size:14px;font-weight:600;color:var(--soft)}
 :is(th,td):first-child{padding-left:0}
 .table{overflow-x:auto}
-.games{font-size:15px;line-height:1.35}
-.games :is(th,td){padding:9px 14px 9px 0;text-align:left;vertical-align:middle}
+.games{font-size:17px;line-height:1.35}
+.games :is(th,td){padding:12px 14px 12px 0;text-align:left;vertical-align:middle}
 .games :is(th,td):nth-last-child(-n+3){padding-right:0;text-align:right}
-.games th{font-size:13px;vertical-align:bottom;white-space:nowrap}
+.games th{font-size:14px;vertical-align:bottom;white-space:nowrap}
 .games th a,.title>div>a{color:inherit}
 .title>div>a{font-weight:600}
 .title.one{align-items:flex-start;gap:24px;margin-top:20px}
-.one .cover{width:110px;height:154px;border-radius:5px}
+.one .cover{width:160px;height:224px;border-radius:5px}
 .one p{margin-bottom:6px}
 .measures{max-width:46em;margin-top:8px}
 .measures :is(th,td):not(:first-child){text-align:right}
@@ -78,13 +78,13 @@ th{border:0;font-size:14px;font-weight:600;color:var(--soft)}
 .measures :is(td:first-child,b){color:var(--ink)}
 .measures td:not(:first-child){white-space:nowrap}
 .measures b.ahead.ahead{color:var(--accent)}
-.games small{display:block;font-size:13px;color:var(--soft)}
+.games small{display:block;font-size:14px;color:var(--soft)}
 .games .num{white-space:nowrap}
 .games .ahead{color:var(--accent)}
-.title{display:flex;align-items:center;gap:13px}
+.title{display:flex;align-items:center;gap:18px}
 .state{white-space:nowrap;color:var(--soft)}
 .state.perfect,.state.playable{color:var(--ink);font-weight:600}
-.cover{flex:none;width:40px;height:56px;border-radius:3px;overflow:hidden;background:var(--line)}
+.cover{flex:none;width:80px;height:112px;border-radius:4px;overflow:hidden;background:var(--line)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
 .games th button::after{content:'↕';margin-left:5px;opacity:.5}
 .games [aria-sort] button{color:var(--ink)}
@@ -110,9 +110,11 @@ footer p{margin-bottom:6px}
   section table :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
   section table:has(img){grid-template-columns:1fr}
   section table:has(img) td:nth-child(2){display:block}
-  .games td:first-child,.games th:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
-  .games .title{width:170px}
+  .games :is(th,td):is(:nth-last-child(2),:nth-last-child(3)):not(:first-child){display:none}
+  .games{font-size:15px}
+  .games .title{width:170px;gap:12px}
+  .cover{width:56px;height:78px}
   .measures :is(th,td){font-size:14px}
   .measures :is(th,td):not(:first-child){padding-left:12px}
-  .one .cover{width:80px;height:112px}
+  .one .cover{width:100px;height:140px}
 }
