@@ -11,9 +11,9 @@
 // Opens the game window and returns the sink that draws the GX command stream
 // into it.
 struct RenderOptions {
-  Settings settings;        // resolution, fullscreen, glyphs
-  std::string title;        // window title, the game ID when empty
-  bool widescreen = false;  // a 16:9 screen, as Wii games are told they have
+  Settings settings;  // resolution, fullscreen, glyphs
+  std::string title;  // window title, the game ID when empty
+  bool wii = false;   // more memory, and a 16:9 screen as its games are told
   const char* frame_times = nullptr;  // file: the milliseconds since the
                                       // previous frame, one line per frame
   uint32_t width = 0,

@@ -20,7 +20,7 @@ WRONG = (255, 0, 255)
 SQUARES = {
     "a texture changed in memory is read again": (0, 255, 255),  # Gauntlet's movies
     "a draw without an alpha test": (255, 255, 0),  # kept the previous draw's
-    "more than 20 palettes": (255, 128, 0),  # Gauntlet
+    "more than 20 palettes": (255, 128, 0),  # Gauntlet, The Wind Waker
     "a depth texture": (0, 255, 128),  # Double Dash
     "a coplanar draw": (128, 128, 255),  # Mario Power Tennis
     "vertices of index 0xFFFF": (255, 128, 128),  # Mario Power Tennis
@@ -148,7 +148,9 @@ def palettes(right, data):
     for n in [23, *range(23)]:  # the one drawn with goes first: no other may replace it
         colour = rgb565(right if n == 23 else WRONG)
         address = data.place(struct.pack(">16H", *[colour] * 16))
-        loads += [bp(0x64, (address & 0x1FFFFFF) >> 5), bp(0x65, 1 << 10 | first + n)]
+        # The bit above is where a Wii has more memory: the GameCube ignores it.
+        source = 0x10000000 | address & 0x1FFFFFF
+        loads += [bp(0x64, source >> 5), bp(0x65, 1 << 10 | first + n)]
     return b"".join(
         [
             *loads,

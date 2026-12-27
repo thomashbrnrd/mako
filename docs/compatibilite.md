@@ -16,7 +16,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Super Mario Strikers | `G4QE01` | en jeu : un match | non vérifié | terrain noir pendant les premières secondes, à comparer avec Dolphin |
 | Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | — |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
-| Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde non relue |
+| Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde relue après redémarrage |
 | Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; joué par script seulement | comparé à la console (×1,00) | rien au-delà des premières minutes ; sauvegarde non relue |
 | Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
@@ -84,6 +84,8 @@ partie « Written for this game » de la page de chaque jeu. **12 jeux sur 16 to
 - **Textures relues** (Gauntlet) : le jeu réécrit les images de sa vidéo au même endroit et demande seulement à la puce de relire sa mémoire
   (`0x66`) ; elle restait noire pendant la première minute.
 - **Palettes** (Gauntlet) : plus de 20 palettes à la fois en mémoire de textures ; chaque texture charge désormais la sienne.
+- **Bits parasites dans l'adresse d'une palette** (Wind Waker, Melee) : la GameCube ignore ceux qui dépassent sa mémoire. L'un d'eux désigne la seconde
+  mémoire de la Wii : le moteur y lisait une palette vide, donc un dessin invisible (« ITEMS » et bouton B rouge absents). `physical()` de `render.cpp` dépend désormais de la console.
 - **528 lignes** (jeux européens en 50 Hz) : l'image était coupée à 480. Et une ligne de 512 pixels (Harry Potter) occupe
   toute la largeur de l'écran, comme sur une télévision.
 - **Coordonnées de texture absentes** (Harry Potter) : lues comme zéro au lieu d'arrêter le jeu.

@@ -65,8 +65,10 @@ class AuroraSink final : public GxSink {
   double screen_aspect = 4.0 / 3, shape = 1;  // see set_picture_shape
 
   Glyphs& glyphs() { return glyphs_; }
-  AuroraSink(uint8_t* ram, const char* frame_times)
-      : ram_(ram), glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
+  AuroraSink(uint8_t* ram, bool wii, const char* frame_times)
+      : ram_(ram),
+        wii_(wii),
+        glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
     if (frame_times && (frame_times_ = std::fopen(frame_times, "w")))
       std::setvbuf(frame_times_, nullptr, _IOLBF, 0);
   }
@@ -225,11 +227,10 @@ class AuroraSink final : public GxSink {
     return false;
   }
 
-  static uint32_t physical(uint32_t addr) {
-    addr = ppc_physical(addr);
-    if (!ppc_is_ram(addr, 1))
-      addr &= 0x01FFFFFF;  // the GameCube ignores the bits above (Melee leaves
-                           // some in palettes)
+  uint32_t physical(uint32_t addr) const {
+    // The GameCube ignores the bits above its memory; Melee and The Wind Waker
+    // leave some in palettes.
+    addr &= wii_ ? 0x1FFFFFFF : 0x01FFFFFF;
     return ppc_is_ram(addr, 1) ? addr : 0;
   }
   // Bytes of memory from a physical address on.
@@ -784,6 +785,7 @@ class AuroraSink final : public GxSink {
     uint32_t addr = 0, entries = 16;
   };
   uint8_t* ram_;
+  bool wii_;
   Glyphs glyphs_;
   uint32_t cp_[0x100] = {};  // CP registers as the stream set them (vertex
                              // formats, array strides)
@@ -877,9 +879,9 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.allowCpuAdapter = std::getenv("PPC_ALLOW_CPU_ADAPTER") != nullptr;
   config.vsync = true;
   config.windowWidth = options.width ? options.width : 1280;
-  config.windowHeight = options.height       ? options.height
-                        : options.widescreen ? 720
-                                             : 960;
+  config.windowHeight = options.height ? options.height
+                        : options.wii  ? 720
+                                       : 960;
   config.startFullscreen = options.settings.fullscreen;
   SDL_Point there;  // a point of the screen to open on, given by the launcher
   if (const char* screen = std::getenv("PPC_SCREEN");
@@ -912,9 +914,10 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   set_keep_aspect(options.settings.keep_aspect);
   PADInit();
   aurora_begin_frame();
-  auto sink = std::make_unique<AuroraSink>(ram, options.frame_times);
+  auto sink =
+      std::make_unique<AuroraSink>(ram, options.wii, options.frame_times);
   g_sink = sink.get();
-  if (options.widescreen) {
+  if (options.wii) {
     sink->screen_aspect = 16.0 / 9;
     VILockAspectRatio(16, 9);
   }

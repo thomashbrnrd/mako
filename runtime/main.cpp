@@ -762,7 +762,7 @@ int main(int argc, char** argv) {
   if (g_run.quiet) {
     Banner banner;
     if (read_banner(g_run.hw->dvd(), &banner)) render.title = banner.title;
-    render.widescreen = g_run.hw->dvd().disc().is_wii();
+    render.wii = g_run.hw->dvd().disc().is_wii();
     renderer = start_renderer(ram, render, argc, argv);
 #ifdef PPC_MENU
     if (!banner.rgba.empty() && !launcher_surface())
