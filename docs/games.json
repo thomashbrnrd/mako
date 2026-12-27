@@ -1227,17 +1227,5 @@
     "speed_profile": false
    }
   }
- },
- "GZLP01": {
-  "name": "Zelda: The Wind Waker",
-  "console": "GameCube",
-  "state": "Menus",
-  "note": "Name entry and the opening legend."
- },
- "GMSP01": {
-  "name": "Super Mario Sunshine",
-  "console": "GameCube",
-  "state": "Menus",
-  "note": "Title screen, save creation and options."
  }
 }

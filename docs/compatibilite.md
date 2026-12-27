@@ -19,8 +19,6 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde non relue |
 | Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; joué par script seulement | comparé à la console (×1,00) | rien au-delà des premières minutes ; sauvegarde non relue |
 | Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
-| Zelda: The Wind Waker | `GZLP01` | menus : nom saisi, légende d'ouverture (2026-12-27) | non vérifié ; correctif du microcode en cours | rien vu au-delà de la légende |
-| Super Mario Sunshine | `GMSP01` | menus : écran-titre, sauvegarde créée, choix de la partie, options (2026-12-27) | non vérifié ; correctif du microcode en cours | partie pas encore lancée |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |
