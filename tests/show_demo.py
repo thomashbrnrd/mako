@@ -1,8 +1,9 @@
 """Plays the demo disc (tests/demo_disc.py) in its window, photographs the screen, and checks each of its squares.
 
-python3 tests/show_demo.py EXECUTABLE DIRECTORY   needs Pillow; writes DIRECTORY/screen.png
+python3 tests/show_demo.py EXECUTABLE DIRECTORY [OPTION ...]   needs Pillow; writes DIRECTORY/screen.png
 """
 
+import io
 import os
 import subprocess
 import sys
@@ -10,7 +11,7 @@ import time
 from pathlib import Path
 
 from demo_disc import SQUARES, WRONG
-from PIL import ImageGrab
+from PIL import Image, ImageCms, ImageGrab
 
 COLOURS = {
     "the background": (32, 64, 128),
@@ -28,18 +29,36 @@ def seen(picture, colour):
     )
 
 
+def photograph(game, folder):
+    if sys.platform != "darwin":
+        return ImageGrab.grab().convert("RGB")
+    # Only the window, even behind others, and without the colours of this screen.
+    file = folder / "screen.png"
+    tool = Path(__file__).parents[1] / "tools/capture_window.sh"
+    subprocess.run([tool, file, str(game.pid)], check=False, capture_output=True)
+    if not file.exists():
+        return Image.new("RGB", (1, 1))
+    picture = Image.open(file)
+    screen = ImageCms.ImageCmsProfile(io.BytesIO(picture.info["icc_profile"]))
+    return ImageCms.profileToProfile(
+        picture.convert("RGB"), screen, ImageCms.createProfile("sRGB")
+    )
+
+
 def main():
     executable, folder = sys.argv[1], Path(sys.argv[2])
+    (folder / "screen.png").unlink(missing_ok=True)
     command = [executable, folder / "demo.dol", "--disc", folder / "demo.iso"]
     command += ["--render", "--mute", "--memcard", folder / "card.raw"]
     command += ["--window", "640x480"]  # whole on the small screen of GitHub's Windows
+    command += sys.argv[3:]
     env = os.environ | {"PPC_ALLOW_CPU_ADAPTER": "1"}  # GitHub has no graphics card
     with open(folder / "log.txt", "w") as log:
         game = subprocess.Popen(command, stdout=log, stderr=log, env=env)
     try:
         for _ in range(20):  # software rendering starts slowly
             time.sleep(2)
-            picture = ImageGrab.grab().convert("RGB")
+            picture = photograph(game, folder)
             missing = [what for what, c in COLOURS.items() if not seen(picture, c)]
             wrong = seen(picture, WRONG)
             if not (missing or wrong) or game.poll() is not None:

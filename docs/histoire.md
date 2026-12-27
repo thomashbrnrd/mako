@@ -100,6 +100,11 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
 - **La musique qui n'avait jamais joué** (26 déc.) : une heure après avoir écrit « le son se valide à l'oreille », l'utilisateur ouvre Mario Power Tennis et n'entend pas de musique. Nos mesures
   avaient compté les bips et le public. La partition avançait, les notes étaient demandées, mais démarraient au milieu d'une tranche de 5 ms, là où nous ne regardions pas.
 
+## Notre propre disque de test (2026-12-27)
+Une seule image, une case par défaut d'image que de vrais jeux nous ont appris : sa couleur quand le moteur est juste, magenta sinon. En remettant les huit défauts un par un, sept
+cases ont viré ; la huitième, celle de la vidéo de Gauntlet, restait juste avec le défaut : elle ne testait rien, car le jeu change son image entre deux trames et pas au milieu d'une.
+Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures côte à côte.)
+
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.
 - Une instruction du jeu, sa ligne de C, puis le code du Mac.

@@ -25,7 +25,7 @@ build/cmake/runtime/ppcrun_native --disc <game.iso> --render
 cmake --build build/cmake --target install-app   # needs -DPPC_DISC=<game.iso>: an app named after the game
 ```
 
-Voir `CLAUDE.md` pour les constats, l'architecture visée et le jalon 1, et `docs/references.md` pour les
+Voir `docs/moteur.md` pour les constats, l'architecture visée et le jalon 1, et `docs/references.md` pour les
 projets existants à étudier.
 
 ## Lire les mesures

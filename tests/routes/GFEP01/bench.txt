@@ -1,4 +1,4 @@
-# Benchmark (tools/bench_dolphin.py): the prologue map (Normal), from the test card's suspended game (see CLAUDE.md
+# Benchmark (tools/bench_dolphin.py): the prologue map (Normal), from the test card's suspended game (see docs/moteur.md
 # "Carte de test"). Nobody plays during the measures: the map waits for the player.
 # Dolphin asks for 60 Hz first, so our port gets there early: the presses to spare open menus, closed with B.
 wait 480
