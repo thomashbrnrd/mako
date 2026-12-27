@@ -18,8 +18,3 @@ traces/
 .DS_Store
 __pycache__/
 *.pyc
-
-# Site
-node_modules/
-site/dist/
-site/.astro/

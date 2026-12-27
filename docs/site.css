@@ -1,0 +1,120 @@
+/* Light or dark as the system says, unless the button says otherwise */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1d20);--band:light-dark(#f4f5f6,#222529);--ink:light-dark(#24272b,#e6e8ea);--soft:light-dark(#5f656d,#a2a8b0);--line:light-dark(#dcdfe3,#373b41);--accent:light-dark(#0b75a3,#5cc6ee);--fill:light-dark(#0b75a3,#137aa6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:auto;padding-inline:24px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:28px;height:60px;font-size:15px;white-space:nowrap}
+nav a,#theme{color:var(--soft)}
+nav [aria-current]{color:var(--ink);font-weight:600}
+nav .logo{display:flex;align-items:center;gap:9px;margin-right:auto;color:var(--ink);font-size:17px;font-weight:600}
+.logo svg{width:22px;fill:var(--accent)}
+#theme svg{display:block;width:18px;fill:currentColor}
+
+h1{font-size:36px;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:21em;text-wrap:balance}
+h1::first-letter{text-transform:uppercase}
+h2{font-size:23px;line-height:1.3;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:16px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 14px;max-width:46em}
+.soft,em{color:var(--soft);font-style:normal}
+.small,em{font-size:14px}
+pre{overflow-x:auto;background:var(--band);border:1px solid var(--line);border-radius:6px;padding:14px 18px;font-size:14px}
+
+/* The home page, whose text is Markdown */
+.hero{padding-block:56px 48px}
+.hero h1+p{font-size:18px;color:var(--soft);margin-bottom:24px}
+.hero p>strong>a{display:inline-block;margin:0 8px 8px 0;padding:10px 20px;border:1px solid var(--fill);border-radius:6px;background:var(--fill);color:#fff;font-weight:600}
+.hero p>strong+strong>a{border-color:var(--line);background:none;color:var(--accent)}
+.hero img{display:block;width:100%;height:auto;margin-top:32px;border:1px solid var(--line);border-radius:8px}
+section{padding-block:44px}
+.band{background:var(--band);border-block:1px solid var(--line)}
+section ul{margin:20px 0 0;padding:0;list-style:none}
+section li{position:relative;padding:12px 0 12px 180px;border-top:1px solid var(--line);color:var(--soft)}
+section li strong{position:absolute;left:0;color:var(--ink);font-weight:600}
+section li br{display:none}
+/* The menus' pictures, side by side */
+section table:has(img) :is(tbody,tr){display:contents}
+section table:has(img){display:grid;grid-template-columns:1fr 1fr;gap:28px 24px}
+section table:has(img) td{display:block;width:auto;padding:0;border:0;color:var(--soft)}
+section td picture+br{display:none}
+section td img{display:block;height:auto;margin-bottom:10px;border:1px solid var(--line);border-radius:8px}
+section td b{color:var(--ink);font-weight:600}
+
+/* The other pages */
+.text{padding-block:48px 64px}
+.text h2{margin-top:40px}
+.text h3{margin-top:22px}
+.levels{max-width:46em}
+.levels td{vertical-align:top;color:var(--soft)}
+.levels b{color:var(--ink);white-space:nowrap}
+.text li b{color:var(--ink);font-weight:600}
+.text li{max-width:46em;margin-bottom:8px}
+
+table{width:100%;border-collapse:collapse;margin:20px 0 16px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 0 10px 24px;border-top:1px solid var(--line)}
+th{border:0;font-size:14px;font-weight:600;color:var(--soft)}
+:is(th,td):first-child{padding-left:0}
+.table{overflow-x:auto}
+.games{font-size:17px;line-height:1.35}
+.games :is(th,td){padding:12px 14px 12px 0;text-align:left;vertical-align:middle}
+.games :is(th,td):nth-last-child(-n+3){padding-right:0;text-align:right}
+.games th{font-size:14px;vertical-align:bottom;white-space:nowrap}
+.games th a,.title>div>a{color:inherit}
+.title>div>a{font-weight:600}
+.title.one{align-items:flex-start;gap:24px;margin-top:20px}
+.one .cover{width:160px;height:224px;border-radius:5px}
+.one p{margin-bottom:6px}
+.measures{max-width:46em;margin-top:8px}
+.measures :is(th,td):not(:first-child){text-align:right}
+.measures th:first-child{text-align:left}
+.measures td{color:var(--soft)}
+.measures :is(td:first-child,b){color:var(--ink)}
+.measures td:not(:first-child){white-space:nowrap}
+.measures b.ahead.ahead{color:var(--accent)}
+.games small{display:block;font-size:14px;color:var(--soft)}
+.games .num{white-space:nowrap}
+.games .ahead{color:var(--accent)}
+.title{display:flex;align-items:center;gap:18px}
+.state{white-space:nowrap;color:var(--soft)}
+.state.perfect,.state.playable{color:var(--ink);font-weight:600}
+.cover{flex:none;width:80px;height:112px;border-radius:4px;overflow:hidden;background:var(--line)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.games th button::after{content:'↕';margin-left:5px;opacity:.5}
+.games [aria-sort] button{color:var(--ink)}
+.games [aria-sort] button::after{content:'↑';opacity:1}
+.games [aria-sort=descending] button::after{content:'↓'}
+[data-tip]{position:relative;cursor:help}
+[data-tip]:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:2;right:0;bottom:calc(100% + 6px);padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;line-height:1.45;white-space:pre;pointer-events:none}
+
+footer{border-top:1px solid var(--line);padding-block:28px 48px;font-size:14px;color:var(--soft)}
+footer p{margin-bottom:6px}
+.band:last-child{border-bottom:0}
+
+@media(min-width:1000px){.table{overflow:visible}}
+/* A table that scrolls would cut its tooltips */
+@media(max-width:999px){[data-tip]:is(:hover,:focus)::after{position:fixed;inset:auto 16px 16px;text-align:center}}
+@media(max-width:700px){
+  nav{gap:16px;font-size:14px}
+  nav .logo{font-size:0;gap:0}
+  .hero{padding-block:36px}
+  h1{font-size:28px}
+  section li{padding-left:0}
+  section li strong{position:static;display:block}
+  section table :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
+  section table:has(img){grid-template-columns:1fr}
+  section table:has(img) td:nth-child(2){display:block}
+  .games :is(th,td):is(:nth-last-child(2),:nth-last-child(3)):not(:first-child){display:none}
+  .games{font-size:15px}
+  .games .title{width:170px;gap:12px}
+  .cover{width:56px;height:78px}
+  .measures :is(th,td){font-size:14px}
+  .measures :is(th,td):not(:first-child){padding-left:12px}
+  .one .cover{width:100px;height:140px}
+}

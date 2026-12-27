@@ -66,11 +66,11 @@ la page de son sujet.
 | Moteur et recompilateur : constats, décisions, pièges, débogage, sessions enregistrées | `docs/moteur.md` |
 | Performances : pistes, gains, ce que le code généré exige | `docs/optimisations.md`, `docs/benchmarks/`, `docs/comparaison.md` |
 | Rendu, son | `docs/rendu-natif.md`, `docs/audio.md` |
-| Jeux essayés, échelle d'état ; chiffres du site : `docs/games.json` | `docs/compatibilite.md` |
+| Jeux essayés, échelle d'état ; page `games.html` (chiffres : `docs/games.json`, puis `tools/readme.py`) | `docs/compatibilite.md` |
 | Un jeu : adresses, pièges, sauvegardes de test | `docs/GM4P01.md`, `GOME01.md`, `RMCP01.md`, `RSBE01.md`, `RFEP01.md` |
 | Wii | `docs/wii.md` |
 | Windows, Linux, compilateur embarqué, contrôles GitHub | `docs/portage-pc.md` |
-| Lanceur, versions, site | `docs/lanceur.md` ; le site : `site/` (Astro, Tailwind) |
+| Lanceur, versions, site | `docs/lanceur.md` ; page d'accueil : `docs/README.md` (`tools/preview_site.sh`) |
 | Construire depuis les sources | `docs/construire.md` |
 | Projets dont s'inspirer, licences | `docs/references.md` |
 

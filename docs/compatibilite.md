@@ -25,7 +25,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Harry Potter et la Coupe de Feu | `GH4P69` | menu principal | non vérifié | — |
 
 ## Quand un jeu est-il « Playable » ? (2026-12-26)
-Échelle de la page des jeux (`docs/games.json`, expliquée aux joueurs dans `docs/measures.md` ; le site en tire la page de chaque jeu, `games/<nom>.html`), inspirée de [celle de Dolphin](https://dolphin-emu.org/compat/) :
+Échelle de la page des jeux (`docs/games.json`, expliquée aux joueurs dans `docs/measures.html` ; `docs/game.html?id=<ID>` montre le détail de n'importe quel jeu, tiré de ce fichier), inspirée de [celle de Dolphin](https://dolphin-emu.org/compat/) :
 
 | Niveau | Ce qu'il faut |
 |---|---|
