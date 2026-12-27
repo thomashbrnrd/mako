@@ -20,7 +20,7 @@ You need Windows 11, on a PC with an Intel or AMD processor.
 3. Choose the folder with your games. The covers come by themselves.
 4. Choose a game, then Install. The first one also downloads what installs them all. Then press Start.
 
-Games on Windows are new: so far, only a small test disc has been checked there, not real games. Tell us how yours run.
+Games on Windows are new: so far, only a small test disc has been checked there, not real games. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
 
 ## Your controller
 
@@ -45,7 +45,9 @@ A game in a .zip does not appear either: unpack it first.
 - **Which games work:** not all of them. [The list](https://thomashbrnrd.github.io/mako/games.html) says how far each one plays: some stop at their menus.
 - **Wii games:** those that accept a GameCube controller can be played; those that need a Wii Remote cannot yet. A Wii game is missing from the menu? [Convert it](#a-wii-game-does-not-appear).
 - **Saves:** if you played a game in Dolphin on this computer, Mako goes on with the same save, and Dolphin gets it back too.
-- **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). From version 0.7 on, a button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so. An older version is updated by hand, as in step 1.
+- **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). A button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so.
 - **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, looks there for a new version of itself, and downloads from there what installs the games. It sends nothing else.
 
-To report a problem, [open an issue on GitHub](https://github.com/thomashbrnrd/mako/issues), with the version shown at the bottom of Mako's settings.
+To report how a game runs, [fill in the form](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml); for anything else, [open an issue](https://github.com/thomashbrnrd/mako/issues). The version of Mako is shown at the bottom of its settings.
+
+Versions before 0.7 cannot update themselves: download the new one, as in step 1.

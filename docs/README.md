@@ -1,10 +1,10 @@
-# Mako: a launcher for GameCube and Wii games, on Mac and Windows
+# Mako: play your GameCube and Wii games on Mac and Windows
 
-Mako shows the games you own in a full-screen menu, made for a TV and a controller. It translates each one into a program for your computer when you install it.
+Mako turns the games you own into programs for your computer. Choose one in a menu made for the TV, install it in about half a minute, and play with your controller.
 
 **[Download for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg)** **[Download for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip)**
 
-*macOS 15 on Apple silicon, or Windows 11 on Intel and AMD. No games included. Your system asks for a confirmation at the first launch: [how to install](https://thomashbrnrd.github.io/mako/install.html).*
+*macOS 15 on Apple silicon, or Windows 11 on Intel and AMD. No games included, and [not every game works yet](https://thomashbrnrd.github.io/mako/games.html). Your system asks for a confirmation at the first launch: [how to install](https://thomashbrnrd.github.io/mako/install.html).*
 
 <picture><source srcset="images/mako-menu-dark.png" media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)"><source srcset="images/mako-menu.png" media="(prefers-reduced-motion: reduce)"><source srcset="images/mako-video-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-video.webp" alt="Mako's menu, with made-up games: one is chosen, installed, played, paused with the HOME menu, then left"></picture>
 
@@ -12,32 +12,28 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 
 <table>
 <tr>
-<td width="50%" valign="top"><picture><source srcset="images/mako-install-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-install.webp" alt="A game's page, with its picture; a ring around the button shows the progress" width="100%"></picture><br><b>Install, then play</b><br>About half a minute per game, once.</td>
-<td width="50%" valign="top"><picture><source srcset="images/mako-home-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-home.webp" alt="A paused game, with two large buttons, Continue and Quit Game, and the batteries of the controllers below" width="100%"></picture><br><b>HOME menu</b><br>Pause from the controller, then continue or quit.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-install-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-install.webp" alt="A game's page, with its picture; a ring around the button shows the progress" width="100%"></picture><br><b>Install, then play</b><br>Choose the folder with your games: their covers come by themselves. Each game is installed once.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-home-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-home.webp" alt="A paused game, with two large buttons, Continue and Quit Game, and the batteries of the controllers below" width="100%"></picture><br><b>HOME menu</b><br>Hold the two middle buttons of the controller for a second to pause, then continue or quit.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><picture><source srcset="images/mako-controllers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-controllers.webp" alt="Four players, each with their controller and its battery" width="100%"></picture><br><b>Up to four players</b><br>Everyone presses a button to choose their place.</td>
-<td width="50%" valign="top"><picture><source srcset="images/mako-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-settings.webp" alt="Nine settings, among them the resolution, the aspect ratio and the sound" width="100%"></picture><br><b>Few settings</b><br>Resolution, aspect ratio, button icons, light or dark.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-controllers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-controllers.webp" alt="Four players, each with their controller and its battery" width="100%"></picture><br><b>Up to four players</b><br>PlayStation, Xbox and Switch controllers. The PS5 one is the best tested. Everyone presses a button to choose their place.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-settings.webp" alt="Nine settings, among them the resolution, the aspect ratio and the sound" width="100%"></picture><br><b>Few settings</b><br>Resolution, aspect ratio, button icons, light or dark. Mako also tells you when a new version is out, and installs it if you accept.</td>
 </tr>
 </table>
 
 *The video and the pictures show made-up games, and the installation is sped up. Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
 
-## Features
+## Before you start
 
-- **Library**<br>Reads .iso, .gcm and .rvz files from the folders you choose. Covers come from GameTDB.
-- **Controllers**<br>PlayStation, Xbox and Switch controllers, up to four players. The PS5 controller is the best tested.
-- **HOME menu**<br>Hold the two middle buttons for a second to pause the game, then continue or quit.
-- **Updates**<br>Mako tells you when a new version is out, and installs it when you accept.
-- **Limits**<br>Not every game works yet: see [the list](https://thomashbrnrd.github.io/mako/games.html). Wii games that need a Wii Remote are not supported, and encrypted Wii discs [must be converted first](https://thomashbrnrd.github.io/mako/install.html#a-wii-game-does-not-appear). On Windows, only a small test disc has been checked so far.
+- **Games**<br>Not every game works yet: [the list](https://thomashbrnrd.github.io/mako/games.html) says how far each one plays. You need your own copies, as .iso, .gcm or .rvz files.
+- **Wii**<br>Games that need a Wii Remote are not supported. Encrypted discs [must be converted first](https://thomashbrnrd.github.io/mako/install.html#a-wii-game-does-not-appear).
+- **Windows**<br>Only a small test disc has been checked so far, no real game yet. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
 
 ## Performance
 
-Mako is a static recompiler: it translates a game's PowerPC code into a native program when you install it, where the Dolphin emulator translates it during play.
-
 <!-- games -->
 
-Of the 18 games tried, 6 are playable. The table gives the processor instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+Of the 18 games tried, 6 are playable. Mako gives the processor less work than Dolphin in each of them. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
 
 | Game | Mako | Dolphin | Difference | Energy |
 | :-- | --: | --: | --: | --: |
@@ -49,6 +45,8 @@ Of the 18 games tried, 6 are playable. The table gives the processor instruction
 | Fire Emblem: Radiant Dawn | 25.2 M | 30.8 M | −18% | −48% |
 
 <!-- /games -->
+
+Why: Mako is a static recompiler. It translates a game's PowerPC code into a native program when you install it, where the Dolphin emulator translates it during play.
 
 *Apple M4, three times the original resolution, 60 frames per second. Energy varies by up to a quarter between runs. [All games](https://thomashbrnrd.github.io/mako/games.html) · [Measurements](https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks) · [Architecture](https://github.com/thomashbrnrd/mako/blob/main/docs/architecture.md)*
 

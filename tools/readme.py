@@ -21,13 +21,14 @@ def change(scene, key):
 
 def overall(games):
     playable = [g for g in games if g["state"] in ("Perfect", "Playable")]
-    rows = []
+    rows, fewer = [], 0
     for game in playable:
         scenes = game.get("speed", {}).get("values", {})
         # The last scene is the heaviest, as in docs/site.js.
         measured = [s for name, s in scenes.items() if name != "unlimited"]
         if measured:
             scene, key = measured[-1], "instructions_per_frame"
+            fewer += scene["ours"][key] < scene["dolphin"][key]
             rows.append(
                 f"| {game['name']} | {scene['ours'][key]} M | {scene['dolphin'][key]} M "
                 f"| {change(scene, key)} | {change(scene, 'cpu_mj_per_frame')} |"
@@ -35,8 +36,9 @@ def overall(games):
     return "\n".join(
         [
             (
-                f"Of the {len(games)} games tried, {len(playable)} are playable. The table gives the processor instructions "
-                "needed for one frame, in each game's heaviest scene, and the difference in energy."
+                f"Of the {len(games)} games tried, {len(playable)} are playable. Mako gives the processor less work than Dolphin "
+                f"in {'each of them' if fewer == len(playable) else f'{fewer} of the {len(rows)} measured'}. The table gives the instructions needed "
+                "for one frame, in each game's heaviest scene, and the difference in energy."
             ),
             "",
             "| Game | Mako | Dolphin | Difference | Energy |",
