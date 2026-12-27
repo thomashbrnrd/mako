@@ -1,0 +1,69 @@
+name: How a game runs
+description: Tell us how far a game goes in Mako, whether it works well or not.
+title: "[Game] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! See first [the list of games](https://thomashbrnrd.github.io/mako/games.html). Never attach a game, or a file taken from one.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "Mario Kart: Double Dash!!"
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options: [Europe, USA, Japan, Other or unknown]
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format of the file
+      options: [.rvz, .iso, .nkit.iso, .gcm, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Mako
+      description: Shown in its settings.
+      placeholder: "0.8.1"
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Computer
+      description: Model or processor, graphics card on a PC, and version of the system.
+      placeholder: MacBook Air M4, macOS 15.5
+    validations:
+      required: true
+  - type: dropdown
+    id: state
+    attributes:
+      label: How far does it go?
+      options:
+        - It plays well
+        - It plays, with problems
+        - It stops in the menus
+        - It does not start
+        - It does not install
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: What you played, what you did just before a problem, what you saw or heard, and whether it happens each time. A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: dolphin
+    attributes:
+      label: Does the Dolphin emulator show the same problem?
+      options: [Not tried, "No, it is fine there", "Yes, the same", No problem to compare]

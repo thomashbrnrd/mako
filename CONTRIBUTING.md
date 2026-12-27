@@ -4,14 +4,9 @@ Thank you for your interest. You can help without writing any code: trying games
 
 ## Report how a game runs
 
-Look for your game in [the list](https://thomashbrnrd.github.io/mako/games.html), then [open an issue](https://github.com/thomashbrnrd/mako/issues/new) with:
+Look for your game in [the list](https://thomashbrnrd.github.io/mako/games.html), then [fill in the form](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml): it asks for your version of Mako, your computer, how far the game goes and what went wrong.
 
-- the game, its region (Europe, USA, Japan) and the format of the file (.iso, .gcm, .rvz);
-- the version of Mako, shown in its settings, and your computer (Mac or PC, processor, graphics card, system version);
-- how far you got, and what went wrong: what you did just before, what you saw or heard, and whether it happens each time;
-- a screenshot if the picture is wrong, and whether Dolphin shows the same thing.
-
-A game that works well is worth an issue too. Never attach a game, or a file taken from one, and do not ask where to find games.
+A game that works well is worth a report too. Never attach a game, or a file taken from one, and do not ask where to find games.
 
 ## Rules for the code
 
