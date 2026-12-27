@@ -62,6 +62,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 - **Image des jeux** (Réglages) : résolution, proportions et icônes de boutons, une seule liste (`choices` dans `main.cpp`), écrite dans
   `settings.ini` à chaque lancement. Par défaut : la résolution de l'écran. « Aspect Ratio » réunit deux clés du moteur (2026-12-27) : Widescreen
   (par défaut, `widescreen=auto` : 16:9 pour les jeux GameCube vérifiés), Original (`widescreen=0`, bandes noires), Fill the Screen (`keep_aspect=0`, image étirée).
+  « Camera » : Modern (`modern_camera=1`, le stick droit tourne la vue du côté où il pousse ; The Wind Waker pour l'instant) ou Original.
 - **Vignettes** (`fetchPictures` dans `app.js`) : logo de libretro-thumbnails (GitHub, trouvé par le nom) sur l'illustration de la jaquette de GameTDB (par
   identifiant de disque). Téléchargées une fois dans `~/Library/Application Support/Mako/Art` ; elles appartiennent aux éditeurs : jamais dans le
   dépôt ni dans l'app. L'illustration (`choose_part`) est la hauteur de la jaquette où Vision voit le moins de texte, pour ne pas doubler le logo. Vision en

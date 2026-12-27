@@ -378,6 +378,7 @@ const values = {
   resolution: ['Same as Screen', '4K', 'Full HD', 'HD', 'Original'],
   aspect: ['Widescreen', 'Original', 'Fill the Screen'],
   icons: ['Match Controller', 'PlayStation', 'Original'],
+  camera: ['Modern', 'Original'],
   sound: soundChoices,
   appearance: ['Light', 'Dark', 'Automatic'],
   fullscreen: ['On', 'Off'],
@@ -425,6 +426,7 @@ function drawSettings() {
     turning('screen', 'Resolution', 'resolution'),
     turning('shape', 'Aspect Ratio', 'aspect'),
     turning('buttons', 'Button Icons', 'icons'),
+    turning('eye', 'Camera', 'camera'),
     turning('speaker', 'Sound', 'sound'),
     turning('contrast', 'Appearance', 'appearance'),
     turning('corners', 'Full Screen', 'fullscreen'),
@@ -621,9 +623,9 @@ function perform(action) {
   }
   const step = steps[action];
   if (front.id !== 'menu') {
-    // a row or a column of buttons; the settings are in rows of three
+    // a row or a column of buttons; the settings are in rows, like the games
     const buttons = [...front.querySelectorAll('button')];
-    const row = front.id === 'settings' && (action === 'up' || action === 'down') ? 3 : 1;
+    const row = front.id === 'settings' && (action === 'up' || action === 'down') ? columns : 1;
     return focusOn(buttons[Math.min(buttons.indexOf(focused) + step * row, buttons.length - 1)]);
   }
   if (!focused.matches('.tile')) {

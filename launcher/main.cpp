@@ -431,6 +431,9 @@ static const std::vector<Choice> choices = {
     {"icons", "Match Controller", {"glyphs=auto"}},
     {"icons", "PlayStation", {"glyphs=playstation"}},
     {"icons", "Original", {"glyphs=original"}},
+    // The right stick turns the view the way it points (The Wind Waker, for now).
+    {"camera", "Modern", {"modern_camera=1"}},
+    {"camera", "Original", {"modern_camera=0"}},
 };
 
 static std::vector<Choice> chosen() {
