@@ -40,7 +40,7 @@ section li{position:relative;padding:12px 0 12px 180px;border-top:1px solid var(
 section li strong{position:absolute;left:0;color:var(--ink);font-weight:600}
 section li br{display:none}
 /* The menus' pictures, side by side */
-table:has(img) :is(tbody,tr){display:contents}
+section table:has(img) :is(tbody,tr){display:contents}
 section table:has(img){display:grid;grid-template-columns:1fr 1fr;gap:28px 24px}
 section table:has(img) td{display:block;width:auto;padding:0;border:0;color:var(--soft)}
 section td picture+br{display:none}
