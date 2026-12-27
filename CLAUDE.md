@@ -421,17 +421,14 @@ l'utilisateur, 2026-12-09), car la conversation peut être supprimée.
 **`docs/histoire.md`** garde la progression pour une future vidéo (demande de l'utilisateur, 2026-12-25) : y ajouter chaque étape marquante, impasse ou
 erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
 - Extraire le DOL : `python3 tools/extract_dol.py "<iso>" --out build` → `build/GFEP01.dol`.
-- Générer le C puis compiler le natif avec le rendu :
-  `build/cmake/recomp/ppcrecomp emit build/GFEP01.dol build/gen`, puis
-  `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DPPC_GEN_DIR=$PWD/build/gen -DAURORA_DIR=$HOME/dev/_ext/aurora`
-  et `cmake --build build/cmake` (Aurora `f77492f`, cloné hors du dépôt).
-- Après un changement du recompilateur : `python3 tools/rebuild.py [ID …]` retraduit et reconstruit les jeux (tous : ~12 min ; l'inchangé n'est pas recompilé). Chaque
-  traduction garde la version du recompilateur (`recompiler.txt`, empreinte de ses sources, calculée par CMake), et chaque programme celle de tout le moteur (`engine.txt`) : `--check` liste les jeux à refaire, et un jeu traduit
-  par une autre version refuse de se construire.
+- **Moteur et jeux séparés** (demande de l'utilisateur, 2026-12-27) : le moteur est la console, commune à tous ; un jeu est une bibliothèque qu'il charge (`--code`), comme dans Mako.
+  `python3 tools/rebuild.py [ID …]` construit le moteur (`build/engine`), puis compile avec `mako-cc` les jeux qui ne lui vont plus (`<traduction>/game.lib`, version dans `code.txt`). Un changement du
+  runtime ou d'Aurora ne demande que le moteur ; un changement du recompilateur ou de `ppc/`, tous les jeux. `--check` liste ceux à refaire. Aurora `f77492f` et LLVM (`compiler/get_llvm.sh`) sont dans `~/dev/_ext`.
+- **Jeu et moteur liés en un programme** : `python3 tools/rebuild.py --linked ID` (`build/cmake…`), pour `record_profile.py`, `install-app` et comparer : `PPC_LINKED=1` devant n'importe quel outil le joue.
 - **Code chargé en cours de partie** : ce que le jeu charge et exécute hors de son programme est retenu en jouant (avec `--render`) dans
   `~/Library/Application Support/ppcrecomp/<ID>/code/`, puis traduit au `rebuild.py <ID>` suivant. Pour un jeu à modules : jouer son trajet, puis le reconstruire (`docs/optimisations.md`).
 - **Traces de débogage** : viser une seule image, jamais toute la partie (760 Mo en trois minutes, disque presque plein le 2026-12-26).
-- Jouer : `build/cmake/runtime/ppcrun_native build/GFEP01.dol --disc "<iso>" --render` (DualSense : ✕ = A).
+- Jouer : `build/engine/runtime/ppcrun_native build/GFEP01.dol --disc "<iso>" --code build/gen/game.lib --render` (DualSense : ✕ = A).
 - **Sessions de jeu enregistrées** : `python3 tools/play_session.py <ID>` ouvre le jeu pour l'utilisateur et garde tout ce qu'il
   faut pour rejouer sa partie à l'identique (`~/Library/Application Support/ppcrecomp/<ID>/sessions/<date>/`, hors dépôt), avec
   la durée de chaque image. Relecture : `python3 tools/drive.py <session>/route.txt`, ou `ppcrun_native … --replay tape.txt`. Même
@@ -463,7 +460,7 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
 - Valider un changement du runtime : `python3 -m unittest discover -s tests/regression -v` (~15 s ; par jeu dont le
   disque et le build existent : natif identique à l'interpréteur sur 300 000 accès, son non muet ; `PPC_ISO_<ID>`,
   `PPC_BUILD_<ID>` pour d'autres chemins ; ajouter un jeu dans `GAMES`) et `ctest --test-dir build/cmake`.
-  Rebuilder `ppcrun` **et** `ppcrun_native` de chaque build avant (un interpréteur périmé fait diverger les traces).
+  Lancer `tools/rebuild.py` avant (un interpréteur périmé fait diverger les traces).
 - **Versions** : toujours construites et publiées par GitHub Actions, jamais depuis un Mac (demande de l'utilisateur, 2026-12-26) ; pour Mako : `.github/workflows/mako.yml`, lancé avec « publish ».
 - **Contrôles sur GitHub** (`.github/workflows/engine.yml`, à chaque push qui touche le moteur ou les outils ; aucun contenu de jeu) : mise en forme, tests et démo avec image
   sous Linux et Windows, tests avec détection des comportements indéfinis et des erreurs mémoire (`tools/checked_tests.sh <dossier>`, qui affiche aussi les lignes atteintes ; pas de seuil,

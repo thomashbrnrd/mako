@@ -8,7 +8,8 @@ python3 tools/extract_dol.py "/chemin/vers/Fire Emblem - Path of Radiance (Europ
 Produit `build/GFEP01.dol` et `build/dol_report.json` (ignorés par git). Ce script ne lit que les
 ISO bruts ; `ppcrecomp` et `ppcrun` lisent aussi NKit et RVZ. Un disque Wii doit être converti en RVZ par Dolphin (`docs/RMCP01.md`).
 
-Recompilateur :
+D'ordinaire : `python3 tools/rebuild.py GFEP01` construit le moteur, traduit et compile le jeu ; `python3 tools/play_session.py GFEP01` y joue. À la main, jeu et
+moteur en un seul programme :
 ```
 cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/cmake
 build/cmake/recomp/ppcrecomp functions build/GFEP01.dol build/functions.tsv

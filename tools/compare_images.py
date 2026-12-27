@@ -27,7 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bench_dolphin import Dolphin, Ours
-from games import ROOT, keep_display_on, paths, save_result
+from games import ROOT, keep_display_on, player, save_result
 
 SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 SIDES = {"ours": 64, "dolphin": 56}  # height of the title bar
@@ -172,13 +172,9 @@ def record(args, shots):
         work = Path(tmp)
         card = args.card or work / "new.raw"
         if not args.card:  # our port formats the cards it creates
-            iso, dol, runtime, _ = paths(args.game)
             subprocess.run(
                 [
-                    runtime / "ppcrun_native",
-                    dol,
-                    "--disc",
-                    iso,
+                    *player(args.game),
                     "--memcard",
                     card,
                     "--max-mmio",

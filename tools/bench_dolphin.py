@@ -35,7 +35,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from games import ROOT, is_wii, keep_display_on, paths, save_result
+from games import ROOT, is_wii, keep_display_on, paths, player, save_result
 
 DOLPHIN = Path("/Applications/Dolphin.app/Contents/MacOS/Dolphin")
 
@@ -250,9 +250,6 @@ def copy_save(source, target):
 
 class Ours(Side):
     def __init__(self, game, work, card, _):
-        iso, dol, runtime, missing = paths(game)
-        if missing:
-            sys.exit(f"missing: {', '.join(map(str, missing))}")
         storage = work / ("ours.nand" if is_wii(game) else "ours.raw")
         copy_save(card, storage)
         pipe = work / "ours.pipe"
@@ -261,10 +258,7 @@ class Ours(Side):
         self.marks, self.next_mark, self.log = set(), 0, work / "ours.times"
         self.proc = subprocess.Popen(
             [
-                runtime / "ppcrun_native",
-                dol,
-                "--disc",
-                iso,
+                *player(game),
                 "--render",
                 "--mute",
                 "--frame-times",
