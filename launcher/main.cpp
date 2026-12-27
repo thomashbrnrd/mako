@@ -415,14 +415,22 @@ static fs::path native_ports() { return native_data() / "input.json"; }
 
 // What the player chooses for the games, as they say it. The first of each key is the usual one.
 struct Choice {
-  std::string key, name, native;
+  std::string key, name;
+  std::vector<std::string> native;
 };
 static const std::vector<Choice> choices = {
-    {"resolution", "Same as Screen", "scale=0"},    {"resolution", "4K", "scale=4.5"},
-    {"resolution", "Full HD", "scale=2.25"},        {"resolution", "HD", "scale=1.5"},
-    {"resolution", "Original", "scale=1"},          {"aspect", "Original", "keep_aspect=1"},
-    {"aspect", "Fill the Screen", "keep_aspect=0"}, {"icons", "Match Controller", "glyphs=auto"},
-    {"icons", "PlayStation", "glyphs=playstation"}, {"icons", "Original", "glyphs=original"},
+    {"resolution", "Same as Screen", {"scale=0"}},
+    {"resolution", "4K", {"scale=4.5"}},
+    {"resolution", "Full HD", {"scale=2.25"}},
+    {"resolution", "HD", {"scale=1.5"}},
+    {"resolution", "Original", {"scale=1"}},
+    // Widescreen shows more of the world, in the games checked for it; Fill the Screen stretches the picture.
+    {"aspect", "Widescreen", {"widescreen=auto", "keep_aspect=1"}},
+    {"aspect", "Original", {"widescreen=0", "keep_aspect=1"}},
+    {"aspect", "Fill the Screen", {"widescreen=auto", "keep_aspect=0"}},
+    {"icons", "Match Controller", {"glyphs=auto"}},
+    {"icons", "PlayStation", {"glyphs=playstation"}},
+    {"icons", "Original", {"glyphs=original"}},
 };
 
 static std::vector<Choice> chosen() {
@@ -441,10 +449,16 @@ static void set_native_choices(const fs::path& file) {
   const auto key = [](const std::string& line) { return line.substr(0, line.find('=')); };
   std::string text;
   std::ifstream old(file);
+  const auto ours = [&](const std::string& line) {
+    return std::ranges::any_of(choices, [&](const Choice& choice) {
+      return std::ranges::any_of(choice.native, [&](const std::string& native) { return key(native) == key(line); });
+    });
+  };
   for (std::string line; std::getline(old, line);)
-    if (std::ranges::none_of(choices, [&](const Choice& choice) { return key(choice.native) == key(line); })) text += line + '\n';
+    if (!ours(line)) text += line + '\n';
   old.close();
-  for (const Choice& choice : chosen()) text += choice.native + '\n';
+  for (const Choice& choice : chosen())
+    for (const std::string& native : choice.native) text += native + '\n';
   fs::create_directories(file.parent_path());
   std::ofstream(file) << text;
 }

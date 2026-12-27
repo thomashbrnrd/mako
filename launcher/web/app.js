@@ -376,7 +376,7 @@ async function closeGame() {
 // The first of each is the usual one. The games' own are read by main.cpp, by these names.
 const values = {
   resolution: ['Same as Screen', '4K', 'Full HD', 'HD', 'Original'],
-  aspect: ['Original', 'Fill the Screen'],
+  aspect: ['Widescreen', 'Original', 'Fill the Screen'],
   icons: ['Match Controller', 'PlayStation', 'Original'],
   sound: soundChoices,
   appearance: ['Light', 'Dark', 'Automatic'],
