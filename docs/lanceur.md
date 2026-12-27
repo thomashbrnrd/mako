@@ -114,7 +114,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 - **Changelog** (demande de l'utilisateur, 2026-12-26 : tenu automatiquement) : `docs/changelog.html` affiche les notes des versions publiées sur GitHub, seule source ;
   publier reconstruit le site. Corriger une ancienne note : `gh release edit`, puis `gh api -X POST repos/thomashbrnrd/mako/pages/builds`. Écrire chaque `feat` et `fix`
   pour un joueur : ce qu'il voit, sans mot technique ; le reste (`refactor`, `test`, `docs`…) n'y paraît pas.
-- **Images du site** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change.
+- **Images du site** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change. `node launcher/video.mjs` refait la vidéo, dont la partie est une scène dessinée par nous.
 - **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
 - L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.
 - Ni signature Apple ni signature Windows : les deux systèmes avertissent à la première ouverture.

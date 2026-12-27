@@ -6,7 +6,7 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 
 *macOS 15 on Apple silicon, or Windows 11 on Intel and AMD. No games included. Your system asks for a confirmation at the first launch: [how to install](https://thomashbrnrd.github.io/mako/install.html).*
 
-<picture><source srcset="images/mako-menu-dark.png" media="(prefers-color-scheme: dark)"><img src="images/mako-menu.png" alt="Mako's menu, with made-up games: a grid of games, with settings, controllers, the time and a quit button below"></picture>
+<picture><source srcset="images/mako-menu-dark.png" media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)"><source srcset="images/mako-menu.png" media="(prefers-reduced-motion: reduce)"><source srcset="images/mako-video-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-video.webp" alt="Mako's menu, with made-up games: one is chosen, installed, played, paused with the HOME menu, then left"></picture>
 
 ## The menus
 
@@ -21,7 +21,7 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 </tr>
 </table>
 
-*Shown with made-up games: your own appear with their covers. On a Mac, the batteries are not shown yet.*
+*The video and the pictures show made-up games, and the installation is sped up. Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
 
 ## Features
 

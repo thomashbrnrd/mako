@@ -3,7 +3,10 @@ const system = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
 function choose(theme) {
   root.dataset.theme = theme;
-  for (const picture of document.querySelectorAll('picture source')) picture.media = isDark() ? 'all' : 'not all';
+  for (const source of document.querySelectorAll('source[srcset*=dark]')) {
+    source.dataset.media ??= source.media;
+    source.media = source.dataset.media.replace('(prefers-color-scheme: dark)', isDark() ? '(min-width: 0)' : '(max-width: 0)');
+  }
 }
 const saved = localStorage.getItem('theme');
 if (saved) choose(saved);
