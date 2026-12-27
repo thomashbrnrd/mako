@@ -142,8 +142,10 @@ static std::map<std::string, Game> scan(const std::vector<std::string>& folders)
       auto info = read_disc_info(path.string());
       if (!info) continue;
       const bool readable = info->native_readable;
-      if (!readable)  // the image kept for the native build, if any, tells more
-        if (auto other = read_disc_info((data / "Native" / info->id / "disc").string())) info = other;
+      if (!readable) {  // enciphered: left out, unless a build made by hand keeps another image
+        info = read_disc_info((data / "Native" / info->id / "disc").string());
+        if (!info) continue;
+      }
       const auto known = found.find(info->id);
       if (known == found.end() || (readable && !known->second.native_readable)) found[info->id] = {*info, path, readable};
     }
@@ -208,9 +210,8 @@ static void send_games() {
     const std::string part = part_of_cover(id);
     list += "{id:" + json(id) + ",title:" + json(game.info.title) + ",header:" + json(game.info.header) +
             ",file:" + json(game.disc.stem().string()) + ",wii:" + (game.info.wii ? "true" : "false") +
-            ",native:" + (is_native(id, game) ? "true" : "false") + ",readable:" + (game.native_readable ? "true" : "false") +
-            ",banner:" + json(base64(game.info.banner)) + ",cover:" + (part.empty() ? "null" : part) +
-            ",logo:" + (fs::exists(art(id + "-logo.png")) ? "true" : "false") + "},";
+            ",native:" + (is_native(id, game) ? "true" : "false") + ",banner:" + json(base64(game.info.banner)) +
+            ",cover:" + (part.empty() ? "null" : part) + ",logo:" + (fs::exists(art(id + "-logo.png")) ? "true" : "false") + "},";
   }
   send("games:[" + list + "]");
 }
@@ -232,7 +233,10 @@ static void reload(bool folder_added = false) {
       if (!last_game.empty()) share_save(last_game);
       if (crashed) send("stopped:" + json(last_game));
       last_game.clear(), crashed = false;
-      if (folder_added && games.empty()) send("problem:'No games found there. Mako reads .iso, .gcm, .rvz and .wbfs files.'");
+      if (folder_added && games.empty())
+        send(
+            "problem:'No games found there. Mako reads .iso, .gcm and .rvz files. A Wii disc may need to be converted first: see how to "
+            "install Mako, on its site.'");
     });
   }).detach();
 }
@@ -875,7 +879,7 @@ static void on_message(const std::string& message) {
     if (first == "fullscreen") shell::set_fullscreen(last == "On");
   } else if (word == "play")
     play(first, last == "dolphin" ? Saves::Side::Dolphin : last == "mako" ? Saves::Side::Ours : Saves::Side::None);
-  else if (word == "install-game" && games.contains(first) && games[first].native_readable) {
+  else if (word == "install-game" && games.contains(first)) {
     if (std::ranges::find(installs.games, first) == installs.games.end()) installs.games.push_back(first);
     send_installs();
   } else if (word == "cancel-game")

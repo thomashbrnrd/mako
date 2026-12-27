@@ -290,9 +290,6 @@ function barOf(game) {
 
 // ---- Installing a game: Mako prepares it for this computer.
 
-const unreadable =
-  'This copy of the disc is encrypted. In the free app Dolphin, right-click the game, choose Convert File, then RVZ: Mako reads that one.';
-
 /// Install, then Start. The progress goes round it, and pressed again meanwhile, it stops.
 function mainButton(game) {
   if (game.id in state.installs) {
@@ -302,8 +299,7 @@ function mainButton(game) {
     made.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><rect/><rect pathLength="100"/></svg>');
     return made;
   }
-  if (game.native) return choice('Start', () => launch(game), true);
-  return choice('Install', () => (game.readable ? host('install-game', game.id) : problem(unreadable)), true);
+  return game.native ? choice('Start', () => launch(game), true) : choice('Install', () => host('install-game', game.id), true);
 }
 
 function showInstalls(installs) {
@@ -728,7 +724,6 @@ function demo(word, id) {
         file: title,
         wii: false,
         native: i % 3 === 0,
-        readable: true,
         banner: '',
         cover: null,
         logo: false,

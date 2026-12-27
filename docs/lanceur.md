@@ -44,7 +44,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 - **Installer un jeu** (2026-12-26, écrans choisis avec l'utilisateur ; tous les jeux et Windows depuis la 0.8.0) : un seul bouton, « Install », qui devient
   « Start » ; la progression fait le tour du bouton, et un second appui arrête tout. Sur la vignette : une flèche tant que le jeu n'est pas installé (choisie parmi quatre, 2026-12-27), rien ensuite ; image assombrie et barre pendant l'installation.
   - `Installer/` contient `ppcrecomp`, `mako-cc`, le moteur commun et leur `version`. Fait par `installer.sh` sur GitHub (`mako.yml`, sans rien de Homebrew), joint à chaque version de Mako
-    (`Mako-Installer-Mac.tar.xz`, `Mako-Installer-Windows.zip`), téléchargé au premier « Install » : les 40 premiers % de l'anneau. Tous les jeux sont proposés ; une image que nos jeux ne lisent pas (Wii chiffré, `.wbfs`) donne un message.
+    (`Mako-Installer-Mac.tar.xz`, `Mako-Installer-Windows.zip`), téléchargé au premier « Install » : les 40 premiers % de l'anneau. Tous les jeux sont proposés ; une image que nos jeux ne lisent pas (Wii chiffré, `.wbfs`) n'apparaît pas (utilisateur, 2026-12-27) : `docs/install.md` dit comment la convertir.
   - **Windows** : le moteur est un programme, `game.exe`, avec ses bibliothèques et celles de Microsoft ; `installer.sh` donne aux trois programmes le manifeste de Mako (accents dans les noms) et leur retire la fenêtre noire. `MAKO_INSTALLER=<fichier>` : un autre paquet, pour les essais.
   - Le jeu fini est dans `Installed/<ID>-<version>.dylib` : une autre version du moteur, et il est à réinstaller. Un build de `Native/` passe devant.
   - `tend_installs` : une installation à la fois, les autres attendent ; aucune pendant une partie (elle repart de zéro après). Échec : message, et « Install » reste.
@@ -135,6 +135,6 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 
 ## Ensuite
 
-1. Un vrai jeu sur un vrai PC sous Windows. Images Wii chiffrées (`.iso`, `.wbfs`) : pas de clé dans Mako (utilisateur, 2026-12-27) ; le message dit de les convertir avec Dolphin.
+1. Un vrai jeu sur un vrai PC sous Windows. Images Wii chiffrées (`.iso`, `.wbfs`) : pas de clé dans Mako (utilisateur, 2026-12-27) ; le guide dit de les convertir avec Dolphin.
 2. Vignettes animées et jingles des disques Wii (`opening.bnr` ; ceux de GameCube n'ont qu'une image fixe de 96×32, sans son).
 3. Jeu en ligne : voir `docs/wii.md`.

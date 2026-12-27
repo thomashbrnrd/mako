@@ -28,11 +28,22 @@ PlayStation, Xbox and Switch controllers are recognised, with nothing to set up.
 
 To pause a game, hold the two small middle buttons for a second (Create and Options on PS5, View and Menu on Xbox): Mako comes back, and lets you continue or quit the game. Save in the game before you quit it. From the keyboard, quit with ⌘Q on a Mac, Alt+F4 on Windows.
 
+## A Wii game does not appear
+
+Most copies of Wii discs, in .iso or .wbfs, are encrypted. Mako cannot read them, and leaves them out of its menu. [Dolphin](https://dolphin-emu.org), a free app, converts them, once per game:
+
+1. In Dolphin, open the folder with your games.
+2. Right-click the game, and choose "Convert File...".
+3. Choose the format RVZ, leave the other settings as they are, and click "Convert...".
+4. Save the new file in a folder that Mako reads, then open Mako again. You can keep or delete the first file.
+
+A game in a .zip does not appear either: unpack it first.
+
 ## Good to know
 
 - **Installing a game:** Mako translates it from your own disc into a program for your computer. Games with an arrow are not installed yet. After an update of Mako, some are installed again by themselves.
 - **Which games work:** not all of them. [The list](https://thomashbrnrd.github.io/mako/games.html) says how far each one plays: some stop at their menus.
-- **Wii games:** those that accept a GameCube controller can be played; those that need a Wii Remote cannot yet. Most copies of Wii discs in .iso are encrypted, and Mako cannot read them: convert yours to .rvz with [Dolphin](https://dolphin-emu.org) first.
+- **Wii games:** those that accept a GameCube controller can be played; those that need a Wii Remote cannot yet. A Wii game is missing from the menu? [Convert it](#a-wii-game-does-not-appear).
 - **Saves:** if you played a game in Dolphin on this computer, Mako goes on with the same save, and Dolphin gets it back too.
 - **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). From version 0.7 on, a button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so. An older version is updated by hand, as in step 1.
 - **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, looks there for a new version of itself, and downloads from there what installs the games. It sends nothing else.

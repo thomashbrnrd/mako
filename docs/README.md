@@ -14,7 +14,7 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 - **Controllers**<br>PlayStation, Xbox and Switch controllers, up to four players. The PS5 controller is the best tested.
 - **HOME menu**<br>Hold the two middle buttons for a second to pause the game, then continue or quit.
 - **Updates**<br>Mako tells you when a new version is out, and installs it when you accept.
-- **Limits**<br>Not every game works yet: see [the list](https://thomashbrnrd.github.io/mako/games.html). Wii games that need a Wii Remote are not supported, nor encrypted Wii discs. On Windows, only a small test disc has been checked so far.
+- **Limits**<br>Not every game works yet: see [the list](https://thomashbrnrd.github.io/mako/games.html). Wii games that need a Wii Remote are not supported, and encrypted Wii discs [must be converted first](https://thomashbrnrd.github.io/mako/install.html#a-wii-game-does-not-appear). On Windows, only a small test disc has been checked so far.
 
 ## Performance
 
