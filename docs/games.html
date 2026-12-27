@@ -6,40 +6,29 @@ description: "Which GameCube and Wii games run as native programs on an Apple si
 <h1>Games</h1>
   <p class="lead">How far each game plays, and how it compares with the Dolphin emulator, on a Mac. Any other game can be installed too, without a promise that it runs.</p>
   <div class="table"><table class="games">
-    <thead><tr><th><button type="button" data-sort="name">Game</button></th><th><button type="button" data-sort="console">Console</button></th><th><button type="button" data-sort="state">State</button></th><th><a href="measures.html#written-for-a-game">Written for<br>this game</a></th><th><a href="measures.html#picture-match">Picture match</a></th><th><a href="measures.html#instructions">Instructions<br>per frame</a></th><th><a href="measures.html#energy">Energy<br>per frame</a></th><th><a href="measures.html#frame-time">Frame time,<br>99th percentile</a></th></tr></thead>
+    <thead><tr><th><button type="button" data-sort="name">Game</button></th><th><button type="button" data-sort="state">State</button></th><th><a href="measures.html#picture-match">Picture match</a></th><th><a href="measures.html#instructions">Instructions<br>per frame</a></th><th><a href="measures.html#energy">Energy<br>per frame</a></th></tr></thead>
     <tbody id="average"></tbody>
     <tbody id="games"></tbody>
   </table></div>
-  <p class="soft small">−40% means 40% less than Dolphin in the same scene, coloured where Mako does better. Point at a figure, or tap it, for the details. A dash: not measured yet.</p>
-  <p><a href="measures.html">What each column means, and how it is measured</a></p>
+  <p class="soft small">−40% means 40% less than Dolphin in the same scene, coloured where Mako does better. Choose a game for all its measures, or point at a figure. A dash: not measured yet.</p>
+  <p><a href="measures.html">What these figures mean, and how they are measured</a></p>
 <p class="soft small">Covers: <a href="https://www.gametdb.com/">GameTDB</a>.</p>
+<script src="games.js"></script>
 <script>
-function cover(id) {  // linked, not copied; a plain tile when it cannot be loaded
-  const region = id[3] === 'E' ? 'US' : 'EN';
-  const img = el('img', {src: `https://art.gametdb.com/wii/cover/${region}/${id}.png`, alt: '', loading: 'lazy', width: 160, height: 224});
-  img.onerror = () => img.remove();
-  return el('span', {className: 'cover'}, img);
-}
-
-const mean = values => values.reduce((sum, v) => sum + v, 0) / values.length;
-const meanMatch = image => mean(Object.values(image.values).map(x => x.match));
-
-function percent(ratio, details) {
-  const change = Math.round(100 * (ratio - 1));  // as in tools/readme.py
-  const figure = el('b', {className: change < 0 ? 'ahead' : '', textContent: `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`});
-  return el('td', {className: 'num'}, tip(figure, details));
-}
-
-const KPIS = [['instructions_per_frame', 'M'], ['cpu_mj_per_frame', 'mJ'], ['p99_ms', 'ms']];
+const KPIS = [['instructions_per_frame', 'M'], ['cpu_mj_per_frame', 'mJ']];
 function versus(speed, key, unit) {
   if (!speed) return el('td', {className: 'num soft', textContent: '–'});
   const ours = speed.ours[key], theirs = speed.dolphin[key];
   return percent(ours / theirs, `Mako ${num(ours)} ${unit}\nDolphin ${num(theirs)} ${unit}`);
 }
 
+function percent(ratio, details) {
+  return el('td', {className: 'num'}, tip(difference(ratio), details));
+}
+
 function averages(games) {
   const speeds = games.map(g => heaviest(g)?.[1]).filter(Boolean), images = games.map(g => g.image).filter(Boolean);
-  return el('tr', {}, el('td', {colSpan: 4}, el('b', {textContent: 'Average'})),
+  return el('tr', {}, el('td', {colSpan: 2}, el('b', {textContent: 'Average'})),
     el('td', {className: 'num'}, tip(el('b', {textContent: num(mean(images.map(meanMatch))) + '%'}), `${images.length} games compared`)),
     ...KPIS.map(([key]) => percent(mean(speeds.map(s => s.ours[key] / s.dolphin[key])), `${speeds.length} games measured`)));
 }
@@ -48,20 +37,12 @@ function match(image) {
   if (!image) return el('td', {className: 'num soft', textContent: '–'});
   const screens = Object.entries(image.values);
   const each = screens.map(([name, x]) => `${name.replaceAll('-', ' ')}: ${num(x.match)}%`).join('\n');
-  return el('td', {className: 'num'}, tip(el('b', {textContent: num(meanMatch(image)) + '%'}), each), el('small', {textContent: `${screens.length} screen${screens.length > 1 ? 's' : ''}`}));
-}
-
-function specific(generic) {
-  if (!generic) return el('td', {className: 'soft', textContent: '–'});
-  const {adaptations, specific_percent} = generic.values;
-  if (!adaptations.length) return el('td', {className: 'soft', textContent: 'Nothing'});
-  return el('td', {}, el('span', {textContent: adaptations.join(', ').replace(/^./, c => c.toUpperCase())}), el('small', {textContent: `${specific_percent}% of code`}));
+  return el('td', {className: 'num'}, tip(el('b', {textContent: num(meanMatch(image)) + '%'}), each));
 }
 
 const STATES = ['Perfect', 'Playable', 'In game', 'Menus', 'Does not start'];
 const compare = {
   name: (a, b) => a.name.localeCompare(b.name),
-  console: (a, b) => a.console.localeCompare(b.console),
   state: (a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state),
 };
 let rows = [];
@@ -76,16 +57,15 @@ function sort(key, down) {
 for (const button of document.querySelectorAll('[data-sort]'))
   button.onclick = () => sort(button.dataset.sort, button.parentElement.ariaSort === 'ascending');
 
-fetch('games.json').then(r => r.json()).then(data => {
+loadGames.then(data => {
   rows = Object.entries(data).map(([id, g]) => {
     const speed = heaviest(g)?.[1];
     return {game: g, row: el('tr', {},
-      el('td', {}, el('div', {className: 'title'}, cover(id), el('div', {}, el('b', {textContent: g.name}), el('small', {textContent: g.note})))),
-      el('td', {textContent: g.console}),
+      el('td', {}, el('div', {className: 'title'}, cover(id), el('div', {}, el('a', {href: `game.html?id=${id}`, textContent: g.name}), el('small', {textContent: g.console})))),
       el('td', {}, el('span', {className: 'state ' + g.state.toLowerCase().replace(' ', '-'), textContent: g.state})),
-      specific(g.generic), match(g.image), ...KPIS.map(([key, unit]) => versus(speed, key, unit)))};
+      match(g.image), ...KPIS.map(([key, unit]) => versus(speed, key, unit)))};
   });
   average.append(averages(Object.values(data)));
   sort('state');
-}).catch(() => games.append(el('tr', {}, el('td', {colSpan: 8, textContent: 'The measurements could not be loaded. Reload the page to try again.'}))));
+}).catch(() => games.append(el('tr', {}, el('td', {colSpan: 5, textContent: 'The measurements could not be loaded. Reload the page to try again.'}))));
 </script>

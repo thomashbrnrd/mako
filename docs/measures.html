@@ -1,10 +1,10 @@
 ---
 layout: page
 title: How Mako's games are measured
-description: "What each column of Mako's table of games means: state, picture match, instructions, energy and frame time, compared with the Dolphin emulator."
+description: "What the figures of Mako's games mean: state, picture match, instructions, energy and frame time, compared with the Dolphin emulator."
 ---
 <h1>How the games are measured</h1>
-<p class="lead">What each column of <a href="games.html">the table of games</a> means, and how its figures are obtained.</p>
+<p class="lead">What the figures of <a href="games.html">the table of games</a>, and of the page of each game, mean and how they are obtained.</p>
 
 <h2 id="state">State</h2>
 <table class="levels">
@@ -34,11 +34,11 @@ description: "What each column of Mako's table of games means: state, picture ma
 <h3 id="frame-time">Frame time, 99th percentile</h3>
 <p class="soft">How smooth it is: 99 frames out of 100 are at least that quick. 16.7 ms is a perfect 60 frames per second.</p>
 <h3>Why not processor use?</h3>
-<p class="soft">It misleads. Mako often keeps a core busy for longer than Dolphin does, but macOS runs it mostly on the efficiency cores, slower and far more frugal.</p>
+<p class="soft">It misleads, and so does processor time, given on the page of each game. Mako often keeps a core busy for longer than Dolphin does, but macOS runs it mostly on the efficiency cores, slower and far more frugal.</p>
 <p><a href="https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks">All the measurements</a></p>
 
 <h2 id="written-for-a-game">Written for this game</h2>
-<p>Every disc goes through the same translation. This column says what Mako's code has for one game only.</p>
+<p>Every disc goes through the same translation. The page of each game says what Mako's code has for one game only.</p>
 <ul class="soft">
   <li id="generic" hidden></li>
   <li><b>Button icons</b> are a comfort. <b>The address of a module</b>, a game's second program, only makes it faster.</li>
@@ -48,8 +48,9 @@ description: "What each column of Mako's table of games means: state, picture ma
 
 <h2 id="accuracy">Accuracy of the translation</h2>
 <p>It is checked against Dolphin's interpreter, instruction by instruction: 139 instructions, 3,552 cases, no unexplained difference.</p>
+<script src="games.js"></script>
 <script>
-fetch('games.json').then(r => r.json()).then(data => {
+loadGames.then(data => {
   const measured = Object.values(data).filter(g => g.generic).map(g => g.generic.values);
   const none = measured.filter(g => !g.adaptations.length), most = Math.max(...measured.map(g => g.specific_percent));
   generic.append(el('b', {textContent: `${none.length} of the ${measured.length} games checked`}), ` need nothing of their own. For the others, it is never more than ${most}% of the code.`);
