@@ -8,6 +8,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Fire Emblem: Path of Radiance | `GFEP01` | jouable (prologue, combats, sauvegardes) | validé à l'écoute | — |
 | Mario Kart: Double Dash!! | `GM4P01` | jouable (course complète, 2 joueurs) | validé à l'écoute | — |
 | Mario Kart Wii (Wii) | `RMCP01` | jouable à la manette GameCube (Grand Prix complet, bataille, 2 et 4 joueurs) | mesuré | traînées sur la carte ; `docs/RMCP01.md` |
+| Super Smash Bros. Brawl (Wii) | `RSBE01` | jouable à la manette GameCube : menus et combats ; essayé par l'utilisateur | validé à l'écoute | saccades aux effets neufs ; `docs/RSBE01.md` |
 | Mario Power Tennis | `GOME01` | jouable : matchs complets, victoire relue après redémarrage ; essayé par l'utilisateur | validé à l'écoute | coupe non essayée |
 | Astérix & Obélix XXL | `GAGP70` | en jeu : premier niveau, personnage à l'écran | mesuré | compresseur audio non fait ; le blocage intermittent au lancement d'une partie est corrigé (2026-12-26, attente par pointeur de fonction : `docs/optimisations.md`) |
 | Gauntlet: Dark Legacy | `GUNP5D` | en jeu : la tour, premier dialogue ; menus identiques à Dolphin | non vérifié | — |
@@ -16,6 +17,8 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | image environ 9 % trop large : Dolphin laisse des bords noirs, nous remplissons le 4:3 |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
 | Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
+| Zelda: The Wind Waker | `GZLP01` | menus : nom saisi, légende d'ouverture (2026-12-27) | non vérifié ; correctif du microcode en cours | rien vu au-delà de la légende |
+| Super Mario Sunshine | `GMSP01` | menus : écran-titre, sauvegarde créée, choix de la partie, options (2026-12-27) | non vérifié ; correctif du microcode en cours | partie pas encore lancée |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |

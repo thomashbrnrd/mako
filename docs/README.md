@@ -22,7 +22,7 @@ Mako is a static recompiler: it translates a game's PowerPC code into a native p
 
 <!-- games -->
 
-Of the 16 games tried, 6 are playable. The table gives the processor instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+Of the 18 games tried, 6 are playable. The table gives the processor instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
 
 | Game | Mako | Dolphin | Difference | Energy |
 | :-- | --: | --: | --: | --: |
@@ -56,6 +56,10 @@ open build/launcher/Mako.app
 ```
 
 In French: [the launcher](https://github.com/thomashbrnrd/mako/blob/main/docs/lanceur.md), [building a native game](https://github.com/thomashbrnrd/mako/blob/main/docs/construire.md).
+
+## Contribute
+
+Tell us how your games run, or send a change: [how to contribute](https://github.com/thomashbrnrd/mako/blob/main/CONTRIBUTING.md).
 
 ## Legal
 
