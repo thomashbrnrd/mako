@@ -7,11 +7,11 @@
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 if [ "$(uname)" = Darwin ]; then
-  triplet=arm64-osx engine=game
+  triplet=arm64-osx engine=game sha256="shasum -a 256"
   libraries="-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0"
   export PKG_CONFIG_LIBDIR=/nowhere  # it would find Homebrew's all the same
 else
-  triplet=x64-windows-static-md engine=ppcrun_native exe=.exe libraries=
+  triplet=x64-windows-static-md engine=ppcrun_native exe=.exe libraries= sha256=sha256sum
 fi
 if [ -n "$VCPKG_ROOT" ]; then
   "$VCPKG_ROOT/vcpkg" install zstd:$triplet --overlay-triplets="$root/launcher/triplets" >&2
@@ -48,9 +48,14 @@ done
 cp "$root/LICENSE" "$3/Licenses/Mako.txt"
 if [ -n "$VCPKG_ROOT" ]; then
   cp "$VCPKG_ROOT/installed/$triplet/share/zstd/copyright" "$3/Licenses/zstd.txt"
-  # Aurora downloads these two already built, without their licenses.
+  # Aurora downloads these already built, without their licenses.
   curl -sfL https://raw.githubusercontent.com/encounter/dawn/HEAD/LICENSE -o "$3/Licenses/dawn-LICENSE"
   curl -sfL https://raw.githubusercontent.com/encounter/nod/HEAD/LICENSE-MIT -o "$3/Licenses/nod-LICENSE-MIT"
+  if [ -n "$exe" ]; then
+    curl -sfL https://raw.githubusercontent.com/libsdl-org/SDL/HEAD/LICENSE.txt -o "$3/Licenses/SDL3-LICENSE.txt"
+    curl -sfL https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/HEAD/LICENSE.TXT -o "$3/Licenses/dxcompiler-LICENSE.TXT"
+  fi
 fi
 # A game goes with what translated and compiled it: another version, and it is to install again.
-cat "$2/recompiler.txt" "$root/compiler/main.cpp" "$root/compiler/get_llvm.sh" "$3"/mako-cc-files/*.* "$3"/mako-cc-files/include/* | shasum -a 256 | cut -c 1-16 > "$3/version"
+cat "$2/recompiler.txt" "$root/compiler/main.cpp" "$root/compiler/get_llvm.sh" "$3"/mako-cc-files/*.* "$3"/mako-cc-files/include/* | $sha256 | cut -c 1-16 > "$3/version"
+grep -q . "$3/version"

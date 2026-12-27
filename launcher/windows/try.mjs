@@ -127,6 +127,8 @@ if (!installed) {
   process.exit(1);
 }
 check('nothing is left behind', !existsSync(join(APPDATA, 'Mako', 'Installing')));
+const made = readdirSync(join(APPDATA, 'Mako', 'Installed')).join(' ');
+check('under the version of the engine', /^DEME01-[0-9a-f]{16}\.dll$/.test(made), made);
 await hold(150, 'CROSS');
 await until('the game starts', 20, () => running('game'));
 const stage = () => page('document.body.dataset.stage');
