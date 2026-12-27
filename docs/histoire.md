@@ -119,6 +119,10 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **Les morceaux que personne n'avait traduits** (27 déc.) : Wind Waker range ses personnages et ses arbustes dans 415 petits programmes, placés en mémoire au fil du jeu. Les nôtres étaient
   traduits parce que nous avions joué ; chez un nouveau joueur, ils restaient interprétés pour toujours, et rien ne le montrait. Ils sont maintenant traduits dès l'installation, sans savoir
   où le jeu les mettra. Leçon : mesurer aussi avec l'installation toute neuve d'un joueur, pas seulement avec la nôtre.
+- **L'arrêt qui n'en était pas un** (28 déc.) : Wind Waker se figeait 1 à 3 s chez l'utilisateur. Suspects : morceaux interprétés, effets graphiques neufs. Sa partie rejouée à l'identique ne
+  montre rien. Le journal de macOS, si : à chaque fois, un menu de la barre était ouvert. Le jeu attendait qu'il choisisse.
+- **Melee et Strikers « Playable »** (28 déc.) : combat jusqu'aux résultats, K.-O. relus sur la carte après redémarrage, 60 images/s. Le terrain noir de Strikers a disparu entre-temps,
+  sans doute grâce à une correction faite pour un autre jeu.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

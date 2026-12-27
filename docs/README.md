@@ -39,7 +39,7 @@ Each game is checked before it opens this way: **Mario Kart: Double Dash!!**, up
 
 <!-- games -->
 
-Of the 18 games tried, 6 are playable. Mako gives the processor less work than Dolphin in each of them. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+Of the 18 games tried, 8 are playable. Mako gives the processor less work than Dolphin in each of them. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
 
 | Game | Mako | Dolphin | Difference | Energy |
 | :-- | --: | --: | --: | --: |
@@ -48,6 +48,8 @@ Of the 18 games tried, 6 are playable. Mako gives the processor less work than D
 | Mario Kart Wii | 42.7 M | 44.8 M | −5% | −39% |
 | Super Smash Bros. Brawl | 30.9 M | 32.2 M | −4% | −16% |
 | Mario Power Tennis | 38.0 M | 45.3 M | −16% | +9% |
+| Super Smash Bros. Melee | 23.7 M | 26.7 M | −11% | −47% |
+| Super Mario Strikers | 30.7 M | 34.4 M | −11% | −34% |
 | Fire Emblem: Radiant Dawn | 25.2 M | 30.8 M | −18% | −48% |
 
 <!-- /games -->

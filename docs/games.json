@@ -692,8 +692,8 @@
  "GALP01": {
   "name": "Super Smash Bros. Melee",
   "console": "GameCube",
-  "state": "In game",
-  "note": "Fights can be played; the picture is slightly too wide.",
+  "state": "Playable",
+  "note": "Four-player fights to the results, records read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
    "date": "2026-12-27",
    "values": {
@@ -793,8 +793,8 @@
  "G4QE01": {
   "name": "Super Mario Strikers",
   "console": "GameCube",
-  "state": "In game",
-  "note": "A match can be played; the field stays black for its first seconds.",
+  "state": "Playable",
+  "note": "Full matches at full speed, settings read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
    "date": "2026-12-27",
    "values": {

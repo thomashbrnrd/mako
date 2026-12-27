@@ -13,8 +13,8 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Astérix & Obélix XXL | `GAGP70` | en jeu : premier niveau, personnage à l'écran | mesuré | compresseur audio non fait ; le blocage intermittent au lancement d'une partie est corrigé (2026-12-26, attente par pointeur de fonction : `docs/optimisations.md`) |
 | Gauntlet: Dark Legacy | `GUNP5D` | en jeu : la tour, premier dialogue ; menus identiques à Dolphin | non vérifié | — |
 | Mario Party 6 | `GP6P01` | en jeu : une partie commence, premier plateau | non vérifié | — |
-| Super Mario Strikers | `G4QE01` | en jeu : un match | non vérifié | terrain noir pendant les premières secondes, à comparer avec Dolphin |
-| Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | — |
+| Super Mario Strikers | `G4QE01` | jouable (2026-12-28) : match complet, réglages relus après redémarrage ; joué par script seulement | comparé à Dolphin | coupes non essayées |
+| Super Smash Bros. Melee | `GALP01` | jouable (2026-12-28) : combats à quatre jusqu'aux résultats, records relus après redémarrage ; joué par script seulement | comparé à Dolphin | coins noirs et étiquettes déplacées en 16:9, sur demande seulement |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
 | Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde relue après redémarrage |
 | Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; trois parties de l'utilisateur, en 16:9 pour les deux dernières | comparé à la console (×1,00) | rien au-delà d'Outset |
@@ -30,16 +30,17 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Niveau | Ce qu'il faut |
 |---|---|
 | Perfect | Playable, et : fini ou longuement joué, aucun défaut connu, image comparée à Dolphin |
-| Playable | les cinq cases ci-dessous |
+| Playable | les quatre premières cases ci-dessous |
 | In game | on joue, mais il manque au moins une case |
 | Menus | bloqué avant de jouer |
 | Does not start | rien ne s'affiche |
 
 1. **Objectif** : un match, une course ou un chapitre va jusqu'à sa fin.
 2. **Sauvegarde** : faite par le jeu sur une carte neuve, puis relue **après un redémarrage** (Mario Power Tennis l'écrivait bien et la refusait ensuite).
-3. **Son** : musique **et** bruitages validés à l'oreille ; un volume mesuré ne suffit pas (Radiant Dawn jouait sans bruitages).
+3. **Son** : musique **et** bruitages validés à l'oreille, ou comparés à Dolphin ; un volume mesuré ne suffit pas (Radiant Dawn jouait sans bruitages).
 4. **Vitesse** : 60 images/s (50 pour un jeu 50 Hz) dans la scène la plus lourde.
-5. **Joueur** : l'utilisateur y joue une dizaine de minutes sans gêne (`tools/play_session.py`).
+5. **Joueur** : l'utilisateur y joue une dizaine de minutes sans gêne (`tools/play_session.py`). Souhaité, plus exigé (décision de l'utilisateur, 2026-12-27) : la page du jeu dit alors que seul un
+   script y a joué.
 
 | Jeu | Objectif | Sauvegarde | Son | Vitesse | Joueur |
 |---|---|---|---|---|---|
@@ -49,6 +50,8 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Double Dash | ✓ | ✓ | ✓ | ✓ | une course, durée non notée |
 | Path of Radiance | ✓ | ✓ | ✓ | ✓ | à confirmer |
 | Mario Power Tennis | ✓ | ✓ | ✓ | ✓ | ✓ 9 min |
+| Melee | ✓ | ✓ | comparé à Dolphin | ✓ (99 % des images sous 19 ms à quatre) | script seulement |
+| Strikers | ✓ | ✓ | comparé à Dolphin | ✓ (5 000 images, aucune au-dessus de 18,5 ms) | script seulement |
 
 « Mesuré » : un niveau sonore normal a été enregistré (`--wav`), sans écoute humaine.
 
