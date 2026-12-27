@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from games import CARDS, ROOT, is_wii, paths
+from games import CARDS, ROOT, is_wii, player
 
 
 def main():
@@ -33,9 +33,7 @@ def main():
         "--from", dest="save", type=Path, help="memory card, or folder of Wii storage"
     )
     args = parser.parse_args()
-    iso, dol, runtime, missing = paths(args.game)
-    if missing:
-        sys.exit(f"missing: {', '.join(map(str, missing))}")
+    command = player(args.game)
     wii = is_wii(args.game)
     suffix = "" if wii else ".raw"
     sessions = CARDS / args.game / "sessions"
@@ -65,10 +63,7 @@ def main():
     with open(folder / "log.txt", "w") as log:
         code = subprocess.run(
             [
-                runtime / "ppcrun_native",
-                dol,
-                "--disc",
-                iso,
+                *command,
                 "--render",
                 "--record",
                 folder / "tape.txt",

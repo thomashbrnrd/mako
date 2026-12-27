@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from autorace import Race
-from games import ROOT, keep_display_on, paths
+from games import ROOT, keep_display_on, player
 
 
 def main():
@@ -49,9 +49,7 @@ def main():
     lines = [l.strip() for l in args.route.read_text().splitlines()]
     lines = [l for l in lines if l and not l.startswith("#")]
     game = next(l.split()[1] for l in lines if l.startswith("game "))
-    iso, dol, runtime, missing = paths(game)
-    if missing:
-        sys.exit(f"missing: {', '.join(map(str, missing))}")
+    command = player(game)
     args.out.mkdir(parents=True, exist_ok=True)
     keep_display_on()
 
@@ -75,10 +73,7 @@ def main():
         os.mkfifo(pipe)
         game_proc = subprocess.Popen(
             [
-                runtime / "ppcrun_native",
-                dol,
-                "--disc",
-                iso,
+                *command,
                 "--render",
                 "--mute",
                 "--speed",

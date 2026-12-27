@@ -4,59 +4,23 @@
 Usage: tools/try_game.py GALP01 [GP6P01 ...] [--shots 24] [--play]
        tools/try_game.py --list
 
-Discs are found in ~/roms/gamecube by their ID (tools/games.py). Everything goes to build/games/<ID>: the generated C,
-the build, screenshots/ and sheet.png (all screenshots in order, one every 5 s of game time). The player presses Start,
+Discs are found in ~/roms/gamecube by their ID (tools/games.py). Everything goes to build/games/<ID>: the generated C
+with the game's library, screenshots/ and sheet.png (all screenshots in order, one every 5 s of game time). The player presses Start,
 then A, over and over: enough to leave titles and menus. The verdict is for a human (or an agent) looking at the sheet;
 write it in docs/compatibilite.md.
 """
 
 import argparse
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from games import GAMES, ROOT, discs, loaded_code
+from games import GAMES, ROOT, discs
+from rebuild import build_engine, rebuild
 
-AURORA = Path(os.environ.get("AURORA_DIR", Path.home() / "dev" / "_ext" / "aurora"))
 PRESSES = ["press start 6", "wait 144", "press a 6", "wait 144"]  # 300 frames, 5 s
-
-
-def run(*command, log):
-    if subprocess.run(
-        [str(c) for c in command], stdout=log, stderr=subprocess.STDOUT, check=False
-    ).returncode:
-        sys.exit(f"failed: {' '.join(map(str, command))}\nsee {log.name}")
-
-
-def build(game, home):
-    disc = discs()[game]
-    with open(home / "build.log", "w") as log:
-        run(
-            ROOT / "build/cmake/recomp/ppcrecomp",
-            "emit",
-            disc,
-            home / "gen",
-            *loaded_code(game),
-            log=log,
-        )
-        run(
-            "cmake",
-            "-S",
-            ROOT,
-            "-B",
-            home / "cmake",
-            "-G",
-            "Ninja",
-            "-DCMAKE_BUILD_TYPE=Release",
-            f"-DPPC_GEN_DIR={home / 'gen'}",
-            f"-DAURORA_DIR={AURORA}",
-            f"-DPPC_DISC={disc}",
-            log=log,
-        )
-        run("cmake", "--build", home / "cmake", "--target", "ppcrun_native", log=log)
 
 
 def play(game, home, shots):
@@ -125,7 +89,8 @@ def main():
         home = ROOT / "build" / "games" / game
         home.mkdir(parents=True, exist_ok=True)
         if game not in GAMES and not args.play:
-            build(game, home)
+            build_engine()
+            rebuild(game)
         play(game, home, args.shots)
 
 

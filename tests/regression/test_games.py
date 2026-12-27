@@ -14,7 +14,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from games import GAMES, paths
+from games import ENGINE, GAMES, paths, player
 
 # Per game: a run that reaches sound (presses, hardware accesses, first second to check).
 SOUND = {
@@ -39,21 +39,18 @@ MIN_RMS = 300  # of 32767: well above silence, well below any real mix
 
 
 def game(game_id):
-    iso, dol, runtime, missing = paths(game_id)
-    if missing:
-        raise unittest.SkipTest(f"{game_id}: missing {', '.join(map(str, missing))}")
-    return SOUND[game_id], iso, dol, runtime
+    try:
+        return SOUND[game_id], player(game_id)
+    except SystemExit as error:
+        raise unittest.SkipTest(f"{game_id}: {error}") from None
 
 
-def run(binary, dol, iso, *args, tmp):
+def run(command, *args, tmp):
     """Runs headless with a fresh memory card and Wii storage; returns stdout (the hardware access log)."""
-    card = Path(tmp) / f"{binary.name}.raw"
+    card = Path(tmp) / f"{command[0].name}.raw"
     result = subprocess.run(
         [
-            binary,
-            dol,
-            "--disc",
-            iso,
+            *command,
             "--memcard",
             card,
             "--nand",
@@ -67,7 +64,7 @@ def run(binary, dol, iso, *args, tmp):
     )
     if result.returncode != 0:
         raise AssertionError(
-            f"{binary.name} exited with {result.returncode}:\n{result.stderr[-2000:]}"
+            f"{command[0].name} exited with {result.returncode}:\n{result.stderr[-2000:]}"
         )
     return result.stdout
 
@@ -84,7 +81,8 @@ class GameTests:
 
     def test_native_matches_interpreter(self):
         """Recompiled code and the reference interpreter make the same hardware accesses, registers and RAM."""
-        _, iso, dol, runtime = game(self.game_id)
+        _, command = game(self.game_id)
+        iso, dol, _, _ = paths(self.game_id)
         with tempfile.TemporaryDirectory() as tmp:
             modules = [
                 a
@@ -92,18 +90,14 @@ class GameTests:
                 for a in ("--module", m)
             ]
             interpreted = run(
-                runtime / "ppcrun",
-                dol,
-                iso,
+                [ENGINE / "runtime" / "ppcrun", dol, "--disc", iso],
                 "--max-mmio",
                 str(TRACE_MMIO),
                 *modules,
                 tmp=tmp,
             )
             native = run(
-                runtime / "ppcrun_native",
-                dol,
-                iso,
+                command,
                 "--max-mmio",
                 str(TRACE_MMIO),
                 tmp=tmp,
@@ -123,13 +117,13 @@ class GameTests:
             )
 
     def test_sound_is_not_silent(self):
-        g, iso, dol, runtime = game(self.game_id)
+        g, command = game(self.game_id)
         with tempfile.TemporaryDirectory() as tmp:
             wav = Path(tmp) / "out.wav"
             args = ["--wav", wav, "--max-mmio", str(g["sound_mmio"])]
             if g["input"]:
                 args += ["--input", g["input"]]
-            run(runtime / "ppcrun_native", dol, iso, *args, tmp=tmp)
+            run(command, *args, tmp=tmp)
             level = rms(wav, g["sound_from"])
         self.assertGreater(
             level, MIN_RMS, f"sound level {level:.0f} after {g['sound_from']} s"

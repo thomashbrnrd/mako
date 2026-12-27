@@ -253,4 +253,5 @@ deux minutes ; Brawl, 23 blocages. Mesuré en rejouant cette session à vitesse 
   4.0 à 4.1 sans prévenir : 69 → 164 ms par shader sur le même échantillon, d'où des saccades bien plus visibles ; 25 ms avec la 2.4 (dans le jeu : 190 → 32 ms). `lib/dawn/MetalBinding.mm` demande la 2.4. Temps perdu : 25,4 → 8,3 s ; un effet isolé : ~340 → ~75 ms.
 - **Seuils du test de transparence** : inscrits dans le shader, un fondu en faisait compiler un par valeur (4 images/s). Ils voyagent avec le tracé (`alphaRefs`). La même session : 500 → 413 effets.
 - **Piège de mesure** : macOS garde aussi les shaders compilés. Pour une vraie première fois, changer une macro (`preprocessorMacros`) à chaque compilation.
+- Vraie première fois, tout compris, sur ces sessions : Mario Kart Wii 5,6 s perdues (pire 0,7 s), Brawl 8,0 s (pire 0,75 s).
 - Reste : ne plus arrêter le jeu du tout pour un effet neuf.

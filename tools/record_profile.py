@@ -5,7 +5,8 @@ Usage: tools/record_profile.py GM4P01
 
 Plays the game's route (ROUTES; else its benchmark, then a minute of moving about, which the benchmark does not do) with an instrumented executable (build/<dir>-record), then writes build/profiles/<ID>.profdata
 and points the normal build at it (PPC_PROFILE): rebuild that one afterwards. The route is not the benchmark's scene,
-so that benchmarks show what the profile brings elsewhere. Worth redoing after a large change of the generated code.
+so that benchmarks show what the profile brings elsewhere. The engine takes all the recordings (tools/rebuild.py).
+Needs the game's linked build: tools/rebuild.py --linked GM4P01. Worth redoing after a large change of the generated code.
 """
 
 import os
