@@ -14,8 +14,10 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Gauntlet: Dark Legacy | `GUNP5D` | en jeu : la tour, premier dialogue ; menus identiques à Dolphin | non vérifié | — |
 | Mario Party 6 | `GP6P01` | en jeu : une partie commence, premier plateau | non vérifié | 131 modules `.rel`, appris en jouant puis traduits |
 | Super Mario Strikers | `G4QE01` | en jeu : un match | non vérifié | terrain noir pendant les premières secondes, à comparer avec Dolphin |
-| Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | image environ 9 % trop large : Dolphin laisse des bords noirs, nous remplissons le 4:3 |
+| Super Smash Bros. Melee | `GALP01` | en jeu : combats (Classique, Event Match) | mesuré | — |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
+| Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde non relue |
+| Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; joué par script seulement | comparé à la console (×1,00) | rien au-delà des premières minutes ; sauvegarde non relue |
 | Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
 | Zelda: The Wind Waker | `GZLP01` | menus : nom saisi, légende d'ouverture (2026-12-27) | non vérifié ; correctif du microcode en cours | rien vu au-delà de la légende |
 | Super Mario Sunshine | `GMSP01` | menus : écran-titre, sauvegarde créée, choix de la partie, options (2026-12-27) | non vérifié ; correctif du microcode en cours | partie pas encore lancée |
@@ -77,6 +79,10 @@ partie « Written for this game » de la page de chaque jeu. **12 jeux sur 16 to
   visite d'une scène. L'image attend désormais, plusieurs fils les préparent, et chaque jeu a son propre cache.
 - **Adresses de palettes** (Melee) : les bits au-delà de la mémoire sont ignorés, comme sur la console.
 - **Son de Twilight Princess** (microcode de la même famille que Double Dash) et zone du disque lue par New Super Mario Bros. Wii.
+- **Son de Sunshine et de Wind Waker** : deux versions plus anciennes du même microcode, prises pour AX ; les jeux attendaient sans fin, écran noir
+  (`docs/audio.md`).
+- **Proportions de l'image** (Melee) : un jeu choisit la largeur et les lignes qu'il remplit, et la télévision n'étire rien. Melee demande 1,22 au lieu
+  de 4:3 (1,33), Wind Waker 1,26 ; les autres bougent de 3 % au plus.
 - **Textures relues** (Gauntlet) : le jeu réécrit les images de sa vidéo au même endroit et demande seulement à la puce de relire sa mémoire
   (`0x66`) ; elle restait noire pendant la première minute.
 - **Palettes** (Gauntlet) : plus de 20 palettes à la fois en mémoire de textures ; chaque texture charge désormais la sienne.
@@ -89,6 +95,17 @@ partie « Written for this game » de la page de chaque jeu. **12 jeux sur 16 to
 
 - **Tracés coplanaires** (Mario Tennis, `GXSetCoPlanar`) : les lignes et les ombres posées sur un sol prennent leur profondeur dans le plan d'un
   triangle de référence, souvent invisible. Calculée par pixel, comme sur la console : elles ne se battent plus avec le sol.
+
+## Chercher les défauts au hasard
+
+`python3 tools/drive.py tests/routes/<ID>/random-fight.txt --seed N` (Melee, Brawl) : quatre combattants de l'ordinateur et un décor tirés par N, le même N redonnant le même
+combat. Chaque personnage et chaque décor apporte ses effets et, dans Brawl, son code (`docs/optimisations.md`). Le hasard du jeu ne suffit pas : l'horloge de la console part
+toujours de la même heure, il tombe toujours pareil. À ne pas employer pour mesurer la vitesse.
+
+## Comparer le son avec Dolphin
+
+`python3 tools/compare_sound.py <ID>` joue le même trajet des deux côtés, enregistre les deux sons et donne notre niveau face à celui de la console, du centre, des côtés
+et par bande de fréquences. Dolphin y exécute le vrai programme son du jeu (`--hle` pour Sunshine, muet sinon). Témoin : Double Dash, entre 0,94 et 1,01.
 
 ## Comparer une scène avec Dolphin
 

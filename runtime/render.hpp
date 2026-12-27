@@ -28,6 +28,8 @@ void set_render_scale(float scale);
 void set_fullscreen(bool on);
 void set_keep_aspect(bool on);
 void set_glyph_mode(Settings::Glyphs mode);
+// The picture's shape relative to the television's screen, from the next frame.
+void set_picture_shape(double shape);
 
 // State of the host controller playing on `port` (SDL3 gamepads through
 // Aurora's PAD module).

@@ -36,6 +36,12 @@
 
 namespace fifo = aurora::gx::fifo;
 
+// Aurora internal (lib/window.hpp)
+namespace aurora::window {
+void set_frame_buffer_aspect_fit(bool fit);
+void set_screen_aspect(double aspect);
+}  // namespace aurora::window
+
 namespace {
 SDL_Window* g_window = nullptr;  // none in the launcher
 SDL_AudioStream* g_stream = nullptr;
@@ -56,6 +62,8 @@ void log_callback(AuroraLogLevel level, const char* module, const char* message,
 
 class AuroraSink final : public GxSink {
  public:
+  double screen_aspect = 4.0 / 3, shape = 1;  // see set_picture_shape
+
   Glyphs& glyphs() { return glyphs_; }
   AuroraSink(uint8_t* ram, const char* frame_times)
       : ram_(ram), glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
@@ -663,6 +671,10 @@ class AuroraSink final : public GxSink {
   void set_lines() {
     const uint32_t lines = std::max(copied_lines_, 480u);
     copied_lines_ = 0;
+    if (shape != shape_) {
+      shape_ = shape;
+      aurora::window::set_screen_aspect(screen_aspect * shape);
+    }
     if (lines == lines_) return;
     lines_ = lines;
     GXRenderModeObj mode{};
@@ -795,6 +807,7 @@ class AuroraSink final : public GxSink {
   bool check_stale_tex_ = false;  // that, or the maps in use, changed
   uint32_t texture_version_ = 1;  // changes when memory may have: invalidation
                                   // or copy, the one to the screen included
+  double shape_ = 1;
   uint32_t lines_ = 480;
   uint32_t copied_lines_ = 0;  // lowest line copied in this frame: some games
                                // draw textures below the picture
@@ -824,8 +837,8 @@ AuroraSink* g_sink = nullptr;
 
 void set_render_scale(float scale) { VISetFrameBufferScale(scale); }
 
-namespace aurora::window {
-void set_frame_buffer_aspect_fit(bool fit);  // Aurora internal (lib/window.hpp)
+void set_picture_shape(double shape) {
+  if (g_sink) g_sink->shape = shape;
 }
 
 void set_keep_aspect(bool on) {
@@ -896,12 +909,15 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
           : options.title;
   VISetWindowTitle(title.c_str());
   set_render_scale(options.settings.scale);
-  if (options.widescreen) VILockAspectRatio(16, 9);
   set_keep_aspect(options.settings.keep_aspect);
   PADInit();
   aurora_begin_frame();
   auto sink = std::make_unique<AuroraSink>(ram, options.frame_times);
   g_sink = sink.get();
+  if (options.widescreen) {
+    sink->screen_aspect = 16.0 / 9;
+    VILockAspectRatio(16, 9);
+  }
   set_glyph_mode(options.settings.glyphs);
   return sink;
 }

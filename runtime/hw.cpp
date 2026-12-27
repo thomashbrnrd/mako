@@ -343,6 +343,22 @@ uint64_t Hardware::next_event() const {
                    aid_end_});
 }
 
+// A game chooses how much of each line and how many lines it fills, and the
+// television stretches nothing: Melee leaves borders at the sides. A full
+// screen is 702 dots (of 13.5 MHz) by 480 lines, or 576 at 50 Hz (ITU-R
+// BT.601).
+double Hardware::picture_shape() const {
+  const uint32_t half_line = vi_[0x06 / 2] & 0x1FF,
+                 blanking = uint32_t(vi_[0x08 / 2]) << 16 | vi_[0x0A / 2],
+                 end = (blanking >> 7) & 0x3FF,
+                 start = (blanking >> 17) & 0x3FF;
+  const double width = double(start) + half_line - end;
+  uint32_t lines = (vi_[0x00 / 2] >> 4) & 0x3FF;  // of a field
+  if (lines < 300) lines *= 2;                    // else progressive
+  if (!lines || width <= 0) return 1;             // display off
+  return width / 702 / (lines / (half_line == 432 ? 576.0 : 480.0));
+}
+
 void Hardware::run_events() {
   if (now_ < quiet_until_) return;
   quiet_until_ = 0;
@@ -355,6 +371,7 @@ void Hardware::run_events() {
       if (hi & kDiEnable) hi |= kDiInt;
     }
     si_.poll();  // controllers report once per field
+    if (shape_sink_) shape_sink_(picture_shape());
     if (speed_ > 0) pace();
   }
   while (aid_end_ <= now_) {

@@ -769,6 +769,7 @@ int main(int argc, char** argv) {
       set_app_icon(banner.rgba.data(), Banner::kWidth, Banner::kHeight);
 #endif
     g_run.hw->gx().set_sink(renderer.get());
+    g_run.hw->set_shape_sink(set_picture_shape);
     if (!control_path) {  // a script plays alone: a controller switched on
                           // nearby would join the game
       sources.insert(sources.begin(), read_controller);

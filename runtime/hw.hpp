@@ -56,6 +56,11 @@ class Hardware {
       std::function<void(const int16_t* frames, size_t count, uint32_t rate)>;
   void wait_for_gpu();
   void set_audio_sink(AudioSink sink) { audio_sink_ = std::move(sink); }
+  // Receives, once per field, the shape of the picture relative to the
+  // television's screen (1 = the same).
+  void set_shape_sink(std::function<void(double)> sink) {
+    shape_sink_ = std::move(sink);
+  }
   // As the IPL leaves the video interface: display on in the console's format
   // (VIInit keeps it, and an off display would be reset to NTSC) and both
   // display interrupts enabled.
@@ -94,6 +99,7 @@ class Hardware {
   uint16_t read16(uint32_t addr);
   void write16(uint32_t addr, uint16_t value);
   void run_events();
+  double picture_shape() const;
   void pace();
   uint64_t next_event() const;
   uint64_t decrementer_event() const;
@@ -126,6 +132,7 @@ class Hardware {
       .len = 0,
       .burst = [](void* hw) { static_cast<Hardware*>(hw)->flush_pipe(); },
       .user = this};
+  std::function<void(double)> shape_sink_;
   uint16_t vi_[0x40] = {};  // 0xCC002000, 16-bit registers
   uint16_t pi_[0x40] = {};  // 0xCC003000
   uint32_t ai_[4] = {};  // 0xCC006C00, 32-bit: control, volume, sample counter,
