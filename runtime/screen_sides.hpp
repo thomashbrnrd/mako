@@ -1,8 +1,9 @@
 // Widescreen: which side of the screen each 2D element belongs to. Elements
-// that touch form a group; a group wholly on one side stays by that edge (lives,
-// map), one that crosses the middle stays there (dialogs, menus). Pieces of one
-// texture that cover the whole width together are a background. Both come from
-// the previous picture, as an element is drawn before its neighbours are known.
+// that touch form a group; a group wholly on one side stays by that edge
+// (lives, map), one that crosses the middle stays there (dialogs, menus).
+// Pieces of one texture that cover the whole width together are a background.
+// Both come from the previous picture, as an element is drawn before its
+// neighbours are known.
 #pragma once
 
 #include <algorithm>

@@ -89,10 +89,13 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande. Le bouton d
     reste au centre (dialogues, menus) ;
   - ce qui couvre toute la largeur (fondus, fonds, même en plusieurs morceaux) est étiré ;
   - Aurora ne lit la projection que si ses sept registres arrivent ensemble.
-- **Par jeu** : `flat_scenery()` nomme les fonds de menu qui sont des modèles 3D (Wind Waker).
-- **Coût** : aucun mesurable (Wind Waker, une scène calme de l'île : 62,1 M d'instructions par image dans les deux cas, un passage chacun).
+- **Par jeu** : `flat_scenery()` nomme les fonds de menu qui sont des modèles 3D (Wind Waker). `patch_culling()` (`game_patches.hpp`) élargit ce que le jeu accepte de dessiner : Wind Waker
+  sautait tout ce qui sort du 4:3, donc personnages et arbustes apparaissaient d'un coup sur les côtés (vu par l'utilisateur en jouant). Ses plans de tri viennent tous de `8025B86C`, seul
+  lecteur de la constante `80403614` (1/2, la part de l'angle de vue gardée de chaque côté) : 2/3 élargit d'un tiers au moins à tout angle.
+- **Vérifier le tri d'un jeu** : rejouer une partie enregistrée avec les deux moteurs, à vitesse normale, et comparer les bords au même instant ; une capture seule ne montre pas ce qui manque.
+- **Coût** : aucun mesurable (Wind Waker, une scène calme de l'île, en 16:9 : 52,9 M d'instructions par image avant le tri élargi, 53,1 après, un seul passage après ; 52,4 en 4:3).
 - **Reste à corriger** : Sunshine, un personnage en double (l'effet de chaleur relit l'écran en 4:3) ; Path of Radiance, le fond du menu principal ne couvre pas les côtés ; Wind Waker, deux
-  bandes plus sombres autour de « SAVE ». Vus sans autre défaut, sur quelques écrans seulement : Double Dash, Melee. Un jeu peut aussi cacher ce qu'il croit hors de l'écran : pas vu pour l'instant.
+  bandes plus sombres autour de « SAVE ». Vus sans autre défaut, sur quelques écrans seulement : Double Dash, Melee. Leur tri hors de l'écran n'est pas vérifié : même défaut possible.
 - **`modern_camera=1`** (par défaut ; `--original-camera` l'enlève) : dans Wind Waker, le stick droit tourne la vue dans le sens où il penche, l'inverse de l'original. `game_patches.hpp`
   change le signe de la vitesse horizontale des dix caméras libres (table en `8035B2E8`, 0x84 octets par caméra, vitesse en `+0x68`, `+0x54` pour la verticale). La baguette lit le stick
   ailleurs ; pas encore essayée. Une partie enregistrée avant ce changement se rejoue avec `options --original-camera`.

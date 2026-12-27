@@ -798,6 +798,7 @@ class AuroraSink final : public GxSink {
       last_frame_ = now;
     }
     if (modern_camera_) patch_camera(ram_);
+    if (widen_) patch_culling(ram_);
     sides_.next_picture();
     glyphs_.update();
     if (++frames_ % 60 == 0) {

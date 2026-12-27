@@ -19,3 +19,15 @@ inline void patch_camera(uint8_t* ram) {
     if (!std::memcmp(style, "MM", 2) && style[7] == 0xA) ram[at] |= 0x80;
   }
 }
+
+// Widescreen: what the added sides show is no longer skipped as out of view.
+inline void patch_culling(uint8_t* ram) {
+  // The Wind Waker (Europe): the share of the view angle its culling keeps on
+  // each side, 1/2; 2/3 always widens it by a third or more, as 16:9 does.
+  constexpr uint32_t kHalf = 0x403614;
+  constexpr uint8_t kOriginal[] = {0x3F, 0, 0, 0};
+  constexpr uint8_t kWider[] = {0x3F, 0x2A, 0xAA, 0xAB};
+  if (std::memcmp(ram, "GZLP01", 6)) return;
+  if (!std::memcmp(ram + kHalf, kOriginal, 4))
+    std::memcpy(ram + kHalf, kWider, 4);
+}
