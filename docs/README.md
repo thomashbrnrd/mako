@@ -18,7 +18,7 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 
 ## Native games
 
-Mako is also a static recompiler: it translates a game's PowerPC code into a native Mac program when you install it, where Dolphin translates it during play. On a Mac, two games install this way so far: Path of Radiance and Double Dash.
+Mako is also a static recompiler: it translates a game's PowerPC code into a native Mac program when you install it, where Dolphin translates it during play. On a Mac, three games install this way so far: Path of Radiance, Double Dash and Mario Power Tennis.
 
 <!-- games -->
 
