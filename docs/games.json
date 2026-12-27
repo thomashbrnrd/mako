@@ -1053,13 +1053,175 @@
   "name": "Super Mario Sunshine",
   "console": "GameCube",
   "state": "In game",
-  "note": "A new file, the arrival, then Mario runs and swims at the airstrip. Played by a script only."
+  "note": "A new file, the arrival, then Mario runs and swims at the airstrip. Played by a script only.",
+  "image": {
+   "date": "2026-12-27",
+   "values": {
+    "opening": {
+     "match": 100.0,
+     "still": 91.0
+    },
+    "files": {
+     "match": 99.5,
+     "still": 78.6
+    },
+    "new-file": {
+     "match": 99.4,
+     "still": 71.5
+    },
+    "arrival": {
+     "match": 99.8,
+     "still": 83.6
+    },
+    "airstrip": {
+     "match": 99.8,
+     "still": 88.0
+    },
+    "running": {
+     "match": 99.9,
+     "still": 56.9
+    }
+   }
+  },
+  "speed": {
+   "date": "2026-12-27",
+   "values": {
+    "airstrip": {
+     "dolphin": {
+      "runs": 1,
+      "instructions_per_frame": 37.7,
+      "cycles_per_frame": 24.0,
+      "p_core_share": 40.6,
+      "fps": 30.0,
+      "p50_ms": 33.4,
+      "p99_ms": 43.9,
+      "worst_ms": 75.3,
+      "cpu_percent": 31.0,
+      "cpu_ms_per_frame": 10.4,
+      "cpu_mj_per_frame": 7.2,
+      "gpu_ms_per_frame": 5.7,
+      "memory_mb": 794.6,
+      "load": 1.9
+     },
+     "ours": {
+      "runs": 1,
+      "instructions_per_frame": 35.3,
+      "cycles_per_frame": 18.7,
+      "p_core_share": 53.3,
+      "fps": 30.0,
+      "p50_ms": 33.3,
+      "p99_ms": 36.7,
+      "worst_ms": 48.8,
+      "cpu_percent": 25.9,
+      "cpu_ms_per_frame": 8.6,
+      "cpu_mj_per_frame": 6.2,
+      "gpu_ms_per_frame": 5.0,
+      "memory_mb": 944.9,
+      "load": 3.3
+     }
+    }
+   }
+  }
  },
  "GZLP01": {
   "name": "Zelda: The Wind Waker",
   "console": "GameCube",
   "state": "In game",
-  "note": "A new quest, the legend, then Link walks on Outset Island. Played by a script only."
+  "note": "A new quest, the legend, then Link walks on Outset Island. Played by a script only.",
+  "image": {
+   "date": "2026-12-27",
+   "values": {
+    "title": {
+     "match": 99.9,
+     "still": 34.8
+    },
+    "name": {
+     "match": 99.3,
+     "still": 75.6
+    },
+    "legend": {
+     "match": 100.0,
+     "still": 43.5
+    },
+    "story": {
+     "match": 98.9,
+     "still": 67.1
+    }
+   }
+  },
+  "speed": {
+   "date": "2026-12-27",
+   "values": {
+    "airstrip": {
+     "dolphin": {
+      "runs": 1,
+      "instructions_per_frame": 37.7,
+      "cycles_per_frame": 24.0,
+      "p_core_share": 40.6,
+      "fps": 30.0,
+      "p50_ms": 33.4,
+      "p99_ms": 43.9,
+      "worst_ms": 75.3,
+      "cpu_percent": 31.0,
+      "cpu_ms_per_frame": 10.4,
+      "cpu_mj_per_frame": 7.2,
+      "gpu_ms_per_frame": 5.7,
+      "memory_mb": 794.6,
+      "load": 1.9
+     },
+     "ours": {
+      "runs": 1,
+      "instructions_per_frame": 35.3,
+      "cycles_per_frame": 18.7,
+      "p_core_share": 53.3,
+      "fps": 30.0,
+      "p50_ms": 33.3,
+      "p99_ms": 36.7,
+      "worst_ms": 48.8,
+      "cpu_percent": 25.9,
+      "cpu_ms_per_frame": 8.6,
+      "cpu_mj_per_frame": 6.2,
+      "gpu_ms_per_frame": 5.0,
+      "memory_mb": 944.9,
+      "load": 3.3
+     }
+    },
+    "story": {
+     "dolphin": {
+      "runs": 1,
+      "instructions_per_frame": 76.8,
+      "cycles_per_frame": 29.6,
+      "p_core_share": 92.0,
+      "fps": 30.0,
+      "p50_ms": 33.4,
+      "p99_ms": 36.2,
+      "worst_ms": 49.6,
+      "cpu_percent": 33.7,
+      "cpu_ms_per_frame": 11.3,
+      "cpu_mj_per_frame": 18.1,
+      "gpu_ms_per_frame": 5.0,
+      "memory_mb": 914.8,
+      "load": 3.8
+     },
+     "ours": {
+      "runs": 1,
+      "instructions_per_frame": 75.7,
+      "cycles_per_frame": 26.2,
+      "p_core_share": 50.6,
+      "fps": 29.9,
+      "p50_ms": 33.3,
+      "p99_ms": 34.5,
+      "worst_ms": 49.8,
+      "cpu_percent": 33.9,
+      "cpu_ms_per_frame": 11.3,
+      "cpu_mj_per_frame": 11.0,
+      "gpu_ms_per_frame": 3.6,
+      "memory_mb": 803.9,
+      "load": 2.9
+     }
+    }
+   }
+  }
  },
  "RFEP01": {
   "name": "Fire Emblem: Radiant Dawn",

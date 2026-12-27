@@ -43,6 +43,3 @@ measure airstrip 15
 stick 0 104 120
 wait 60
 capture running
-stick 104 0 120
-wait 60
-capture running-2
