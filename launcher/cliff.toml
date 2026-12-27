@@ -1,4 +1,4 @@
-# git-cliff: the next version and its notes, from the conventional commits that touch the launcher.
+# git-cliff: the next version and its notes, from the conventional commits that touch the launcher or the engine.
 [bump]
 features_always_bump_minor = true
 breaking_always_bump_major = false # until 1.0

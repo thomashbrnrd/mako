@@ -102,7 +102,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 - **Fabrication** : `.github/workflows/mako.yml`, à chaque push qui touche le lanceur : `launcher/release.sh` sur un Mac et un Windows de GitHub (bibliothèques
   par vcpkg, faites pour macOS 15), puis `launcher/windows/try.mjs` essaie Mako sur Windows : il installe et joue un mini-disque à nous.
 - **Commits conventionnels et semver** : `feat(mako): …` donne 0.X.0, `fix(mako): …` donne 0.0.X (`launcher/cliff.toml`) ; le texte du commit, en anglais, devient
-  la note de version. Seuls comptent les commits qui touchent `launcher/`.
+  la note de version. Seuls comptent les commits qui touchent le lanceur ou le moteur (`runtime/`, `ppc/`, `recomp/`, `compiler/`).
 - **Publier** (seulement quand l'utilisateur le demande) : `gh workflow run mako.yml -f publish=true`. Rien n'est publié si l'essai Windows échoue. Les noms
   `Mako-Mac.dmg` et `Mako-Windows.zip` ne changent pas : `docs/install.md` y pointe.
 - **Mises à jour** (demande de l'utilisateur, 2026-12-26 : en un clic, jamais sans l'accord du joueur) : à l'ouverture, Mako lit `releases.atom` sur GitHub (pas l'API,
