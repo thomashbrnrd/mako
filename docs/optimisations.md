@@ -249,8 +249,8 @@ tracé (~10 000 instructions, un tiers du total de Twilight Princess).
 ## Saccades : la compilation des shaders (2026-12-27)
 Le jeu attend quand un effet graphique apparaît pour la première fois. Session de l'utilisateur sur Mario Kart Wii : 42 blocages de 0,05 à 1,6 s, 15 s perdues en
 deux minutes ; Brawl, 23 blocages. Mesuré en rejouant cette session à vitesse normale sans aucun shader connu (`PPC_SHADER_CACHE=<dossier vide>`) :
-- **Version du langage Metal** : Dawn n'en demande pas, macOS prend la dernière (4.1), qui compile nos shaders 6 fois plus lentement que la 2.4 (190 → 32 ms en
-  moyenne dans le jeu). `lib/dawn/MetalBinding.mm` demande la 2.4. Temps perdu : 25,4 → 8,3 s ; un effet isolé : ~340 → ~75 ms.
-- **Seuils du test de transparence** : inscrits dans le shader, un fondu en faisait compiler un par valeur (4 images/s). Ils voyagent avec le tracé (`alphaRefs`).
+- **Version du langage Metal** : Dawn n'en demande pas, macOS la choisit d'après le SDK du programme. L'installation de Xcode 27.3 (2026-12-26) nous a fait passer de
+  4.0 à 4.1 sans prévenir : 69 → 164 ms par shader sur le même échantillon, d'où des saccades bien plus visibles ; 25 ms avec la 2.4 (dans le jeu : 190 → 32 ms). `lib/dawn/MetalBinding.mm` demande la 2.4. Temps perdu : 25,4 → 8,3 s ; un effet isolé : ~340 → ~75 ms.
+- **Seuils du test de transparence** : inscrits dans le shader, un fondu en faisait compiler un par valeur (4 images/s). Ils voyagent avec le tracé (`alphaRefs`). La même session : 500 → 413 effets.
 - **Piège de mesure** : macOS garde aussi les shaders compilés. Pour une vraie première fois, changer une macro (`preprocessorMacros`) à chaque compilation.
 - Reste : ne plus arrêter le jeu du tout pour un effet neuf.
