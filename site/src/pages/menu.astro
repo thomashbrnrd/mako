@@ -1,12 +1,18 @@
 ---
-// Mako's own menu, launcher/web, as it opens in a browser: only its made-up games are replaced by those we tried. The home page shows it.
+// Mako's own menu, launcher/web, as it opens in a browser: only its made-up games are replaced by those we tried.
+// The home page shows it, to try, then menu.html#install and menu.html#home, which stay as they are.
 import '../../../launcher/web/style.css';
 import menu from '../../../launcher/web/index.html?raw';
+import art from '../art.json'; // the best part of each cover and the logo, as Mako chose them (its folder "Art")
 import { coverOf, games, playable } from '../games.js';
 
 const body = menu.slice(menu.indexOf('<svg hidden'), menu.indexOf('<script type="module"'));
 const shown = games.map(game => ({ id: game.id, title: game.name, file: game.name, header: '', banner: '', cover: null, logo: false, native: playable.includes(game) }));
-const covers = Object.fromEntries(games.map(({ id, name }) => [name, { small: coverOf(id), large: coverOf(id, 'coverfullHQ') }]));
+// Linked, not copied: covers from GameTDB, logos from libretro-thumbnails
+const logoOf = path => path && `https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_${path.split('/')[0]}/master/Named_Logos/${encodeURIComponent(path.split('/')[1])}`;
+const pictures = Object.fromEntries(
+  games.map(({ id, name }) => [name, { small: coverOf(id), large: coverOf(id, 'coverfullHQ'), part: art[id]?.part ?? 50, logo: logoOf(art[id]?.logo) }]),
+);
 ---
 <!doctype html>
 <html lang="en">
@@ -15,31 +21,46 @@ const covers = Object.fromEntries(games.map(({ id, name }) => [name, { small: co
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Mako's menu</title>
-    <style is:global>
-      .picture > .name { display: none }
-    </style>
   </head>
   <body>
     <Fragment set:html={body} />
-    <script is:inline define:vars={{ shown, covers }}>
-      const theme = () => (parent.document.documentElement.dataset.theme === 'dark' ? 'Dark' : 'Light');
+    <script is:inline define:vars={{ shown, pictures }}>
+      const settings = () => ({ version: '', folders: 'Games', sound: 'Off', appearance: parent.document.documentElement.dataset.theme === 'dark' ? 'Dark' : 'Light' });
+      const whole = ({ large, part }) => `url(${large}) 95.7% ${part}% / 238.1% auto`; // the whole sleeve, only for an open game: it is heavy
+
+      function dress(name) {
+        const picture = pictures[name.textContent];
+        if (!picture) return;
+        const cover = Object.assign(document.createElement('div'), { className: 'cover' });
+        const open = name.closest('#game') ? `${whole(picture)}, ` : '';
+        cover.style.background = `linear-gradient(rgb(0 0 0 / var(--dim, .2)) 0 0), ${open}url(${picture.small}) 50% ${picture.part}% / 100% auto`;
+        const logo = picture.logo && Object.assign(document.createElement('img'), { className: 'logo', src: picture.logo, alt: '' });
+        name.replaceWith(cover, logo || '');
+      }
+
+      const scenes = {
+        '#install': () => {
+          document.querySelector('[data-id=GM4P01]').click();
+          receive({ installs: { GM4P01: 64 } });
+        },
+        '#home': () => {
+          const pad = (name, battery) => ({ name, battery });
+          receive({ playing: 'GFEP01', stage: 'paused' });
+          receive({ controllers: [pad('PS5 Controller', 90), pad('Xbox Wireless Controller', 60), pad('Nintendo Switch Pro Controller', 40)] });
+        },
+      };
+
       new MutationObserver(() => {
-        if (document.querySelector('[data-id=AzureKingdom]'))
-          receive({ settings: { version: '', folders: 'Games', sound: 'Off', appearance: theme() }, games: structuredClone(shown) });
-        for (const name of document.querySelectorAll('.picture > .name')) {
-          const cover = covers[name.textContent];
-          if (!cover) continue;
-          // The large one, the whole sleeve, only for an open game
-          const large = name.closest('#game') ? `url(${cover.large}) 95.7% 40% / 238.1% auto, ` : '';
-          name.parentElement.style.background = `${large}url(${cover.small}) 50% 25% / cover`;
-          name.remove();
+        if (document.querySelector('[data-id=AzureKingdom]')) {
+          receive({ settings: settings(), games: structuredClone(shown).map(game => (location.hash === '#install' ? { ...game, native: false } : game)) });
+          scenes[location.hash]?.();
         }
+        document.querySelectorAll('.picture > .name').forEach(dress);
         // In Mako, the paused game is behind its menu.
-        const paused = covers[document.querySelector('#running:not([hidden]) h1')?.textContent];
-        document.body.style.background = paused ? `url(${paused.large}) 95.7% 40% / 238.1% auto` : '';
+        const paused = pictures[document.querySelector('#running:not([hidden]) h1')?.textContent];
+        document.body.style.background = paused ? whole(paused) : '';
       }).observe(document.body, { childList: true, subtree: true });
-      new MutationObserver(() => receive({ settings: { version: '', folders: 'Games', sound: 'Off', appearance: theme() } }))
-        .observe(parent.document.documentElement, { attributeFilter: ['data-theme'] });
+      new MutationObserver(() => receive({ settings: settings() })).observe(parent.document.documentElement, { attributeFilter: ['data-theme'] });
     </script>
     <script>
       import '../../../launcher/web/app.js';

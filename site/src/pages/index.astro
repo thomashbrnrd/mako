@@ -8,12 +8,11 @@ import { DOWNLOAD, REPO, day, link } from '../site.js';
 
 const latest = (await getCollection('releases')).sort((a, b) => b.data.date.localeCompare(a.data.date))[0];
 const menus = [
-  ['install', 'Install, then play', 'Choose the folder with your games: their covers come by themselves. Each game is installed once.', "A game's page, with its picture; a ring around the button shows the progress"],
-  ['home', 'HOME menu', 'Hold the two middle buttons of the controller for a second to pause, then continue or quit.', 'A paused game, with two large buttons, Continue and Quit Game, and the batteries of the controllers below'],
+  ['install', 'Install, then play', 'Choose the folder with your games: their covers come by themselves. Each game is installed once.', "A game's page, with its picture; a ring around the button shows the progress", true],
+  ['home', 'HOME menu', 'Hold the two middle buttons of the controller for a second to pause, then continue or quit.', 'A paused game, with two large buttons, Continue and Quit Game, and the batteries of the controllers below', true],
   ['controllers', 'Up to four players', 'PlayStation, Xbox and Switch controllers. The PS5 one is the best tested. Everyone presses a button to choose their place.', 'Four players, each with their controller and its battery'],
   ['settings', 'Few settings', 'Resolution, aspect ratio, button icons, light or dark. Mako also tells you when a new version is out, and installs it if you accept.', 'Nine settings, among them the resolution, the aspect ratio and the sound'],
 ];
-const shot = 'w-full rounded-xl';
 ---
 <Base title="Play your GameCube and Wii games on Mac and Windows" description="Mako turns your GameCube and Wii games into programs for an Apple silicon Mac or Windows 11, in a menu made for a TV and a controller. Free and open source.">
   <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-20 lg:grid-cols-[420px_1fr] lg:pt-14 lg:pb-28">
@@ -27,14 +26,15 @@ const shot = 'w-full rounded-xl';
       <p class="mt-5 text-sm text-soft [&_a]:text-accent [&_a:hover]:underline">Version {latest.id}, {day(latest.data.date)}. macOS 15 on Apple silicon, or Windows 11 on Intel and AMD. Your system asks for a confirmation at the first launch: <a href={link('install.html')}>how to install</a>.</p>
     </div>
     <div>
-      <iframe id="menu" src={link('menu.html')} title="Mako's menu, to try with the mouse" class="block aspect-[8/5] w-full rounded-2xl bg-card shadow-[0_24px_90px_#1c8fc255]"></iframe>
-      <p class="mt-4 text-sm text-soft">This is Mako's real menu: try it. No game runs here. Covers: <a href="https://www.gametdb.com/" class="text-accent hover:underline">GameTDB</a>.</p>
+      <iframe src={link('menu.html')} title="Mako's menu, to try with the mouse" class="block aspect-[8/5] w-full rounded-2xl bg-card shadow-[0_24px_90px_#1c8fc255]"></iframe>
+      <p class="mt-4 text-sm text-soft">This is Mako's real menu: try it. No game runs here. Covers: <a href="https://www.gametdb.com/" class="text-accent hover:underline">GameTDB</a>; logos: <a href="https://github.com/libretro-thumbnails" class="text-accent hover:underline">libretro</a>.</p>
       <script>
-        // The menu takes the focus as it opens: the arrow keys must still scroll this page.
-        const menu = document.getElementById('menu');
-        const release = () => document.activeElement === menu && menu.blur();
-        menu.addEventListener('load', release);
-        menu.addEventListener('mouseleave', release);
+        // A menu takes the focus as it opens: the arrow keys must still scroll this page.
+        for (const menu of document.querySelectorAll('iframe')) {
+          const release = () => document.activeElement === menu && menu.blur();
+          menu.addEventListener('load', release);
+          menu.addEventListener('mouseleave', release);
+        }
       </script>
     </div>
   </div>
@@ -42,15 +42,15 @@ const shot = 'w-full rounded-xl';
   <section class="mx-auto max-w-6xl px-6 pb-20">
     <h2>The menus</h2>
     <div class="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2">
-      {menus.map(([name, title, text, alt]) => (
+      {menus.map(([name, title, text, alt, live]) => (
         <div>
-          <Menu {name} {alt} class={shot} />
+          {live ? <iframe src={link(`menu.html#${name}`)} title={alt} loading="lazy" inert class="block aspect-[8/5] w-full rounded-xl bg-card"></iframe> : <Menu {name} {alt} class="w-full rounded-xl" />}
           <h3 class="mt-5">{title}</h3>
           <p class="mt-1 text-soft">{text}</p>
         </div>
       ))}
     </div>
-    <p class="mt-10 text-sm text-soft">These pictures show made-up games: your own appear with their covers. On a Mac, the batteries are not shown yet.</p>
+    <p class="mt-10 text-sm text-soft">On a Mac, the batteries of the controllers are not shown yet.</p>
   </section>
 
   <section class="mx-auto max-w-6xl px-6 pb-20">

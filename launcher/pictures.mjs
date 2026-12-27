@@ -5,12 +5,8 @@ import { writeFileSync } from 'node:fs';
 import { controllers, images, openBrowser, page, wait } from './browser.mjs';
 
 // Each menu, from the page just opened
-const click = (inside, text) => `[...document.querySelectorAll('${inside} button')].find(b => b.textContent.startsWith('${text}')).click()`;
 const pictures = {
   'mako-menu.png': '',
-  'mako-install.webp': `${click('#menu', 'Cloud Racers')}; receive({ installs: { CloudRacers: 64 } })`,
-  // In the app, the paused game is behind.
-  'mako-home.webp': `receive({ playing: 'AzureKingdom', stage: 'paused' }); document.body.style.background = document.querySelector('.picture').style.background`,
   'mako-controllers.webp': `document.querySelector('#controllers-button').click()`,
   'mako-settings.webp': `document.querySelector('#settings-button').click()`,
 };

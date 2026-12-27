@@ -118,7 +118,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   puis `npm run dev` dans `site/`. Chaque information n'est écrite qu'une fois : `docs/install.md`, `docs/measures.md` et `CONTRIBUTING.md` y sont des pages, `docs/games.json` donne tous les chiffres et une page
   par jeu. Le `docs/README.md` reste court et renvoie au site. L'accueil montre le vrai menu (`launcher/web`), avec les jeux essayés et leurs jaquettes par lien (GameTDB), jamais copiées. Les adresses en `.html`
   ne changent pas : Mako et les notes des versions y renvoient.
-- **Images du site et du README** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change. `node launcher/video.mjs` refait la vidéo, dont la partie est une scène dessinée par nous. Jaquettes des jeux inventés : `launcher/covers.mjs`, pour ces images seulement (pas dans l'app).
+- **Images du site et du README** : `node launcher/pictures.mjs` photographie les menus, en clair et en sombre, avec les jeux inventés de la page ; à relancer quand l'interface change. Jaquettes des jeux inventés : `launcher/covers.mjs`, pour ces images seulement (pas dans l'app).
 - **Guide d'installation** : `docs/install.md`, page du site et « Read Me First » des deux fichiers.
 - L’essai joue avec une manette PlayStation virtuelle (ViGEm) : le Windows serveur de GitHub n’a pas le pilote des manettes Xbox.
 - Ni signature Apple ni signature Windows : les deux systèmes avertissent à la première ouverture.

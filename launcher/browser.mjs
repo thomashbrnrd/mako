@@ -1,4 +1,4 @@
-// Opens the page of the menus in a Chrome that nobody sees, for pictures.mjs and video.mjs.
+// Opens the page of the menus in a Chrome that nobody sees, for pictures.mjs.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

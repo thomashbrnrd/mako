@@ -1,4 +1,4 @@
-// The covers of the page's made-up games, drawn by us for the site's pictures and video: a scene of 320 × 200, and the style of the title.
+// The covers of the page's made-up games, drawn by us for the pictures of the menus: a scene of 320 × 200, and the style of the title.
 
 const many = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('');
 const disc = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
@@ -32,7 +32,6 @@ const block = (x, y, colour, turn = 0) =>
     1,
     turn,
   );
-const plane = (colour, shade) => shape('M30 0L-20 4L-14 13Z', shade) + shape('M30 0L-24-15L-20 4Z', colour);
 const flower = (x, y, size, petals, heart) =>
   line(`M${x} ${y}Q${x + 5} ${y + 40} ${x} 210`, '#2f7a3c', 4 * size) +
   at(
@@ -112,21 +111,6 @@ export const covers = {
         ),
       ),
     font('"Arial Rounded MT Bold"', `color: #fff; rotate: -4deg; ${outlined('#6a2bb8', 0.6)}`),
-  ],
-  'Cloud Racers': [
-    sky('#38306e', '#8a62a8', '#f0a08c', '#ffd9a0') +
-      disc(232, 118, 22, '#fff0c8') +
-      many(6, i => cloud(i * 62, 156, 1.7, '#c98bb0')) +
-      box(0, 160, 320, 40, '#c98bb0') +
-      many(6, i => cloud(30 + i * 62, 176, 1.6, '#e9b3bd')) +
-      box(0, 180, 320, 20, '#e9b3bd') +
-      many(6, i => cloud(i * 64, 196, 1.5, '#fff1ea')) +
-      '<ellipse cx="262" cy="58" rx="9" ry="25" fill="none" stroke="#ffe27a" stroke-width="4"/>' +
-      line('M20 60Q60 40 100 38', '#fff', 3, 'opacity=".35"') +
-      at(124, 36, plane('#fff', '#b9c6e6'), 1.1, -4) +
-      at(56, 132, plane('#ffb3a0', '#cc6f62'), 0.8, 8) +
-      at(196, 66, plane('#8fe0c0', '#4fa488'), 0.55, -10),
-    font('"Avenir Next"', `font-weight: 800; font-style: italic; color: #fff; ${outlined('#38306e')}`),
   ],
   'Deep Harbor': [
     sky('#0b2a4a', '#1d5f7a', '#f0a868') +

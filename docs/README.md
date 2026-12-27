@@ -4,7 +4,7 @@ Mako turns the games you own into programs for your computer. Choose one in a me
 
 **[Download for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg)** · **[Download for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip)** · [How to install](https://thomashbrnrd.github.io/mako/install.html)
 
-<picture><source srcset="images/mako-menu-dark.png" media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)"><source srcset="images/mako-menu.png" media="(prefers-reduced-motion: reduce)"><source srcset="images/mako-video-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-video.webp" alt="Mako's menu, with made-up games: one is chosen, installed, played, paused with the HOME menu, then left"></picture>
+<picture><source srcset="images/mako-menu-dark.png" media="(prefers-color-scheme: dark)"><img src="images/mako-menu.png" alt="Mako's menu, with made-up games"></picture>
 
 **[See the site](https://thomashbrnrd.github.io/mako/)**: the menus, [the games tried](https://thomashbrnrd.github.io/mako/games.html) with how each compares with Dolphin, and [what's new](https://thomashbrnrd.github.io/mako/changelog.html).
 
