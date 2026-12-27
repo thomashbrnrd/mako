@@ -9,6 +9,8 @@ A route is a list of control pipe commands (runtime/control.hpp: press, stick, w
   replay FILE          controllers recorded by tools/play_session.py, next to the route
   replay-end           wait until the recording is over
   autorace             drive to the finish of the race about to start (tools/autorace.py)
+  [p2 ...] random N    random buttons and sticks for about N fields; anywhere, {A,B} is a random number from A to B:
+                       the same --seed gives the same ones, so the same game
   capture NAME         when the game gets there, save the window as DIR/NAME.png
 The game's messages go to DIR/log.txt, the milliseconds between its frames to DIR/frame-times.txt.
 Lines starting with # are comments. The game runs 4 times faster unless the route says otherwise; --keep leaves
@@ -17,6 +19,8 @@ the window open at the end (to play on). Needs the Screen Recording permission (
 
 import argparse
 import os
+import random
+import re
 import shutil
 import subprocess
 import sys
@@ -44,10 +48,12 @@ def main():
         type=Path,
         help="Wii storage to play on and leave there, instead of a new one",
     )
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
     lines = [l.strip() for l in args.route.read_text().splitlines()]
     lines = [l for l in lines if l and not l.startswith("#")]
+    lines = list(drawn(lines, random.Random(args.seed)))
     game = next(l.split()[1] for l in lines if l.startswith("game "))
     command = player(game)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -139,6 +145,28 @@ def main():
                     subprocess.TimeoutExpired
                 ):  # stuck in a loop, it does not see the request
                     game_proc.kill()
+
+
+def drawn(lines, dice):
+    """The route with its random parts chosen."""
+    for l in lines:
+        l = re.sub(
+            r"\{(-?\d+),(-?\d+)\}",
+            lambda m: str(dice.randint(int(m[1]), int(m[2]))),
+            l,
+        )
+        *port, command, fields = l.rsplit(maxsplit=2) if " " in l else (l, "")
+        if command != "random":
+            yield l
+            continue
+        left = int(fields)
+        while left > 0:
+            hold = dice.randint(4, 40)
+            stick = dice.randint(-127, 127), dice.randint(-127, 127)
+            buttons = dice.choice(["", "", "a", "b", "x", "z", "l", "r"])
+            yield " ".join(map(str, [*port, "stick", *stick, hold, buttons]))
+            yield " ".join([*port, "wait 4"])
+            left -= hold + 4
 
 
 def wait_for(log, text, proc, stall=30):

@@ -1,0 +1,119 @@
+# A two-minute fight between four fighters of the computer; tools/drive.py --seed N draws them and the stage
+# (the game's own dice always fall the same way: the console's clock starts at the same time).
+game GALP01
+speed 4
+wait 600
+press a
+wait 500
+press a
+wait 1100
+press start
+wait 800
+press start
+wait 200
+press start
+wait 400
+press down
+wait 100
+press a
+wait 250
+press a
+wait 350
+capture select
+wait 60
+stick -100 0 150
+stick 0 -100 150
+wait 10
+stick 0 100 {26,33}
+wait 10
+stick 100 0 {9,43}
+wait 10
+press a
+wait 60
+stick -100 0 150
+stick 0 -100 150
+wait 10
+stick 0 100 16
+wait 10
+stick 100 0 4
+wait 10
+press a
+p2 press b 2
+p2 wait 60
+p2 stick -100 0 150
+p2 stick 0 -100 150
+p2 wait 10
+p2 stick 0 100 {26,33}
+p2 wait 10
+p2 stick 100 0 {9,43}
+p2 wait 10
+p2 press a
+p2 wait 60
+p2 stick -100 0 150
+p2 stick 0 -100 150
+p2 wait 10
+p2 stick 0 100 16
+p2 wait 10
+p2 stick 100 0 16
+p2 wait 10
+p2 press a
+p3 press b 2
+p3 wait 60
+p3 stick -100 0 150
+p3 stick 0 -100 150
+p3 wait 10
+p3 stick 0 100 {26,33}
+p3 wait 10
+p3 stick 100 0 {9,43}
+p3 wait 10
+p3 press a
+p3 wait 60
+p3 stick -100 0 150
+p3 stick 0 -100 150
+p3 wait 10
+p3 stick 0 100 16
+p3 wait 10
+p3 stick 100 0 28
+p3 wait 10
+p3 press a
+p4 press b 2
+p4 wait 60
+p4 stick -100 0 150
+p4 stick 0 -100 150
+p4 wait 10
+p4 stick 0 100 {26,33}
+p4 wait 10
+p4 stick 100 0 {9,43}
+p4 wait 10
+p4 press a
+p4 wait 60
+p4 stick -100 0 150
+p4 stick 0 -100 150
+p4 wait 10
+p4 stick 0 100 16
+p4 wait 10
+p4 stick 100 0 40
+p4 wait 10
+p4 press a
+wait 100
+capture chosen
+press start
+wait 300
+stick 0 100 {11,19}
+wait 10
+stick {-100,100} 0 {0,15}
+wait 20
+capture stage
+press a
+wait 900
+capture start
+wait 1400
+capture fight-1
+wait 1400
+capture fight-2
+wait 1400
+capture fight-3
+wait 1400
+capture fight-4
+wait 1400
+capture end
