@@ -245,3 +245,12 @@ tracé (~10 000 instructions, un tiers du total de Twilight Princess).
 - N64Recomp (traduction littérale, registres dans une structure de contexte) : <https://github.com/N64Recomp/N64Recomp>
 - Dynarec de mupen64plus (allocation de registres par vivacité) :
   <https://sources.debian.org/src/mupen64plus-core/2.6.0-2/doc/new_dynarec.mediawiki>
+
+## Saccades : la compilation des shaders (2026-12-27)
+Le jeu attend quand un effet graphique apparaît pour la première fois. Session de l'utilisateur sur Mario Kart Wii : 42 blocages de 0,05 à 1,6 s, 15 s perdues en
+deux minutes ; Brawl, 23 blocages. Mesuré en rejouant cette session à vitesse normale sans aucun shader connu (`PPC_SHADER_CACHE=<dossier vide>`) :
+- **Version du langage Metal** : Dawn n'en demande pas, macOS prend la dernière (4.1), qui compile nos shaders 6 fois plus lentement que la 2.4 (190 → 32 ms en
+  moyenne dans le jeu). `lib/dawn/MetalBinding.mm` demande la 2.4. Temps perdu : 25,4 → 8,3 s ; un effet isolé : ~340 → ~75 ms.
+- **Seuils du test de transparence** : inscrits dans le shader, un fondu en faisait compiler un par valeur (4 images/s). Ils voyagent avec le tracé (`alphaRefs`).
+- **Piège de mesure** : macOS garde aussi les shaders compilés. Pour une vraie première fois, changer une macro (`preprocessorMacros`) à chaque compilation.
+- Reste : ne plus arrêter le jeu du tout pour un effet neuf.

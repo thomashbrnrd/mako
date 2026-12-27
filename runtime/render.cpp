@@ -822,7 +822,10 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   // By game: every shader of the cache is prepared again at each start.
   const std::string game_folder =
       "ppcrecomp/" + std::string(reinterpret_cast<const char*>(ram), 6);
-  config.cachePath = SDL_GetPrefPath(nullptr, game_folder.c_str());
+  // An empty folder plays the game as the first time, no shader known.
+  const char* cache = std::getenv("PPC_SHADER_CACHE");
+  config.cachePath =
+      cache ? cache : SDL_GetPrefPath(nullptr, game_folder.c_str());
   config.allowTextureDumps = std::getenv("PPC_DUMP_TEXTURES") !=
                              nullptr;  // <cache>/texture_dumps, by hash
   config.emulateXfb = true;

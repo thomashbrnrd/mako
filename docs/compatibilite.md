@@ -41,8 +41,8 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Jeu | Objectif | Sauvegarde | Son | Vitesse | Joueur |
 |---|---|---|---|---|---|
 | Radiant Dawn | ✓ | ✓ | ✓ | ✓ | ✓ 12 min |
-| Mario Kart Wii | ✓ | ✓ | à confirmer | ✓ | ✓ 16 min |
-| Brawl | ✓ | ✓ | à confirmer | ✓ | ✓ 11 min |
+| Mario Kart Wii | ✓ | ✓ | ✓ | saccades aux effets neufs | ✓ 16 min |
+| Brawl | ✓ | ✓ | ✓ | saccades aux effets neufs | ✓ 11 min |
 | Double Dash | ✓ | ✓ | ✓ | ✓ | une course, durée non notée |
 | Path of Radiance | ✓ | ✓ | ✓ | ✓ | à confirmer |
 | Mario Power Tennis | ✓ | ✓ | ✓ | ✓ | ✓ 9 min |
