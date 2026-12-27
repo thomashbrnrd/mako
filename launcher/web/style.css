@@ -134,6 +134,7 @@ button {
   background:
     linear-gradient(rgb(0 0 0 / var(--dim, 0.2)) 0 0),
     var(--image) 95.7% var(--part) / 238.1% auto;
+  transition: background-position 0.4s;
 }
 .logo {
   position: relative;

@@ -12,6 +12,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <thread>
 
@@ -74,11 +75,10 @@ static bool download_png(const std::string& address, const fs::path& to) {
 
 // A cover is the whole sleeve, unfolded: back, spine, front. The logo goes over a part of the front, so the printed title
 // must stay out of it: of all heights, the one with the least writing, or near the middle. Returned as CSS counts it.
-static double choose_part(const fs::path& cover) {
+static double choose_part(const fs::path& cover, const std::vector<shell::Box>& writing) {
   const std::string png = read_file(cover);
   const auto size = [&](int at) { return double(uint8_t(png[at + 2]) << 8 | uint8_t(png[at + 3])); };
   const double part = 0.42 * size(16) / 1.6 / size(20);
-  const auto writing = shell::writing(cover, {0.555, 0, 0.42, 1});
   double best = 0.47, least = 1e9;
   for (double top = 0.1; top < 0.57; top += 0.02) {
     double cost = std::abs(top - 0.47) * 0.02;
@@ -88,14 +88,31 @@ static double choose_part(const fs::path& cover) {
   return 100 * best / (1 - part);
 }
 
+// The middle of a new cover shows at once, then its best part: the first time, the system can take minutes to read one.
+static std::string part_of_cover(const std::string& id) {
+  const std::string part = read_file(art(id + "-cover.txt"));
+  const fs::path cover = art(id + "-cover.png");
+  if (!part.empty() || !fs::exists(cover)) return part;
+  static std::set<std::string> read;
+  if (read.insert(id).second)
+    std::thread([=] {
+      const std::string best = std::to_string(choose_part(cover, shell::writing(cover, {0.555, 0, 0.42, 1})));
+      std::ofstream(art(id + "-cover.txt")) << best;
+      shell::on_main([=] {
+        read.erase(id);
+        send("framed:" + json(id) + ",part:" + best);
+      });
+    }).detach();
+  return std::to_string(choose_part(cover, {}));
+}
+
 static void save_picture(const std::string& name, const std::string& address) {
   std::thread([=] {
-    std::string answer = download_png(address, art(name)) ? "true" : "false";
-    if (answer == "true" && name.ends_with("-cover.png")) {
-      answer = std::to_string(choose_part(art(name)));
-      std::ofstream(art(name.substr(0, 6) + "-cover.txt")) << answer;
-    }
-    shell::on_main([=] { send("saved:" + json(name) + ",result:" + answer); });
+    const bool done = download_png(address, art(name));
+    shell::on_main([=] {
+      const bool cover = done && name.ends_with("-cover.png");
+      send("saved:" + json(name) + ",result:" + (cover ? part_of_cover(name.substr(0, 6)) : done ? "true" : "false"));
+    });
   }).detach();
 }
 
@@ -195,7 +212,7 @@ static Saves saves() {
 static void send_games() {
   std::string list;
   for (const auto& [id, game] : games) {
-    const std::string part = read_file(art(id + "-cover.txt"));
+    const std::string part = part_of_cover(id);
     list += "{id:" + json(id) + ",title:" + json(game.info.title) + ",header:" + json(game.info.header) +
             ",file:" + json(game.disc.stem().string()) + ",wii:" + (game.info.wii ? "true" : "false") +
             ",native:" + (is_native(id, game) ? "true" : "false") + ",installable:" + (can_install(id, game) ? "true" : "false") +

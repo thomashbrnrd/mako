@@ -169,6 +169,15 @@ async function findCover(game) {
   return null;
 }
 
+/// Its best part is known: until then, the middle of the cover shows.
+function frameCover(id, part) {
+  const game = state.games?.find(game => game.id === id);
+  if (!game) return;
+  game.cover = part;
+  const shown = [tileOf(game), state.open === id && $('#game')].filter(Boolean);
+  for (const place of shown) place.querySelector('.cover')?.style.setProperty('--part', `${part}%`);
+}
+
 /// Without a connection, or for a game nobody knows, nothing changes.
 function fetchPictures(games) {
   const keep = (game, kind) => value => {
@@ -542,6 +551,7 @@ function receive(news) {
   }
   if (news.held !== undefined) state.held = news.held;
   if (news.saved) saving.get(news.saved)?.(news.result);
+  if (news.framed) frameCover(news.framed, news.part);
   if (news.games) {
     state.games = news.games
       .map(describe)
