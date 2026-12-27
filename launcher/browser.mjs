@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { dress } from './covers.mjs';
 
 const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const page = new URL('web/index.html', import.meta.url).href;
@@ -53,7 +54,7 @@ export async function openBrowser(deviceScaleFactor, before = '') {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 640, deviceScaleFactor, mobile: false });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: evening + before });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: evening + dress + before });
   const close = async () => {
     browser.kill();
     await new Promise(done => browser.on('exit', done));
