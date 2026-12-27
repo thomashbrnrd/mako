@@ -51,6 +51,10 @@ section td b{color:var(--ink);font-weight:600}
 .text{padding-block:48px 64px}
 .text h2{margin-top:40px}
 .text h3{margin-top:22px}
+.levels{max-width:46em}
+.levels td{vertical-align:top;color:var(--soft)}
+.levels b{color:var(--ink);white-space:nowrap}
+.text li b{color:var(--ink);font-weight:600}
 .text li{max-width:46em;margin-bottom:8px}
 
 table{width:100%;border-collapse:collapse;margin:20px 0 16px;font-variant-numeric:tabular-nums}
@@ -61,12 +65,13 @@ th{border:0;font-size:14px;font-weight:600;color:var(--soft)}
 .games{font-size:15px;line-height:1.35}
 .games :is(th,td){padding:9px 14px 9px 0;text-align:left;vertical-align:middle}
 .games th{font-size:13px;vertical-align:bottom;white-space:nowrap}
+.games th a{color:inherit}
 .games small{display:block;font-size:13px;color:var(--soft)}
 .games .num{white-space:nowrap}
 .games .ahead{color:var(--accent)}
 .title{display:flex;align-items:center;gap:13px}
 .state{white-space:nowrap;color:var(--soft)}
-.state.playable{color:var(--ink);font-weight:600}
+.state.perfect,.state.playable{color:var(--ink);font-weight:600}
 .cover{flex:none;width:40px;height:56px;border-radius:3px;overflow:hidden;background:var(--line)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
 .games th button::after{content:'↕';margin-left:5px;opacity:.5}

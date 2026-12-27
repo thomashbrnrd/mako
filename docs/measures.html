@@ -1,0 +1,58 @@
+---
+layout: page
+title: How Mako's games are measured
+description: "What each column of Mako's table of games means: state, picture match, instructions, energy and frame time, compared with the Dolphin emulator."
+---
+<h1>How the games are measured</h1>
+<p class="lead">What each column of <a href="games.html">the table of games</a> means, and how its figures are obtained.</p>
+
+<h2 id="state">State</h2>
+<table class="levels">
+  <tr><td><b>Perfect</b></td><td>Playable, played at length, with no known flaw.</td></tr>
+  <tr><td><b>Playable</b></td><td>A match, a race or a chapter played to its end, the save read back after a restart, music and sound effects checked by ear, full speed, and ten minutes of play without trouble.</td></tr>
+  <tr><td><b>In game</b></td><td>It plays, but one of these is missing.</td></tr>
+  <tr><td><b>Menus</b></td><td>It stops before play.</td></tr>
+  <tr><td><b>Does not start</b></td><td>Nothing is shown.</td></tr>
+</table>
+<p class="soft">No game has been played through yet.</p>
+
+<h2 id="picture-match">Picture match</h2>
+<p>The share of the picture that looks the same as in Dolphin, on the same screens played the same way. The table shows the average of the screens compared.</p>
+<ul class="soft">
+  <li><b>The same</b> means at most 16 apart, out of 255, on every colour, at the console's own resolution.</li>
+  <li><b>What moves is left out</b>: an animation never falls at the same instant on both sides.</li>
+  <li><b>Not judged</b>: the place and the proportions of the picture, the rest of the game, and its sound.</li>
+  <li><b>The reference</b> is Dolphin, not a real console.</li>
+</ul>
+
+<h2 id="performance">Performance</h2>
+<p>Mako and Dolphin play the same scene, the heaviest one measured: a map, a race or a fight. Both run on an Apple M4, at three times the original resolution.</p>
+<h3 id="instructions">Instructions per frame</h3>
+<p class="soft">The work asked of the processor for one frame, in millions of instructions. It is the steadiest measure from one run to the next.</p>
+<h3 id="energy">Energy per frame</h3>
+<p class="soft">What the processor spends on one frame, in millijoules: battery and heat. It varies by up to a quarter between runs, and some games have been measured only once.</p>
+<h3 id="frame-time">Frame time, 99th percentile</h3>
+<p class="soft">How smooth it is: 99 frames out of 100 are at least that quick. 16.7 ms is a perfect 60 frames per second.</p>
+<h3>Why not processor use?</h3>
+<p class="soft">It misleads. Mako often keeps a core busy for longer than Dolphin does, but macOS runs it mostly on the efficiency cores, slower and far more frugal.</p>
+<p><a href="https://github.com/thomashbrnrd/mako/tree/main/docs/benchmarks">All the measurements</a></p>
+
+<h2 id="written-for-a-game">Written for this game</h2>
+<p>Every disc goes through the same translation. This column says what Mako's code has for one game only.</p>
+<ul class="soft">
+  <li id="generic" hidden></li>
+  <li><b>Button icons</b> are a comfort. <b>The address of a module</b>, a game's second program, only makes it faster.</li>
+  <li><b>A new game may still need work</b>: several showed something missing, which was then added for every game.</li>
+  <li><b>For speed only</b>, some games are also compiled with a recording of how they are played, made by a script.</li>
+</ul>
+
+<h2 id="accuracy">Accuracy of the translation</h2>
+<p>It is checked against Dolphin's interpreter, instruction by instruction: 139 instructions, 3,552 cases, no unexplained difference.</p>
+<script>
+fetch('games.json').then(r => r.json()).then(data => {
+  const measured = Object.values(data).filter(g => g.generic).map(g => g.generic.values);
+  const none = measured.filter(g => !g.adaptations.length), most = Math.max(...measured.map(g => g.specific_percent));
+  generic.append(el('b', {textContent: `${none.length} of the ${measured.length} games checked`}), ` need nothing of their own. For the others, it is never more than ${most}% of the code.`);
+  generic.hidden = false;
+});
+</script>

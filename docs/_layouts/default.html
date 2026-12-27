@@ -11,7 +11,7 @@
 <header><nav class="wrap">
   <a class="logo" href="./"><svg viewBox="4 4 24 22" aria-hidden="true"><path d="M7 24C10 13 16 7 25 6c-4 5-4 11-1 18z"/></svg>Mako</a>
   <a href="install.html"{% if page.url == "/install.html" %} aria-current="page"{% endif %}>Install</a>
-  <a href="games.html"{% if page.url == "/games.html" %} aria-current="page"{% endif %}>Games</a>
+  <a href="games.html"{% if page.url == "/games.html" or page.url == "/measures.html" %} aria-current="page"{% endif %}>Games</a>
   <a href="changelog.html"{% if page.url == "/changelog.html" %} aria-current="page"{% endif %}>What’s new</a>
   <a href="https://github.com/thomashbrnrd/mako">GitHub</a>
   <button id="theme" type="button" aria-label="Light or dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.500v15a7.500 7.500 0 0 1 0-15z"/></svg></button>
