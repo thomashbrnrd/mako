@@ -21,7 +21,12 @@ SOURCES = [
     for p in sorted((ROOT / d).iterdir())
     if p.suffix in (".c", ".cpp", ".h", ".hpp", ".mm")
 ]
-KINDS = {"glyphs.cpp": "button icons", "dol.cpp": "module address"}
+KINDS = {
+    "glyphs.cpp": "button icons",
+    "dol.cpp": "module address",
+    "game_patches.hpp": "widescreen",
+    "screen_sides.hpp": "widescreen",
+}
 RECOMPILER = ENGINE / "recomp/ppcrecomp"
 
 

@@ -49,7 +49,7 @@ def main():
     good = step("style", ["tools/format.sh", "--check"])
     if not step("engine and games", [PYTHON, "tools/rebuild.py", *games]):
         sys.exit(1)
-    programs = ("test_sem", "test_effects", "test_dolphin", "test_fiber")
+    programs = ("test_sem", "test_effects", "test_dolphin", "test_fiber", "test_sides")
     good &= step(
         "tests",
         ["cmake", "--build", ENGINE, "--target", *programs],

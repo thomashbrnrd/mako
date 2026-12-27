@@ -114,6 +114,8 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
   vrai 16:9, mais les cœurs flottent au milieu. Troisième : chaque élément rejoint son bord. Et la caméra, inversée depuis 2003, tourne enfin dans le sens du stick.
   Quatrième, après sa partie : le cochon et les arbustes surgissent sur les côtés, le jeu ne dessinait pas ce qu'il croyait hors de l'écran ; une seule constante à changer.
   Il rejoue, tout tient : Wind Waker ouvre la liste des jeux vérifiés, ceux qui démarrent en 16:9 d'office.
+- **Voir ce qui manque** (27 déc.) : pour vérifier les autres jeux, un moteur d'essai dézoome à l'excès. Les Toads de Sunshine disparaissent du tapis, Peach se dédouble dans la chaleur, le menu de
+  Double Dash se coupe en deux. Double Dash entre dans la liste, à quatre joueurs sur dix circuits ; Melee et Path of Radiance attendront.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

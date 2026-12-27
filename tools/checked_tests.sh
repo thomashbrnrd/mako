@@ -8,7 +8,7 @@ flags="-fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover
 # The 4 GiB the guest's memory is laid out in do not suit the address sanitizer: plain memory instead.
 cmake -S . -B "$1" -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="$flags -O1 -DPPC_MIRRORED_RAM=0" \
   -DCMAKE_CXX_FLAGS="$flags -O1 -DPPC_MIRRORED_RAM=0" >&2
-cmake --build "$1" --target test_sem test_effects test_dolphin test_fiber >&2
+cmake --build "$1" --target test_sem test_effects test_dolphin test_fiber test_sides >&2
 rm -f "$1"/*.profraw
 export ASAN_OPTIONS=detect_leaks=0 LLVM_PROFILE_FILE="$PWD/$1/%p.profraw"
 "$1/recomp/ppcrecomp" emit "$1/tests/program.dol" "$1/program" >&2  # already done by the build, but not counted

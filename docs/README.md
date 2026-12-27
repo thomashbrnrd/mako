@@ -23,6 +23,12 @@ Mako turns the games you own into programs for your computer. Choose one in a me
 
 *Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
 
+## Widescreen
+
+GameCube games were made for square televisions. Mako can fill yours: the view shows more on both sides, nothing is stretched, and the counters move to the edges.
+
+Each game is checked before it opens this way: **Mario Kart: Double Dash!!**, up to four players, and **The Legend of Zelda: The Wind Waker** so far. The others keep their original picture. To have it back everywhere, choose Original under Aspect Ratio in the settings.
+
 ## Before you start
 
 - **Games**<br>Not every game works yet: [the list](https://thomashbrnrd.github.io/mako/games.html) says how far each one plays. You need your own copies, as .iso, .gcm or .rvz files.

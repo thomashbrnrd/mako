@@ -91,11 +91,11 @@
    }
   },
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
-    "specific_percent": 0.08,
-    "specific_lines": 9,
-    "total_lines": 11132,
+    "specific_percent": 0.2,
+    "specific_lines": 30,
+    "total_lines": 15150,
     "adaptations": [
      "button icons"
     ],
@@ -108,7 +108,7 @@
   "name": "Mario Kart: Double Dash!!",
   "console": "GameCube",
   "state": "Playable",
-  "note": "Full races, two players on one screen.",
+  "note": "Full races, up to four players on one screen. Opens in widescreen.",
   "image": {
    "date": "2026-12-25",
    "values": {
@@ -254,12 +254,14 @@
    }
   },
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
-    "specific_percent": 0.0,
-    "specific_lines": 0,
-    "total_lines": 11132,
-    "adaptations": [],
+    "specific_percent": 0.02,
+    "specific_lines": 3,
+    "total_lines": 15150,
+    "adaptations": [
+     "widescreen"
+    ],
     "interpreted_modules": 0,
     "speed_profile": true
    }
@@ -413,11 +415,11 @@
    }
   },
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.01,
     "specific_lines": 1,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [
      "module address"
     ],
@@ -539,11 +541,11 @@
    }
   },
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.01,
     "specific_lines": 1,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [
      "module address"
     ],
@@ -571,11 +573,11 @@
   "state": "Playable",
   "note": "Full matches, with music; wins read back after a restart.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": true
@@ -640,11 +642,11 @@
   "state": "In game",
   "note": "Reaches the first level.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": false
@@ -670,11 +672,11 @@
   "state": "In game",
   "note": "Reaches the first area.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": false
@@ -700,11 +702,11 @@
   "state": "In game",
   "note": "Fights can be played; the picture is slightly too wide.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": true
@@ -777,11 +779,11 @@
   "state": "In game",
   "note": "A party starts and reaches the board.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 131,
     "speed_profile": true
@@ -803,11 +805,11 @@
   "state": "In game",
   "note": "A match can be played; the field stays black for its first seconds.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": true
@@ -876,11 +878,11 @@
   "state": "Menus",
   "note": "Save creation and the opening story.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": true
@@ -957,11 +959,11 @@
   "state": "Menus",
   "note": "Main menu.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": false
@@ -974,11 +976,11 @@
   "state": "In game",
   "note": "Save creation and the opening scenes.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 623,
     "speed_profile": true
@@ -1121,13 +1123,26 @@
      }
     }
    }
+  },
+  "generic": {
+   "date": "2026-12-27",
+   "values": {
+    "specific_percent": 0.01,
+    "specific_lines": 1,
+    "total_lines": 15150,
+    "adaptations": [
+     "widescreen"
+    ],
+    "interpreted_modules": 0,
+    "speed_profile": false
+   }
   }
  },
  "GZLP01": {
   "name": "Zelda: The Wind Waker",
   "console": "GameCube",
   "state": "In game",
-  "note": "A new quest, the legend, then Link walks on Outset Island. Played by a script only.",
+  "note": "A new quest and the first minutes on Outset Island, played by hand. Opens in widescreen, and the right stick turns the view the way it points.",
   "image": {
    "date": "2026-12-27",
    "values": {
@@ -1220,6 +1235,19 @@
       "load": 2.9
      }
     }
+   }
+  },
+  "generic": {
+   "date": "2026-12-27",
+   "values": {
+    "specific_percent": 0.03,
+    "specific_lines": 4,
+    "total_lines": 15150,
+    "adaptations": [
+     "widescreen"
+    ],
+    "interpreted_modules": 235,
+    "speed_profile": false
    }
   }
  },
@@ -1336,11 +1364,11 @@
    }
   },
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": true
@@ -1362,11 +1390,11 @@
   "state": "Menus",
   "note": "First screens; needs a Wii Remote, not emulated yet.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": false
@@ -1379,11 +1407,11 @@
   "state": "Menus",
   "note": "Opening video and title screen.",
   "generic": {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 11132,
+    "total_lines": 15150,
     "adaptations": [],
     "interpreted_modules": 0,
     "speed_profile": false

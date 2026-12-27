@@ -9,7 +9,7 @@
 // GameCube games checked in 16:9 (edges in motion, menus, speed): they open in
 // it unless the player chose otherwise. The others stay in 4:3.
 inline bool plays_wide(const uint8_t* ram) {
-  constexpr const char* kChecked[] = {"GZLP01"};
+  constexpr const char* kChecked[] = {"GM4P01", "GZLP01"};
   for (const char* id : kChecked)
     if (!std::memcmp(ram, id, 6)) return true;
   return false;
@@ -30,13 +30,20 @@ inline void patch_camera(uint8_t* ram) {
 }
 
 // Widescreen: what the added sides show is no longer skipped as out of view.
+// Half the view angle in these games' culling becomes two thirds of it, which
+// always widens it by a third or more, as 16:9 does.
 inline void patch_culling(uint8_t* ram) {
-  // The Wind Waker (Europe): the share of the view angle its culling keeps on
-  // each side, 1/2; 2/3 always widens it by a third or more, as 16:9 does.
-  constexpr uint32_t kHalf = 0x403614;
-  constexpr uint8_t kOriginal[] = {0x3F, 0, 0, 0};
-  constexpr uint8_t kWider[] = {0x3F, 0x2A, 0xAA, 0xAB};
-  if (std::memcmp(ram, "GZLP01", 6)) return;
-  if (!std::memcmp(ram + kHalf, kOriginal, 4))
-    std::memcpy(ram + kHalf, kWider, 4);
+  constexpr struct {
+    const char* game;
+    uint32_t at;  // a constant that only the culling reads
+    uint8_t original[4], wider[4];
+  } kAngles[] = {
+      {"GZLP01", 0x403614, {0x3F, 0, 0, 0}, {0x3F, 0x2A, 0xAA, 0xAB}},
+      {"GM4P01", 0x3D645C, {0x3F, 0, 0, 0}, {0x3F, 0x2A, 0xAA, 0xAB}},
+      // Sunshine's is also in radians: pi / 360.
+      {"GMSP01", 0x40C900, {0x3C, 0x0E, 0xFA, 0x36}, {0x3C, 0x3E, 0xA2, 0xF3}},
+  };
+  for (const auto& a : kAngles)
+    if (!std::memcmp(ram, a.game, 6) && !std::memcmp(ram + a.at, a.original, 4))
+      std::memcpy(ram + a.at, a.wider, 4);
 }

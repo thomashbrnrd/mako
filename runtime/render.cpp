@@ -27,6 +27,7 @@
 #include <cstring>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -287,7 +288,9 @@ class AuroraSink final : public GxSink {
     };
     for (uint32_t reg : {0x1020u, 0x1021u})
       adjust(reg, [&](float v) { return v * narrow_; });
-    adjust(0x1021, [&](float v) { return v + shift_; });
+    // In a 3D view it is multiplied by z, which is -w.
+    adjust(0x1021,
+           [&](float v) { return xf_[0x1026] ? v + shift_ : v - shift_; });
     for (uint32_t reg : {0x1024u, 0x1025u})
       adjust(reg, [](float v) { return v * (1.0f - 0x1p-23f); });
     if (viewport) {
@@ -316,8 +319,17 @@ class AuroraSink final : public GxSink {
   void widen(uint32_t vat, const uint8_t* vertices, uint32_t count,
              size_t size) {
     const uint32_t* view = &xf_[0x101A];
-    float narrow = to_float(view[0]) >= 300 ? float(0.75 * shape_) : 1.0f;
-    int side = 0;
+    const float half = to_float(view[0]),
+                middle = shown_left_ + shown_width_ / 2;
+    // A view that reaches the right edge is on the screen, not in a texture,
+    // which is drawn from the left one: the screen is split in columns.
+    if (xf_[0x1026] == 0 && half > 150 && half < 170 &&
+        to_float(view[3]) - 342 + half > shown_left_ + shown_width_ - 10)
+      columns_ = columns_next_ = true;
+    float narrow =
+        half >= 300 || (columns_ && half > 150) ? float(0.75 * shape_) : 1.0f;
+    double side = 0;
+    if (xf_[0x1026] == 0) sides_.scene(), labels_ = true;
     if (xf_[0x1026] == 0 && flat_scenery(ram_, bp_[0x88], count)) narrow = 1;
     if (narrow != 1 && xf_[0x1026] != 0) {  // orthographic
       ScreenSides::Box box;
@@ -326,20 +338,78 @@ class AuroraSink final : public GxSink {
                   was_shift = std::exchange(shift_, 0.0f);
       for (uint32_t i = 0; i < count; ++i)
         if (project(vat, vertices + i * size, at))
-          box.add((at[0] - to_float(view[3])) / to_float(view[0]),
+          box.add((at[0] - 342 - middle) / (shown_width_ / 2),
                   (at[1] - to_float(view[4])) / -to_float(view[1]));
       narrow_ = was_narrow, shift_ = was_shift;
-      if (sides_.background(box, uint64_t(bp_[0x94]) << 32 | bp_[0x88], narrow))
+      // A game may clear the screen with a rectangle, its depth included.
+      const bool textured = bp_[0] & 15 && (bp_[0x40] & 0x1F) != 0x1F;
+      if (sides_.background(
+              box, textured ? uint64_t(bp_[0x94]) << 32 | bp_[0x88] : 0,
+              narrow))
         narrow = 1;
-      else
+      else if (labels_ && world_label(ram_, bp_[0x88]))
+        side = !columns_ ? 0 : box.left + box.right < 0 ? -0.5 : 0.5;
+      else {
+        labels_ = false;
         side = sides_.side(box);
+      }
     }
-    const float shift = float(side) * (1 - narrow);
+    // The point that does not move, as pixels: an edge or the middle.
+    const float still = columns_ && half < 170
+                            ? to_float(view[3]) - 342
+                            : float(middle + side * shown_width_ / 2);
+    const float shift =
+        (1 - narrow) * (still - (to_float(view[3]) - 342)) / half;
+    narrow_screen_copy(xf_[0x1026] == 0 && half >= 300 ? narrow : 1);
     if (narrow == narrow_ && shift == shift_) return;
     narrow_ = narrow, shift_ = shift;
     uint8_t cmd[5 + 28] = {0x10, 0x00, 0x06, 0x10, 0x20};  // Aurora wants all 7
     std::memcpy(cmd + 5, &xf_[0x1020], 28);
     xf(cmd, sizeof cmd);
+  }
+
+  // Heat, water: a 3D draw that shows a copy of the screen where it stands
+  // reads that copy as narrowed as the view is.
+  void narrow_screen_copy(float narrow) {
+    if (narrowed_matrix_) {  // the previous draw's
+      send_matrix(narrowed_matrix_, 1);
+      narrowed_matrix_ = 0;
+    }
+    if (narrow == 1 || screen_copies_.empty()) return;
+    for (uint32_t stage = 0; stage <= (bp_[0] >> 10 & 15); ++stage) {
+      const uint32_t order = bp_[0x28 + stage / 2] >> (stage & 1 ? 12 : 0);
+      const uint32_t map = order & 7, coordinate = order >> 3 & 7;
+      if (!(order & 0x40) ||
+          !screen_copies_.count(bp_[(map < 4 ? 0x94 : 0xB0) + map]))
+        continue;
+      // Made from the position, divided by its third value.
+      const uint32_t texgen =
+          be32(reinterpret_cast<const uint8_t*>(&xf_[0x1040 + coordinate]));
+      if ((texgen & 0xFF2) != 2 || (cp_[0x50] >> (1 + coordinate) & 1))
+        continue;
+      const uint32_t matrix = coordinate < 4
+                                  ? cp_[0x30] >> (6 + 6 * coordinate) & 63
+                                  : cp_[0x40] >> (6 * coordinate - 24) & 63;
+      narrowed_matrix_ = matrix;
+      send_matrix(matrix, narrow);
+      return;
+    }
+  }
+
+  // A texture matrix of the game, its first row narrowed around the middle.
+  void send_matrix(uint32_t matrix, float narrow) {
+    uint8_t cmd[5 + 48] = {0x10, 0x00, 0x0B, uint8_t(4 * matrix >> 8),
+                           uint8_t(4 * matrix)};
+    std::memcpy(cmd + 5, &xf_[4 * matrix], 48);
+    for (int i = 0; narrow != 1 && i < 4; ++i) {
+      const float s = narrow * to_float(xf_[4 * matrix + i]) +
+                      (1 - narrow) / 2 * to_float(xf_[4 * matrix + 8 + i]);
+      uint32_t bits;
+      std::memcpy(&bits, &s, 4);
+      for (int b = 0; b < 4; ++b)
+        cmd[5 + 4 * i + b] = uint8_t(bits >> (24 - 8 * b));
+    }
+    fifo::write_data(cmd, sizeof cmd);
   }
 
   void write_viewport(const uint32_t (&words)[6]) {
@@ -424,7 +494,7 @@ class AuroraSink final : public GxSink {
                  other = orthographic ? 1.0 : eye[2];
     out[0] = narrow_ * to_float(view[0]) *
                  (to_float(proj[0]) * eye[0] + to_float(proj[1]) * other) +
-             to_float(view[3]) * w + shift_ * to_float(view[0]);
+             (to_float(view[3]) + shift_ * to_float(view[0])) * w;
     out[1] = to_float(view[1]) *
                  (to_float(proj[2]) * eye[1] + to_float(proj[3]) * other) +
              to_float(view[4]) * w;
@@ -746,7 +816,14 @@ class AuroraSink final : public GxSink {
     const int32_t x = src & 0x3FF, y = (src >> 10) & 0x3FF,
                   w = (size & 0x3FF) + 1, h = ((size >> 10) & 0x3FF) + 1;
     copied_lines_ = std::max(copied_lines_, uint32_t(y + h));
+    if (widen_ && !(v & (1u << 14))) {
+      if (x <= shown_left_ && float(w) >= 0.9f * shown_width_)
+        screen_copies_.insert(bp_[0x4B]);
+      else
+        screen_copies_.erase(bp_[0x4B]);
+    }
     if (v & (1u << 14)) {
+      shown_left_ = float(x), shown_width_ = float(w);
       set_lines();
       aurora(GX_AURORA_LOAD_DISP_COPY_SRC);
     } else {
@@ -800,6 +877,7 @@ class AuroraSink final : public GxSink {
     if (modern_camera_) patch_camera(ram_);
     if (widen_) patch_culling(ram_);
     sides_.next_picture();
+    columns_ = std::exchange(columns_next_, false);
     glyphs_.update();
     if (++frames_ % 60 == 0) {
       const AuroraStats* stats = aurora_get_stats();
@@ -842,6 +920,10 @@ class AuroraSink final : public GxSink {
   bool modern_camera_;
   float narrow_ = 1, shift_ = 0;  // of the projection Aurora has
   ScreenSides sides_;
+  std::unordered_set<uint32_t> screen_copies_;  // addresses, as in BP
+  uint32_t narrowed_matrix_ = 0;
+  float shown_left_ = 0, shown_width_ = 640;  // of the picture, on the screen
+  bool columns_ = false, columns_next_ = false, labels_ = false;
   Glyphs glyphs_;
   uint32_t cp_[0x100] = {};  // CP registers as the stream set them (vertex
                              // formats, array strides)

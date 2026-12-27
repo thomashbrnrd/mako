@@ -6,6 +6,10 @@ add_executable(test_effects test_effects.cpp)
 target_link_libraries(test_effects PRIVATE ppcrecomp_core)
 add_test(NAME effects COMMAND test_effects)
 
+add_executable(test_sides test_sides.cpp)
+target_include_directories(test_sides PRIVATE ${PROJECT_SOURCE_DIR}/runtime)
+add_test(NAME sides COMMAND test_sides)
+
 # The program Dolphin ran for tests/data/semantics.bin, through our recompiler.
 find_package(Python3 REQUIRED)
 set(cases ${CMAKE_CURRENT_SOURCE_DIR}/data/semantics.bin)

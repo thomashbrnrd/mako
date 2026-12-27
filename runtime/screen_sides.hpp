@@ -30,47 +30,75 @@ class ScreenSides {
     }
   };
 
+  // A 3D view is drawn: what comes next is on top of it.
+  void scene() { scene_ = true; }
+
   // Whether to stretch it to the wider screen: it would no longer reach both
   // edges once narrowed.
   bool background(const Box& element, uint64_t texture, double narrow) {
+    if (!scene_) behind_drawn_[texture].push_back(element);
     if (element.covers(1)) return !element.covers(narrow);
-    pieces_drawn_[texture].add(element);
+    pieces_drawn_[texture].push_back(element);
     const auto pieces = pieces_.find(texture);
-    return pieces != pieces_.end() && pieces->second.covers(1) &&
-           !pieces->second.covers(narrow);
+    if (pieces == pieces_.end()) return false;
+    for (const Box& g : pieces->second)
+      if (g.touches(element)) return g.covers(1) && !g.covers(narrow);
+    return false;
   }
 
   // -1: by the left edge, 1: by the right one, 0: in the middle.
   int side(const Box& element) {
     drawn_.push_back(element);
+    if (element.right <= -1) return -1;  // out of view, where it must stay
+    if (element.left >= 1) return 1;
+    if (menu_) return 0;
     for (const Box& g : groups_)
       if (g.touches(element)) return g.right < 0 ? -1 : g.left > 0 ? 1 : 0;
     return 0;
   }
 
   void next_picture() {
-    groups_.clear();
-    for (Box b : drawn_) {
-      for (size_t i = 0; i < groups_.size();) {  // b may join several groups
-        if (!groups_[i].touches(b)) {
-          ++i;
-          continue;
-        }
-        b.add(groups_[i]);
-        groups_[i] = groups_.back(), groups_.pop_back();
-        i = 0;
-      }
-      groups_.push_back(b);
-    }
+    groups_ = grouped(drawn_);
     drawn_.clear();
-    pieces_.swap(pieces_drawn_);
+    pieces_.clear();
+    for (const auto& [texture, boxes] : pieces_drawn_)
+      pieces_[texture] = grouped(boxes);
     pieces_drawn_.clear();
+    menu_ = false;
+    for (const auto& [texture, boxes] : behind_drawn_)
+      for (const Box& g : grouped(boxes))
+        menu_ |= texture && g.covers(1) && g.bottom < -0.9 && g.top > 0.9;
+    behind_drawn_.clear();
+    scene_ = false;
   }
 
  private:
   static constexpr double kGap = 0.02;  // letters of a line are this close
+
+  // Those that touch, together.
+  static std::vector<Box> grouped(const std::vector<Box>& boxes) {
+    std::vector<Box> groups;
+    for (Box b : boxes) {
+      for (size_t i = 0; i < groups.size();) {  // b may join several groups
+        if (!groups[i].touches(b)) {
+          ++i;
+          continue;
+        }
+        b.add(groups[i]);
+        groups[i] = groups.back(), groups.pop_back();
+        i = 0;
+      }
+      groups.push_back(b);
+    }
+    return groups;
+  }
+
+  using Pieces = std::unordered_map<uint64_t, std::vector<Box>>;
   std::vector<Box> drawn_, groups_;
-  std::unordered_map<uint64_t, Box> pieces_drawn_, pieces_;
+  Pieces pieces_drawn_, pieces_, behind_drawn_;
+  bool scene_ = false;  // a 3D view was drawn in this picture
+  bool menu_ = false;   // the picture began with a 2D background: a menu, whose
+                        // columns stay together
 };
 
 // Per game: backgrounds that are 3D models, known by their texture (BP image0)
@@ -87,4 +115,10 @@ inline bool flat_scenery(const uint8_t* game_id, uint32_t image0,
     if (image0 == s.image0 && vertices == s.vertices)
       return !std::memcmp(game_id, s.game, 3);
   return false;
+}
+
+// Per game: 2D labels that point at something in the 3D view, and so stay with
+// it instead of going to an edge. They are drawn right after it.
+inline bool world_label(const uint8_t* game_id, uint32_t image0) {
+  return !std::memcmp(game_id, "GM4", 3) && image0 == 0x20FC3F;  // P1 to P4
 }
