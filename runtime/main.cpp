@@ -17,6 +17,7 @@
 #include "control.hpp"
 #include "dol.hpp"
 #include "embed.hpp"
+#include "game_patches.hpp"
 #include "interp.hpp"
 #include "ppc_runtime.h"
 #include "ppc_sem.h"
@@ -460,6 +461,7 @@ int usage() {
                "runtime/control.hpp)\n"
                "              [--render [--speed N] [--scale N] [--window WxH] "
                "[--fullscreen] [--stretch] [--widescreen] "
+               "[--original-aspect] "
                "[--original-camera] [--mute] "
                "[--frame-times FILE] "
                "[--glyphs auto|playstation|original]]\n"
@@ -559,6 +561,8 @@ int main(int argc, char** argv) {
       render.settings.keep_aspect = false;
     else if (!std::strcmp(argv[i], "--widescreen"))
       render.settings.widescreen = true;
+    else if (!std::strcmp(argv[i], "--original-aspect"))
+      render.settings.widescreen = false;
     else if (!std::strcmp(argv[i], "--original-camera"))
       render.settings.modern_camera = false;
     else if (!std::strcmp(argv[i], "--mute"))
@@ -769,6 +773,8 @@ int main(int argc, char** argv) {
     Banner banner;
     if (read_banner(g_run.hw->dvd(), &banner)) render.title = banner.title;
     render.wii = g_run.hw->dvd().disc().is_wii();
+    render.wide =
+        render.wii || render.settings.widescreen.value_or(plays_wide(ram));
     renderer = start_renderer(ram, render, argc, argv);
 #ifdef PPC_MENU
     if (!banner.rgba.empty() && !launcher_surface())

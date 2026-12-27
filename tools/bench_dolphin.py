@@ -262,6 +262,7 @@ class Ours(Side):
             [
                 *([engine, *player(game)[1:]] if engine else player(game)),
                 "--render",
+                "--original-aspect",  # as Dolphin shows it
                 "--mute",
                 "--frame-times",
                 self.log,

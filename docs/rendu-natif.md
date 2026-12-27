@@ -83,7 +83,10 @@ Premier écran correct : avertissement santé et sécurité.
 ## Écran large et caméra (2026-12-27)
 Deux options du moteur, dans `settings.ini` ou en ligne de commande. Le bouton dans Mako reste à faire (discussion du lanceur).
 
-- **`widescreen=1`, `--widescreen`** (désactivé par défaut) : un jeu GameCube remplit un écran 16:9. Règle générale, dans `widen()` de `render.cpp` :
+- **`widescreen=auto`** (par défaut) : un jeu GameCube s'ouvre en 16:9 s'il est dans la liste des jeux vérifiés, `plays_wide()` de `game_patches.hpp` ; sinon en 4:3. Y entrer demande : les bords
+  en mouvement, les menus, l'écran partagé s'il y en a un, et la vitesse. Dans la liste : Wind Waker. `1` ou `--widescreen` force le 16:9, `0` ou `--original-aspect` le 4:3 (utilisé par
+  `bench_dolphin.py` et `compare_images.py`, Dolphin étant en 4:3).
+- **L'élargissement** : un jeu GameCube remplit un écran 16:9. Règle générale, dans `widen()` de `render.cpp` :
   - la projection de chaque dessin 3D est resserrée, donc la scène montre plus de décor sur les côtés ;
   - la 2D garde ses proportions ; `screen_sides.hpp` regroupe les éléments qui se touchent : un groupe entièrement à gauche va au bord gauche, à droite au bord droit, sinon il
     reste au centre (dialogues, menus) ;

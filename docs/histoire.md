@@ -113,6 +113,7 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **Du 4:3 au 16:9** (27 déc.) : « ça fait assez daté », dit l'utilisateur devant Wind Waker. Premier essai : tout est étiré, Aurora ignorait nos deux registres sur sept. Deuxième : un
   vrai 16:9, mais les cœurs flottent au milieu. Troisième : chaque élément rejoint son bord. Et la caméra, inversée depuis 2003, tourne enfin dans le sens du stick.
   Quatrième, après sa partie : le cochon et les arbustes surgissent sur les côtés, le jeu ne dessinait pas ce qu'il croyait hors de l'écran ; une seule constante à changer.
+  Il rejoue, tout tient : Wind Waker ouvre la liste des jeux vérifiés, ceux qui démarrent en 16:9 d'office.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

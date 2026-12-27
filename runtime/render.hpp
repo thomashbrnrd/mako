@@ -13,6 +13,7 @@
 struct RenderOptions {
   Settings settings;  // resolution, fullscreen, glyphs
   std::string title;  // window title, the game ID when empty
+  bool wide = false;  // the picture is 16:9
   bool wii = false;   // more memory, and a 16:9 screen as its games are told
   const char* frame_times = nullptr;  // file: the milliseconds since the
                                       // previous frame, one line per frame

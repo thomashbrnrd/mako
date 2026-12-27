@@ -71,7 +71,7 @@ class AuroraSink final : public GxSink {
   AuroraSink(uint8_t* ram, const RenderOptions& options)
       : ram_(ram),
         wii_(options.wii),
-        widen_(options.settings.widescreen && !options.wii),
+        widen_(options.wide && !options.wii),
         modern_camera_(options.settings.modern_camera),
         glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
     if (options.frame_times &&
@@ -936,8 +936,8 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.vsync = true;
   config.windowWidth = options.width ? options.width : 1280;
   config.windowHeight = options.height ? options.height
-                        : options.wii || options.settings.widescreen ? 720
-                                                                     : 960;
+                        : options.wide ? 720
+                                       : 960;
   config.startFullscreen = options.settings.fullscreen;
   SDL_Point there;  // a point of the screen to open on, given by the launcher
   if (const char* screen = std::getenv("PPC_SCREEN");
@@ -972,7 +972,7 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   aurora_begin_frame();
   auto sink = std::make_unique<AuroraSink>(ram, options);
   g_sink = sink.get();
-  if (options.wii || options.settings.widescreen) {
+  if (options.wide) {
     sink->screen_aspect = 16.0 / 9;
     VILockAspectRatio(16, 9);
   }
