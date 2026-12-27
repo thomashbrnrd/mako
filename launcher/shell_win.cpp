@@ -392,36 +392,11 @@ void shell::freeze(int64_t process, bool frozen) {
   CloseHandle(handle);
 }
 
-// Only one of its windows: a second request would make Dolphin stop a game that is still putting its things away.
 void shell::ask_to_quit(int64_t process) {
   if (const HWND w = window_of(process)) PostMessageW(w, WM_CLOSE, 0, 0);
 }
 
-// Dolphin comes as a folder that people put anywhere: the newest one in the usual places.
-std::string shell::dolphin() {
-  fs::path best;
-  fs::file_time_type newest;
-  std::error_code error;
-  const auto look_in = [&](const auto& self, const fs::path& place, int depth) -> void {
-    const fs::path exe = place / "Dolphin.exe";
-    if (const auto time = fs::last_write_time(exe, error); !error && (best.empty() || time > newest)) best = exe, newest = time;
-    if (depth)
-      for (fs::directory_iterator it(place, fs::directory_options::skip_permission_denied, error), end; !error && it != end;
-           it.increment(error))
-        if (std::error_code no; it->is_directory(no)) self(self, it->path(), depth - 1);
-  };
-  for (const fs::path& root : {folder(FOLDERID_ProgramFiles), folder(FOLDERID_LocalAppData) / "Programs", folder(FOLDERID_Downloads),
-                               folder(FOLDERID_Desktop), folder(FOLDERID_Documents), folder(FOLDERID_Profile), fs::path("C:\\")})
-    for (fs::directory_iterator it(root, fs::directory_options::skip_permission_denied, error), end; !error && it != end;
-         it.increment(error)) {
-      std::string name = it->path().filename().string();
-      std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-      if (std::error_code no; name.find("dolphin") != std::string::npos && it->is_directory(no)) look_in(look_in, it->path(), 2);
-    }
-  return best.string();
-}
-
-std::string shell::dolphin_archive() { return "-x64.7z"; }
+std::string shell::tar() { return (folder(FOLDERID_System) / "tar.exe").string(); }
 
 static DWORD wait_for(HANDLE process) {
   DWORD code = 1;
@@ -429,30 +404,6 @@ static DWORD wait_for(HANDLE process) {
   GetExitCodeProcess(process, &code);
   CloseHandle(process);
   return code;
-}
-
-// Dolphin needs Microsoft's C++ libraries, at least as new as the compiler that made it, which the program names.
-static bool has_libraries(const fs::path& exe) {
-  const std::string start = read_file(exe).substr(0, 4096);
-  const size_t header = start.size() < 64 ? start.size() : *reinterpret_cast<const uint32_t*>(&start[60]);
-  if (header + 28 > start.size()) return false;
-  DWORD minor = 0, size = sizeof minor;
-  RegGetValueW(HKEY_LOCAL_MACHINE, L"Software\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\X64", L"Minor", RRF_RT_REG_DWORD, nullptr,
-               &minor, &size);
-  return minor >= uint8_t(start[header + 27]);
-}
-
-static bool add_libraries(const fs::path& work) {
-  const fs::path setup = work / "vc_redist.x64.exe";
-  if (!(std::ofstream(setup, std::ios::binary) << fetch("https://aka.ms/vc14/vc_redist.x64.exe"))) return false;
-  SHELLEXECUTEINFOW how = {sizeof how};
-  how.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
-  how.lpVerb = L"runas";  // Windows asks the player
-  how.lpFile = setup.c_str();
-  how.lpParameters = L"/install /passive /norestart";
-  if (!ShellExecuteExW(&how) || !how.hProcess) return false;
-  const DWORD code = wait_for(how.hProcess);
-  return code == ERROR_SUCCESS || code == ERROR_SUCCESS_REBOOT_REQUIRED || code == ERROR_PRODUCT_VERSION;  // the last: has newer ones
 }
 
 // An antivirus holds new files for a moment.
@@ -467,7 +418,7 @@ static bool move_to(const fs::path& from, const fs::path& to) {
 }
 
 static bool extract(const fs::path& archive, const fs::path& to) {
-  const fs::path tar = folder(FOLDERID_System) / "tar.exe";
+  const fs::path tar = shell::tar();
   std::error_code error;
   fs::remove_all(to, error);
   fs::create_directories(to, error);
@@ -477,15 +428,6 @@ static bool extract(const fs::path& archive, const fs::path& to) {
   if (!CreateProcessW(tar.c_str(), words.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &how, &made)) return false;
   CloseHandle(made.hThread);
   return wait_for(made.hProcess) == 0;
-}
-
-bool shell::place_dolphin(const fs::path& archive) {
-  const fs::path apps = folder(FOLDERID_LocalAppData) / "Programs", part = apps / "Mako.part", dolphin = part / "Dolphin-x64";
-  const bool ok =
-      extract(archive, part) && (has_libraries(dolphin / "Dolphin.exe") || add_libraries(part)) && move_to(dolphin, apps / "Dolphin-x64");
-  std::error_code error;
-  fs::remove_all(part, error);
-  return ok;
 }
 
 std::string shell::update_archive() { return "Mako-Windows.zip"; }
@@ -514,43 +456,13 @@ bool shell::place_update(const fs::path& archive) {
   return ok;
 }
 
-// In the order Dolphin itself follows.
-fs::path shell::dolphin_data(const std::string& dolphin) {
-  const wchar_t* key = L"Software\\Dolphin Emulator";
-  const fs::path beside = fs::path(dolphin).parent_path();
-  DWORD local = 0, size = sizeof local;
-  RegGetValueW(HKEY_CURRENT_USER, key, L"LocalUserConfig", RRF_RT_ANY, nullptr, &local, &size);
-  if (local || fs::exists(beside / "portable.txt")) return beside / "User";
+fs::path shell::dolphin_data() {
   wchar_t chosen[1024];
-  size = sizeof chosen;
-  if (!RegGetValueW(HKEY_CURRENT_USER, key, L"UserConfigPath", RRF_RT_REG_SZ, nullptr, chosen, &size)) return chosen;
+  DWORD size = sizeof chosen;
+  if (!RegGetValueW(HKEY_CURRENT_USER, L"Software\\Dolphin Emulator", L"UserConfigPath", RRF_RT_REG_SZ, nullptr, chosen, &size))
+    return chosen;
   const fs::path old = folder(FOLDERID_Documents) / "Dolphin Emulator";
   return fs::exists(old) ? old : folder(FOLDERID_RoamingAppData) / "Dolphin Emulator";
-}
-
-// A junction: unlike a symbolic link, it asks for no special right.
-void shell::link_folder(const fs::path& target, const fs::path& link) {
-  std::error_code error;
-  if (fs::exists(link, error) || !fs::create_directory(link, error)) return;
-  const std::wstring shown = fs::absolute(target).make_preferred().wstring(), real = L"\\??\\" + shown;
-  struct {
-    DWORD tag = IO_REPARSE_TAG_MOUNT_POINT;
-    WORD size = 0, reserved = 0, real_at = 0, real_size = 0, shown_at = 0, shown_size = 0;
-    wchar_t names[4096];
-  } data;
-  if (real.size() + shown.size() + 2 > std::size(data.names)) return;
-  data.real_size = WORD(real.size() * 2);
-  data.shown_at = data.real_size + 2;
-  data.shown_size = WORD(shown.size() * 2);
-  data.size = 8 + data.shown_at + data.shown_size + 2;
-  std::copy_n(real.c_str(), real.size() + 1, data.names);
-  std::copy_n(shown.c_str(), shown.size() + 1, data.names + real.size() + 1);
-  const HANDLE handle = CreateFileW(link.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
-                                    FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-  DWORD written = 0;
-  const bool made = DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, &data, 8 + data.size, nullptr, 0, &written, nullptr);
-  CloseHandle(handle);
-  if (!made) fs::remove(link, error);
 }
 
 std::vector<shell::Box> shell::writing(const fs::path&, Box) { return {}; }

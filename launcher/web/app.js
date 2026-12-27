@@ -3,7 +3,6 @@ import { createSound } from './sound.js';
 
 const $ = selector => document.querySelector(selector);
 const app = window.webkit?.messageHandlers?.mako ?? window.chrome?.webview; // macOS, Windows
-const mac = navigator.platform.startsWith('Mac');
 const host = (...words) => (app ? app.postMessage(words.join(' ')) : demo(...words));
 
 const columns = 4,
@@ -67,12 +66,8 @@ function picture(game) {
   if (game.logo) box.append(element('img', { className: 'logo', src: `art/${game.id}-logo.png`, alt: '' }));
   else if (game.banner) box.append(element('img', { className: 'banner', src: game.banner, alt: '' }));
   else box.append(element('div', { className: 'name', textContent: game.title }));
-  if (game.native) {
-    const engine = element('span', { className: 'engine', textContent: 'Native' });
-    engine.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#bolt"/></svg>');
-    box.append(engine);
-  }
   if (game.id in state.installs) box.append(meter(game));
+  else if (!game.native) box.insertAdjacentHTML('beforeend', '<svg class="to-install" aria-hidden="true"><use href="#update"/></svg>');
   return box;
 }
 
@@ -285,15 +280,17 @@ function open(game) {
 function drawGame(game) {
   state.open = game.id;
   const view = picture(game);
-  for (const made of view.querySelectorAll('progress, .engine')) made.remove();
+  for (const made of view.querySelectorAll('progress, .to-install')) made.remove();
   show('#game', view, barOf(game));
 }
 
 function barOf(game) {
-  return bar(choice('Menu', closeGame), picture(game).querySelector('.engine') ?? '', mainButton(game));
+  return bar(choice('Menu', closeGame), mainButton(game));
 }
 
-// ---- Installing a game: Mako prepares it for this computer, and it runs without Dolphin.
+// ---- Installing a game: Mako prepares it for this computer.
+
+const unreadable = 'Mako cannot read this file. A copy of the disc in .iso or .rvz, without encryption, will work.';
 
 /// Install, then Start. The progress goes round it, and pressed again meanwhile, it stops.
 function mainButton(game) {
@@ -304,7 +301,8 @@ function mainButton(game) {
     made.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><rect/><rect pathLength="100"/></svg>');
     return made;
   }
-  return game.installable ? choice('Install', () => host('install-game', game.id), true) : choice('Start', () => launch(game), true);
+  if (game.native) return choice('Start', () => launch(game), true);
+  return choice('Install', () => (game.readable ? host('install-game', game.id) : problem(unreadable)), true);
 }
 
 function showInstalls(installs) {
@@ -345,21 +343,6 @@ function askForSave({ id, ...dates }) {
   ask('Which save do you want to play?', 'The other one is kept aside.', save('mako'), save('dolphin'));
 }
 
-function askForDolphin(id) {
-  ask(
-    'This game needs Dolphin, a free app',
-    'Mako can install it for you, from its official site.',
-    choice('Not Now', () => hide('#problem')),
-    ...(mac ? [] : [choice('I Have It', () => host('find-dolphin'))]),
-    choice('Install', () => install(id), true),
-  );
-}
-
-function install(id) {
-  showProgress('Installing Dolphin…').dataset.game = id;
-  host('install-dolphin');
-}
-
 function showProgress(title) {
   const cancel = () => {
     host('cancel-install');
@@ -383,20 +366,9 @@ function askForUpdate() {
   );
 }
 
-function showInstall({ installing, installed }) {
+function showInstall({ installing }) {
   const text = $('#installing'); // gone: the player does something else meanwhile
   if (installing !== undefined && text) text.textContent = installing < 100 ? `${installing}%` : 'Almost ready…';
-  if (installed && text) {
-    hide('#problem');
-    host('play', text.dataset.game);
-  }
-  if (installed === false)
-    ask(
-      'Dolphin could not be installed',
-      'Check your internet connection, or get it from its site.',
-      choice('Open Its Site', () => host('get-dolphin')),
-      choice('OK', () => hide('#problem'), true),
-    );
 }
 
 async function closeGame() {
@@ -609,11 +581,12 @@ function receive(news) {
       choice('OK', () => hide('#problem'), true),
     );
   if (news.problem) problem(news.problem);
-  if (news.needsDolphin) askForDolphin(news.needsDolphin);
   showInstall(news);
   if (news.installs) showInstalls(news.installs);
   if (news.notInstalled)
-    problem(`${state.games.find(game => game.id === news.notInstalled)?.title} could not be installed. You can still play it.`);
+    problem(
+      `${state.games.find(game => game.id === news.notInstalled)?.title} could not be installed.${news.offline ? ' Check your internet connection.' : ''}`,
+    );
   if (news.twoSaves) askForSave(news.twoSaves);
 }
 
@@ -754,7 +727,7 @@ function demo(word, id) {
         file: title,
         wii: false,
         native: i % 3 === 0,
-        installable: i % 3 === 1,
+        readable: true,
         banner: '',
         cover: null,
         logo: false,
@@ -768,7 +741,7 @@ function demo(word, id) {
   const installed = (native, percent) => {
     Object.assign(
       state.games.find(game => game.id === id),
-      { native, installable: !native },
+      { native },
     );
     receive({ installs: percent === undefined ? {} : { [id]: percent } });
   };

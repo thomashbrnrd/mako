@@ -1,4 +1,4 @@
-# Mako for macOS and Windows: built at each push that touches it, and tried on Windows with a real Dolphin.
+# Mako for macOS and Windows: built at each push that touches it, and tried on Windows with a disc of ours.
 # Run by hand with "publish", it also publishes the next version, found from the conventional commits (launcher/cliff.toml).
 name: Mako
 on:
@@ -88,19 +88,174 @@ jobs:
         with:
           name: Mako-${{ matrix.triplet }}
           path: build/launcher/Mako-*.*
-      - name: Try
-        if: runner.os == 'Windows'
-        timeout-minutes: 4
+
+  installer:  # what Mako downloads to install games: our compiler, the recompiler and the engine
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, llvm: installer-llvm }
+          - { os: windows-2025, llvm: llvm-windows-2025 }  # the one of compiler.yml
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: 15.0
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v5  # LLVM takes 40 minutes
+        id: llvm
+        with: &llvm
+          path: |
+            llvm
+            llvm-build
+          key: ${{ matrix.llvm }}-${{ hashFiles('compiler/get_llvm.sh', 'compiler/build.sh') }}
+      - if: runner.os == 'macOS'
         run: |
+          command -v ninja || brew install ninja
+          git clone -q --depth 1 https://github.com/microsoft/vcpkg vcpkg && vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          printf '%s\n' VCPKG_ROOT=$PWD/vcpkg >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        run: |  # Visual Studio's own clang: its libraries refuse the older one installed beside it
+          llvm=$(cygpath -m "$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -find 'VC\Tools\Llvm\x64\bin')")
+          printf '%s\n' "CC=$llvm/clang.exe" "CXX=$llvm/clang++.exe" LDFLAGS=-fuse-ld=lld "VCPKG_ROOT=$(cygpath -m "$VCPKG_INSTALLATION_ROOT")" >> "$GITHUB_ENV"
+          cygpath -u "$llvm" >> "$GITHUB_PATH"
+      - run: |
+          [ -d llvm ] || compiler/get_llvm.sh llvm
+          [ "$RUNNER_OS" != Windows ] || export CC=${CC/clang.exe/clang-cl.exe} CXX=${CXX/clang++.exe/clang-cl.exe} LDFLAGS=
+          compiler/build.sh llvm llvm-build
+      - if: steps.llvm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with: *llvm
+      - env:
+          DEVELOPER_DIR: ${{ runner.os == 'macOS' && '/Applications/Xcode_26.3.app' || '' }}  # the default one lacks std::jthread, which Aurora needs
+        run: |
+          tools/get_aurora.sh aurora
+          here=$(cygpath -m "$PWD" 2>/dev/null || pwd)
+          AURORA_DIR=$here/aurora launcher/installer.sh llvm-build/bin/mako-cc${{ runner.os == 'Windows' && '.exe' || '' }} build Installer
+          ls -lh Installer Installer/Licenses && cat Installer/version
+      - name: Check that it needs nothing but macOS 15
+        if: runner.os == 'macOS'
+        run: |
+          for file in ppcrecomp mako-cc game.dylib; do
+            otool -L "Installer/$file" && vtool -show-build "Installer/$file" | grep minos
+            if otool -L "Installer/$file" | tail -n +2 | grep -vE '^\s(/usr/lib/|/System/|@rpath/game)'; then exit 1; fi
+            vtool -show-build "Installer/$file" | grep -q 'minos 15.0'
+          done
+      - name: Install our demo disc with it
+        if: runner.os == 'macOS'
+        run: |
+          python3 tests/demo_disc.py demo && Installer/ppcrecomp emit demo/demo.iso demo/gen
+          Installer/mako-cc Installer/mako-cc-files demo/gen demo/game.dylib && ls -l demo/game.dylib
+      - run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            tar -C Installer -cJf Mako-Installer-Mac.tar.xz .
+          else  # a kind that the tar of every Windows opens
+            (cd Installer && 7z a -bso0 ../Mako-Installer-Windows.zip .)
+          fi
+          ls -lh Mako-Installer-*
+      - uses: actions/upload-artifact@v5
+        with:
+          name: installer-${{ runner.os }}
+          path: Mako-Installer-*
+
+  try:  # as a new player on Windows would
+    needs: [build, installer]
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          merge-multiple: true
+          path: files
+      - timeout-minutes: 8
+        run: |
+          7z x -bso0 files/Mako-*[0-9a-f].zip && python tests/demo_disc.py demo
           curl -sfL https://files.pythonhosted.org/packages/source/v/vgamepad/vgamepad-0.2.0.tar.gz | tar xz
           MSYS_NO_PATHCONV=1 msiexec.exe /i 'vgamepad-0.2.0\vgamepad\win\vigem\install\x64\ViGEmBusSetup_x64.msi' /quiet /norestart
-          export PYTHONPATH="$(cygpath -w "$PWD/vgamepad-0.2.0")"
-          node launcher/windows/try.mjs "$(cygpath -w "$PWD/build/launcher/Mako")" "$(cygpath -w "$PWD/pictures")"
+          export PYTHONPATH="$(cygpath -w "$PWD/vgamepad-0.2.0")" PPC_ALLOW_CPU_ADAPTER=1  # GitHub has no graphics card
+          export MAKO_INSTALLER="file:///$(cygpath -m "$PWD/files/Mako-Installer-Windows.zip")"
+          node launcher/windows/try.mjs "$(cygpath -w "$PWD/Mako")" "$(cygpath -w "$PWD/pictures")" "$(cygpath -w "$PWD/demo/demo.iso")"
       - uses: actions/upload-artifact@v5
-        if: always() && runner.os == 'Windows'
+        if: always()
         with:
           name: pictures
           path: pictures
+
+  publish:
+        description: Publish the next version
+        type: boolean
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: next
+        run: |
+          cliff() { npx --yes git-cliff@2 --config launcher/cliff.toml --include-path 'launcher/**' "$@"; }
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
+          next=$(cliff --unreleased --bumped-version)  # without it, a tag on a commit that leaves the launcher as it was is not seen
+          if [ "${{ inputs.publish }}" = true ]; then
+            [ "$next" != "$last" ] || { echo "::error::Nothing to publish since $last"; exit 1; }
+            echo "version=${next#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${next#v}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+          cliff --unreleased --tag "$next" | tee notes.md
+          printf '\n**[How to install, on a Mac or on Windows](https://thomashbrnrd.github.io/mako/install.html)**\n' >> notes.md
+      - uses: actions/upload-artifact@v5
+        with:
+          name: notes
+          path: notes.md
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, triplet: arm64-osx, cache: ~/.cache/vcpkg/archives }
+          - { os: windows-2025, triplet: x64-windows-static, cache: ~/AppData/Local/vcpkg/archives }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      MAKO_VERSION: ${{ needs.version.outputs.version }}
+      VCPKG_DEFAULT_TRIPLET: ${{ matrix.triplet }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.cache }}
+          key: vcpkg-${{ matrix.triplet }}-${{ hashFiles('launcher/vcpkg.json', 'launcher/triplets/*') }}
+      - run: |
+          [ -n "$VCPKG_INSTALLATION_ROOT" ] || { git clone -q --depth 1 https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"; "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics; }
+          echo "VCPKG_ROOT=${VCPKG_INSTALLATION_ROOT:-$RUNNER_TEMP/vcpkg}" >> "$GITHUB_ENV"
+          command -v ninja || brew install ninja
+      - run: launcher/release.sh
+      - uses: actions/cache/save@v4 # even after a failure: the libraries take the longest
+        if: always()
+        with:
+          path: ${{ matrix.cache }}
+          key: vcpkg-${{ matrix.triplet }}-${{ hashFiles('launcher/vcpkg.json', 'launcher/triplets/*') }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Mako-${{ matrix.triplet }}
+          path: build/launcher/Mako-*.*
 
   installer:  # what Mako downloads to install games: our compiler, the recompiler and the engine
     runs-on: macos-15
@@ -148,7 +303,7 @@ jobs:
 
   publish:
     if: inputs.publish
-    needs: [version, build, installer]
+    needs: [version, build, installer, try]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -158,9 +313,9 @@ jobs:
         with:
           merge-multiple: true
       - run: |  # the same names each time, for the links of docs/install.md
-          mv Mako-*.dmg Mako-Mac.dmg
-          mv Mako-*.zip Mako-Windows.zip
-          gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip Mako-Installer-Mac.tar.xz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+          mv Mako-[0-9]*.dmg Mako-Mac.dmg
+          mv Mako-[0-9]*.zip Mako-Windows.zip
+          gh release create "v$VERSION" Mako-Mac.dmg Mako-Windows.zip Mako-Installer-Mac.tar.xz Mako-Installer-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"  # for docs/changelog.html
         env:
           GH_TOKEN: ${{ github.token }}

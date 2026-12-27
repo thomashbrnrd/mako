@@ -11,7 +11,7 @@ struct DiscInfo {
   std::string title;   // from the banner; empty when it cannot be read (enciphered Wii image)
   std::string header;  // the title in the disc's header, often in capitals
   bool wii = false;
-  bool native_readable = false;  // false: only Dolphin opens this image
+  bool native_readable = false;  // false: enciphered, or a kind of file that our games do not open
   std::vector<uint32_t> banner;  // 96 x 32, RGBA; GameCube only: Wii banners are animated scenes, not read yet
 };
 

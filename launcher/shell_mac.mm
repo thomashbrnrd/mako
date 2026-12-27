@@ -335,17 +335,7 @@ void shell::freeze(int64_t process, bool frozen) { kill(pid_t(process), frozen ?
 
 void shell::ask_to_quit(int64_t process) { kill(pid_t(process), SIGTERM); }
 
-void shell::link_folder(const std::filesystem::path& target, const std::filesystem::path& link) {
-  std::error_code error;
-  std::filesystem::create_directory_symlink(target, link, error);
-}
-
-std::string shell::dolphin() {
-  NSURL* app = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:@"org.dolphin-emu.dolphin"];
-  return app ? [app URLByAppendingPathComponent:@"Contents/MacOS/Dolphin"].path.UTF8String : "";
-}
-
-std::string shell::dolphin_archive() { return "-universal.dmg"; }
+std::string shell::tar() { return "/usr/bin/tar"; }
 
 static bool run(NSString* tool, NSArray<NSString*>* words) {
   NSTask* task = [NSTask new];
@@ -372,22 +362,6 @@ static bool copy_app(const std::filesystem::path& archive, NSString* name, NSArr
   return ok;
 }
 
-bool shell::place_dolphin(const std::filesystem::path& archive) {
-  @autoreleasepool {
-    NSFileManager* files = NSFileManager.defaultManager;
-    NSString* apps = [files isWritableFileAtPath:@"/Applications"] ? @"/Applications"
-                                                                   : [NSHomeDirectory() stringByAppendingPathComponent:@"Applications"];
-    [files createDirectoryAtPath:apps withIntermediateDirectories:YES attributes:nil error:nil];
-    NSString* part = [apps stringByAppendingPathComponent:@".Dolphin.part"];
-    NSString* app = [apps stringByAppendingPathComponent:@"Dolphin.app"];
-    // signed by the Dolphin project itself
-    NSString* theirs = @"-R=anchor apple generic and certificate leaf[subject.OU] = \"97835T4369\"";
-    if (!copy_app(archive, @"Dolphin.app", @[ theirs ], part) || ![files moveItemAtPath:part toPath:app error:nil]) return false;
-    LSRegisterURL((__bridge CFURLRef)[NSURL fileURLWithPath:app], true);
-    return true;
-  }
-}
-
 std::string shell::update_archive() { return "Mako-Mac.dmg"; }
 
 bool shell::place_update(const std::filesystem::path& archive) {
@@ -403,7 +377,7 @@ bool shell::place_update(const std::filesystem::path& archive) {
   }
 }
 
-std::filesystem::path shell::dolphin_data(const std::string&) {
+std::filesystem::path shell::dolphin_data() {
   return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/Dolphin"].UTF8String;
 }
 

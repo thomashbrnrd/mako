@@ -168,8 +168,14 @@ static fs::path native_game(const std::string& id) {
   return native / (fs::exists(native / "game.dylib") ? "game.dylib" : "game");
 }
 
-// What installs games, and the engine that plays them all: made by installer.sh, downloaded for the first game installed.
-static fs::path installer(const char* file) { return data / "Installer" / file; }
+// What installs games, and the engine that plays them all: made by installer.sh, downloaded for the first game installed. On a Mac the
+// engine is a library, loaded here; on Windows, a program.
+#ifdef _WIN32
+static const std::string kInstaller = "Mako-Installer-Windows.zip", kEngine = "game.exe", kLibrary = ".dll", kProgram = ".exe";
+#else
+static const std::string kInstaller = "Mako-Installer-Mac.tar.xz", kEngine = "game.dylib", kLibrary = ".dylib", kProgram;
+#endif
+static fs::path installer(const std::string& file) { return data / "Installer" / file; }
 
 // Downloaded by this version of Mako. Made by hand, to try them, they are kept.
 static bool installer_is_current() {
@@ -181,7 +187,7 @@ static bool installer_is_current() {
 static fs::path installed_game(const std::string& id) {
   std::string version = read_file(installer("version"));
   while (!version.empty() && std::isspace(uint8_t(version.back()))) version.pop_back();
-  return data / "Installed" / (id + "-" + version + ".dylib");
+  return data / "Installed" / (id + "-" + version + kLibrary);
 }
 
 static bool is_installed(const std::string& id, const Game& game) { return game.native_readable && fs::exists(installed_game(id)); }
@@ -192,21 +198,8 @@ static bool is_built(const std::string& id, const Game& game) {
 
 static bool is_native(const std::string& id, const Game& game) { return is_built(id, game) || is_installed(id, game); }
 
-static std::vector<std::string> not_installed;  // it failed: Dolphin runs them, until Mako is opened again
-
-static bool can_install(const std::string& id, const Game& game) {
-  return !is_native(id, game) && std::ranges::find(not_installed, id) == not_installed.end() && game.native_readable &&
-         std::string_view(INSTALLABLE).find(id) != std::string_view::npos;
-}
-
-// The one the player showed, or the one the system finds.
-static std::string dolphin() {
-  const auto chosen = settings.find("dolphin");
-  return chosen != settings.end() && fs::exists(chosen->second) ? chosen->second : shell::dolphin();
-}
-
 static Saves saves() {
-  return {shell::dolphin_data(dolphin()), data.parent_path().parent_path() / "ppcrecomp", data / "Old Saves", data / "Same Saves"};
+  return {shell::dolphin_data(), data.parent_path().parent_path() / "ppcrecomp", data / "Old Saves", data / "Same Saves"};
 }
 
 static void send_games() {
@@ -215,7 +208,7 @@ static void send_games() {
     const std::string part = part_of_cover(id);
     list += "{id:" + json(id) + ",title:" + json(game.info.title) + ",header:" + json(game.info.header) +
             ",file:" + json(game.disc.stem().string()) + ",wii:" + (game.info.wii ? "true" : "false") +
-            ",native:" + (is_native(id, game) ? "true" : "false") + ",installable:" + (can_install(id, game) ? "true" : "false") +
+            ",native:" + (is_native(id, game) ? "true" : "false") + ",readable:" + (game.native_readable ? "true" : "false") +
             ",banner:" + json(base64(game.info.banner)) + ",cover:" + (part.empty() ? "null" : part) +
             ",logo:" + (fs::exists(art(id + "-logo.png")) ? "true" : "false") + "},";
   }
@@ -277,26 +270,6 @@ static bool install(const std::string& address, const fs::path& file, const std:
   return placed;
 }
 
-// The official Dolphin, from its own site: the address its own updater reads names the latest version.
-static void install_dolphin(const std::atomic<bool>& wanted) {
-  static const std::string site = "https://dl.dolphin-emu.org/", kind = shell::dolphin_archive();
-  const std::string latest = fetch("https://dolphin-emu.org/update/latest/beta/");
-  const size_t end = latest.find(kind + '"'), start = latest.rfind('"', end);
-  if (end == std::string::npos || start == std::string::npos) return;
-  const std::string address = latest.substr(start + 1, end - start - 1) + kind;
-  if (address.starts_with(site)) install(address, data / ("Dolphin" + kind), wanted, shell::place_dolphin);
-}
-
-static void start_install() {
-  wanted = std::make_shared<std::atomic<bool>>(true);
-  std::thread([wanted = wanted] {
-    install_dolphin(*wanted);
-    shell::on_main([wanted] {
-      if (*wanted) send(dolphin().empty() ? "installed:false" : "installed:true");
-    });
-  }).detach();
-}
-
 // ---- Mako's own updates, when the player asks for them
 
 static const std::string kReleases = "https://github.com/thomashbrnrd/mako/releases";
@@ -335,22 +308,6 @@ static void start_update() {
     });
   }).detach();
 }
-
-#ifdef _WIN32  // where Dolphin is a folder that can be anywhere
-static void find_dolphin() {
-  static const SDL_DialogFileFilter kind = {"Dolphin", "exe"};
-  SDL_ShowOpenFileDialog(
-      [](void*, const char* const* chosen, int) {
-        if (!chosen || !*chosen) return;
-        shell::on_main([file = std::string(*chosen)] {
-          settings["dolphin"] = file;
-          save_settings();
-          send("problem:'Dolphin is ready. Have fun!'");
-        });
-      },
-      nullptr, nullptr, &kind, 1, nullptr, false);
-}
-#endif
 
 // ---- Controllers, in the order of the players. The page reads them in the menu; behind a game it no longer can, so the way back
 // is watched here.
@@ -426,7 +383,7 @@ static std::vector<Player> players() {
   return list;
 }
 
-// ---- The game that runs: its native build when there is one, Dolphin otherwise.
+// ---- The game that runs
 
 static SDL_Process* process;
 static uint64_t stop_asked, freeze_at;  // 0: not asked
@@ -452,21 +409,16 @@ static int64_t game_process() { return SDL_GetNumberProperty(SDL_GetProcessPrope
 static fs::path native_data() { return data.parent_path().parent_path() / "ppcrecomp"; }
 static fs::path native_ports() { return native_data() / "input.json"; }
 
-// What the player chooses for the games, as the native ones and Dolphin say it. The first of each key is the usual one.
+// What the player chooses for the games, as they say it. The first of each key is the usual one.
 struct Choice {
-  std::string key, name, native, dolphin;
+  std::string key, name, native;
 };
 static const std::vector<Choice> choices = {
-    {"resolution", "Same as Screen", "scale=0", "InternalResolution=0"},
-    {"resolution", "4K", "scale=4.5", "InternalResolution=6"},
-    {"resolution", "Full HD", "scale=2.25", "InternalResolution=3"},
-    {"resolution", "HD", "scale=1.5", "InternalResolution=2"},
-    {"resolution", "Original", "scale=1", "InternalResolution=1"},
-    {"aspect", "Original", "keep_aspect=1", "AspectRatio=0"},
-    {"aspect", "Fill the Screen", "keep_aspect=0", "AspectRatio=3"},
-    {"icons", "Match Controller", "glyphs=auto", ""},
-    {"icons", "PlayStation", "glyphs=playstation", ""},
-    {"icons", "Original", "glyphs=original", ""},
+    {"resolution", "Same as Screen", "scale=0"},    {"resolution", "4K", "scale=4.5"},
+    {"resolution", "Full HD", "scale=2.25"},        {"resolution", "HD", "scale=1.5"},
+    {"resolution", "Original", "scale=1"},          {"aspect", "Original", "keep_aspect=1"},
+    {"aspect", "Fill the Screen", "keep_aspect=0"}, {"icons", "Match Controller", "glyphs=auto"},
+    {"icons", "PlayStation", "glyphs=playstation"}, {"icons", "Original", "glyphs=original"},
 };
 
 static std::vector<Choice> chosen() {
@@ -494,38 +446,21 @@ static void set_native_choices(const fs::path& file) {
 }
 
 static std::vector<std::string> command(const std::string& id, const Game& game) {
-  if (is_native(id, game)) {
-    set_native_players(native_ports(), players());
-    set_native_choices(native_data() / "settings.ini");
-    const fs::path kept = data / "Native" / id / "disc", disc = fs::exists(kept) ? fs::canonical(kept) : game.disc;
-    std::vector<std::string> words = {"", "--disc", disc.string(), "--render", "--fullscreen"};
-    if (is_built(id, game))
-      words[0] = fs::canonical(native_game(id)).string();
-    else
-      words[0] = installer("game.dylib").string(), words.insert(words.end(), {"--code", installed_game(id).string()});
-    return words;
-  }
-  const std::string emulator = dolphin();
-  if (emulator.empty()) return {};
-  // The player's own Dolphin, with its saves and settings, but for these, the controllers and the screen.
-  std::vector<std::string> words = {emulator, "-b"};
-  for (const auto& word : prepare_dolphin(data / "Dolphin", shell::dolphin_data(emulator), players(), shell::screen()))
-    words.push_back(word);
-  for (const char* setting : {"Dolphin.Display.Fullscreen=True", "Dolphin.Interface.ConfirmStop=False",
-                              "Dolphin.Interface.SkipNKitWarning=True", "Graphics.Settings.ShowFPS=False",
-                              "Graphics.Settings.BorderlessFullscreen=True",  // on Windows: the HOME menu can come in front
-                              "Dolphin.Analytics.PermissionAsked=True"})      // no question before a first game, and nothing sent
-    words.insert(words.end(), {"-C", setting});
-  for (const Choice& choice : chosen())
-    if (!choice.dolphin.empty()) words.insert(words.end(), {"-C", "Graphics.Settings." + choice.dolphin});
-  words.insert(words.end(), {"-e", game.disc.string()});
+  set_native_players(native_ports(), players());
+  set_native_choices(native_data() / "settings.ini");
+  const fs::path kept = data / "Native" / id / "disc", disc = fs::exists(kept) ? fs::canonical(kept) : game.disc;
+  std::vector<std::string> words = {"", "--disc", disc.string(), "--render", "--fullscreen"};
+  if (is_built(id, game))
+    words[0] = fs::canonical(native_game(id)).string();
+  else
+    words[0] = installer(kEngine).string(), words.insert(words.end(), {"--code", installed_game(id).string()});
   return words;
 }
 
-// Before and after each game, so that a save made outside Mako is there too.
+// Before and after each game, so that a save made in Dolphin is there too, and the other way round.
 static bool share_save(const std::string& id, Saves::Side keep) {
   const auto game = games.find(id);
-  return game == games.end() || !is_native(id, game->second) || saves().share(id, game->second.info.wii, keep);
+  return game == games.end() || saves().share(id, game->second.info.wii, keep);
 }
 
 static bool start_process(const std::vector<std::string>& words) {
@@ -569,13 +504,12 @@ static bool start_inside(const std::vector<std::string>& words) {
 
 static void play(const std::string& id, Saves::Side keep) {
   const auto game = games.find(id);
-  if (playing_now() || game == games.end()) return;
+  if (playing_now() || game == games.end() || !is_native(id, game->second)) return;
   const bool wii = game->second.info.wii;
   if (!share_save(id, keep))
     return send("twoSaves:{id:" + json(id) + ",dolphin:" + std::to_string(saves().date(id, wii, Saves::Side::Dolphin)) +
                 ",mako:" + std::to_string(saves().date(id, wii, Saves::Side::Ours)) + "}");
   const auto words = command(id, game->second);
-  if (words.empty()) return send("needsDolphin:" + json(id));
   shell::set_fullscreen(true);
   playing = id;
   if (!(words[0].ends_with(".dylib") ? start_inside(words) : start_process(words)))
@@ -684,6 +618,7 @@ static struct {
   uint64_t size;                                // of the code to compile
   int start, percent;                           // where the compilation starts, and how far all of it is
 } installs;
+static std::set<std::string> not_installed;  // it failed: only the player asks for it again
 
 static fs::path workshop() { return data / "Installing"; }
 
@@ -706,7 +641,14 @@ static bool run_step(decltype(installs.step) step, const std::vector<std::string
   std::vector<const char*> arguments;
   for (const auto& word : words) arguments.push_back(word.c_str());
   arguments.push_back(nullptr);
-  return installs.process = SDL_CreateProcess(arguments.data(), false);
+  const SDL_PropertiesID how = SDL_CreateProperties();
+  SDL_SetPointerProperty(how, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, arguments.data());
+#ifdef _WIN32  // no black window; how the program ended is not told either, but our own ones have none (installer.sh)
+  SDL_SetBooleanProperty(how, SDL_PROP_PROCESS_CREATE_BACKGROUND_BOOLEAN, step == installs.Unpacking);
+#endif
+  installs.process = SDL_CreateProcessWithProperties(how);
+  SDL_DestroyProperties(how);
+  return installs.process;
 }
 
 static void drop_install() {
@@ -739,14 +681,15 @@ static void end_install(bool done) {
     fs::create_directories(data / "Installed", error);
     for (const auto& entry : fs::directory_iterator(data / "Installed", error))  // for an older engine
       if (entry.path().filename().string().starts_with(id + "-")) fs::remove(entry, error);
-    fs::rename(workshop() / "game.dylib", installed_game(id), error);
+    fs::rename(workshop() / ("game" + kLibrary), installed_game(id), error);
     done = !error;
   }
   if (!done && plays_already(id)) return cancel_install(id);  // with the engine it has: another time
-  if (!done) not_installed.push_back(id);
+  const bool offline = installs.step == installs.Downloading;
+  if (!done) not_installed.insert(id);
   cancel_install(id);
   send_games();
-  if (!done) send("notInstalled:" + json(id));
+  if (!done) send("notInstalled:" + json(id) + ",offline:" + (offline ? "true" : "false"));
 }
 
 // The compiler starts with the longest files, and a file is there once compiled.
@@ -754,18 +697,20 @@ static int compiled() {
   uint64_t done = 0;
   std::error_code error;
   for (const auto& entry : fs::directory_iterator(workshop() / "code", error))
-    if (fs::exists(workshop() / "game.dylib.objects" / (entry.path().filename().string() + ".o"))) done += entry.file_size(error);
+    if (fs::exists(workshop() / ("game" + kLibrary + ".objects") / (entry.path().filename().string() + ".o")))
+      done += entry.file_size(error);
   return installs.size ? int(std::min<uint64_t>(99, installs.start + (100 - installs.start) * done / installs.size)) : installs.start;
 }
 
-static fs::path installer_archive() { return workshop() / "Mako-Installer-Mac.tar.xz"; }
+static fs::path installer_archive() { return workshop() / kInstaller; }
 
 static void download_installer() {
   installs.step = installs.Downloading;
   installs.start = 40;
   installs.download = std::make_shared<std::atomic<bool>>(true);
   std::thread([wanted = installs.download, file = installer_archive()] {
-    const std::string address = kReleases + "/download/v" + version + "/" + file.filename().string();
+    const std::string address =
+        SDL_getenv("MAKO_INSTALLER") ?: kReleases + "/download/v" + version + "/" + kInstaller;  // the first: for tests
     const bool done = download(address, file, *wanted, [](int percent) {
       if (installs.step == installs.Downloading) tell_install(installs.start * percent / 100);
     });
@@ -773,7 +718,7 @@ static void download_installer() {
       if (!*wanted) return;
       const fs::path to = workshop() / "installer";
       fs::create_directory(to);
-      if (!done || !run_step(installs.Unpacking, {"tar", "-xf", file.string(), "-C", to.string()})) end_install(false);
+      if (!done || !run_step(installs.Unpacking, {shell::tar(), "-xf", file.string(), "-C", to.string()})) end_install(false);
     });
   }).detach();
 }
@@ -793,8 +738,8 @@ static void next_install_step() {
   if (installs.step == installs.Translating) {
     installs.size = 0;
     for (const auto& entry : fs::directory_iterator(code)) installs.size += entry.file_size();
-    if (!run_step(installs.Compiling,
-                  {installer("mako-cc").string(), installer("mako-cc-files").string(), code, (workshop() / "game.dylib").string()}))
+    if (!run_step(installs.Compiling, {installer("mako-cc" + kProgram).string(), installer("mako-cc-files").string(), code,
+                                       (workshop() / ("game" + kLibrary)).string()}))
       end_install(false);
   } else if (installs.step == installs.Compiling) {
     end_install(true);
@@ -806,7 +751,7 @@ static void next_install_step() {
       download_installer();
     else if (plays_already(installs.games[0]))
       cancel_install(installs.games[0]);  // the same engine after all
-    else if (!run_step(installs.Translating, {installer("ppcrecomp").string(), "emit", game->second.disc.string(), code}))
+    else if (!run_step(installs.Translating, {installer("ppcrecomp" + kProgram).string(), "emit", game->second.disc.string(), code}))
       end_install(false);
   }
 }
@@ -817,7 +762,9 @@ static void renew_installed() {
   for (const auto& entry : fs::directory_iterator(data / "Installed", error)) {
     const std::string id = entry.path().filename().string().substr(0, 6);
     if (!games.contains(id) || std::ranges::find(installs.games, id) != installs.games.end()) continue;
-    if (can_install(id, games[id]) || (plays_already(id) && !installer_is_current())) installs.games.push_back(id);
+    if (not_installed.contains(id)) continue;
+    if ((games[id].native_readable && !is_native(id, games[id])) || (plays_already(id) && !installer_is_current()))
+      installs.games.push_back(id);
   }
   send_installs();
 }
@@ -926,9 +873,7 @@ static void on_message(const std::string& message) {
     if (first == "fullscreen") shell::set_fullscreen(last == "On");
   } else if (word == "play")
     play(first, last == "dolphin" ? Saves::Side::Dolphin : last == "mako" ? Saves::Side::Ours : Saves::Side::None);
-  else if (word == "install-dolphin")
-    start_install();
-  else if (word == "install-game" && games.contains(first)) {
+  else if (word == "install-game" && games.contains(first) && games[first].native_readable) {
     if (std::ranges::find(installs.games, first) == installs.games.end()) installs.games.push_back(first);
     send_installs();
   } else if (word == "cancel-game")
@@ -939,12 +884,6 @@ static void on_message(const std::string& message) {
     SDL_OpenURL((kReleases + "/latest").c_str());
   else if (word == "cancel-install" && wanted)
     *wanted = false;
-  else if (word == "get-dolphin")
-    SDL_OpenURL("https://dolphin-emu.org/download/");
-#ifdef _WIN32
-  else if (word == "find-dolphin")
-    find_dolphin();
-#endif
   else if (word == "resume" && playing_now())
     paused ? void(resuming = true) : resume();
   else if (word == "pause" && playing_now() && !paused)
