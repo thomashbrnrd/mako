@@ -17,6 +17,8 @@ enum : uint32_t {
   kMailContinue = 0xCDD10003,
 };
 
+constexpr uint32_t kWindWaker = 0x86840740, kSunshine = 0x56D36052;
+
 constexpr uint32_t kFrameSamples = 0x50;
 
 const bool g_trace = std::getenv("PPC_TRACE_DAC") != nullptr;
@@ -27,9 +29,12 @@ DacMicrocode::DacMicrocode(uint8_t* ram, uint8_t* aram, SendMail send)
     : mixer_(ram, aram), send_(std::move(send)) {}
 
 bool DacMicrocode::recognizes(uint32_t hash) {
+  hash_ = hash;
+  mixer_.set_louder(hash != kWindWaker && hash != kSunshine);
   return hash == 0x2FCDF1EC ||  // Mario Kart: Double Dash!!, Pikmin 2, Zelda:
                                 // Four Swords Adventures
-         hash == 0x6CA33A6D;    // Zelda: Twilight Princess
+         hash == 0x6CA33A6D ||  // Zelda: Twilight Princess
+         hash == kWindWaker || hash == kSunshine;
 }
 
 void DacMicrocode::start() {
@@ -72,6 +77,16 @@ void DacMicrocode::receive(uint32_t mail) {
       }
       break;
     case State::kSync:
+      if (hash_ == kSunshine) {  // all 64 voices at once, in two mails
+        const uint32_t group = voices_released_ >> 4;
+        voice_enable_[group] = uint16_t(mail >> 16);
+        voice_enable_[group + 1] = uint16_t(mail);
+        voices_released_ += 32;
+        if (voices_released_ < 64) break;
+        state_ = State::kWaiting;
+        render();
+        break;
+      }
       // Releases voices up to the next multiple of 16, with the enable bits of
       // that group.
       voices_released_ = (((mail >> 16) & 0xF) + 1) << 4;
@@ -120,12 +135,15 @@ void DacMicrocode::run_commands() {
         out_right_ = next() & 0x01FFFFFF;
         render();
         return;
+      case 0x0D:
+        if (hash_ == kWindWaker) next();  // an address, of unknown use
+        ack(sync);
+        break;
       case 0x00:
       case 0x03:
       case 0x0A:
       case 0x0B:
       case 0x0C:
-      case 0x0D:
       case 0x0F:
         ack(sync);
         break;

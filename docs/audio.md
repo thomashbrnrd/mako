@@ -108,6 +108,11 @@ Référence de comportement : le HLE de Dolphin (lu, pas recopié ; GPL).
   Rééchantillonnage à 4 points (64 phases de coefficients du jeu), passe-bas, biquad, 6 voies à rampe vers
   des tampons de mixage nommés par leur adresse DSP, ou mixage « Dolby » sur 4 haut-parleurs (table de sinus).
   Réverbération : 4 lignes circulaires en RAM, filtre à 8 coefficients.
+- **Versions plus anciennes** (2026-12-27, lues dans le code des jeux) :
+  - The Wind Waker (`0x86840740`) : la commande `0D` a un paramètre, une adresse (tampon vide au démarrage, rôle inconnu).
+  - Super Mario Sunshine (`0x56D36052`) : une seule libération par trame, un mail nul puis deux mails de 32 bits (64 voix, bit fort = voix 0).
+  - Les voix positionnées (« Dolby ») y sont quatre fois moins fortes que dans Double Dash. Mesuré sur Wind Waker face au vrai microcode : jingle
+    exactement ×2 puis ×1,00 ; les autres voix étaient déjà justes. Avec Double Dash comme témoin, cela valide aussi le mixage positionné.
 - Implémentation : `runtime/dac.cpp` (protocole), `runtime/dac_mixer.cpp` (mixage). Pas vérifié : la
   réverbération et le mixage Dolby, faute de comparaison avec Dolphin.
 

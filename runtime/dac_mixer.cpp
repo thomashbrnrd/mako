@@ -298,8 +298,7 @@ void DacMixer::add_voice(uint32_t voice) {
   }
 
   if (v.w[kUseDolby]) {
-    // Positional mixing over four speakers, plus the matching reverb sends;
-    // this microcode doubles the gains.
+    // Positional mixing over four speakers, plus the matching reverb sends.
     if (v.w[kEndRequested]) {
       v.w[kDolbyTarget] = int16_t(v.w[kDolbyCurrent] / 2);
       if (!v.w[kDolbyTarget]) v.w[kDone] = 1;
@@ -308,9 +307,10 @@ void DacMixer::add_voice(uint32_t voice) {
     const int x = (pos >> 8) & 0x7F, y = pos & 0x7F;
     const int32_t right = sine_[x], back = sine_[y], left = sine_[x ^ 0x7F],
                   front = sine_[y ^ 0x7F];
-    int16_t quadrant[4] = {
-        int16_t((left * front) >> 15), int16_t((left * back) >> 15),
-        int16_t((right * front) >> 15), int16_t((right * back) >> 15)};
+    int16_t quadrant[4] = {int16_t((left * front) >> position_bits_),
+                           int16_t((left * back) >> position_bits_),
+                           int16_t((right * front) >> position_bits_),
+                           int16_t((right * back) >> position_bits_)};
     const int16_t delta = int16_t(v.w[kDolbyTarget] - v.w[kDolbyCurrent]);
     int16_t deltas[4], reverb_volumes[4], reverb_deltas[4];
     for (int i = 0; i < 4; ++i)

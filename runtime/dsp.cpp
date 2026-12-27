@@ -145,7 +145,7 @@ void Dsp::start_microcode() {
     hash ^= ram_[ucode_address_ + i];
     hash = hash << 3 | hash >> 29;
   }
-  dac_running_ = DacMicrocode::recognizes(hash);
+  dac_running_ = dac_.recognizes(hash);
   if (dac_running_)
     dac_.start();
   else

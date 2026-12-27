@@ -1049,6 +1049,18 @@
    }
   }
  },
+ "GMSP01": {
+  "name": "Super Mario Sunshine",
+  "console": "GameCube",
+  "state": "In game",
+  "note": "A new file, the arrival, then Mario runs and swims at the airstrip. Played by a script only."
+ },
+ "GZLP01": {
+  "name": "Zelda: The Wind Waker",
+  "console": "GameCube",
+  "state": "In game",
+  "note": "A new quest, the legend, then Link walks on Outset Island. Played by a script only."
+ },
  "RFEP01": {
   "name": "Fire Emblem: Radiant Dawn",
   "console": "Wii",

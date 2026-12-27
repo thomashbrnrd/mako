@@ -105,6 +105,10 @@ Une seule image, une case par défaut d'image que de vrais jeux nous ont appris 
 cases ont viré ; la huitième, celle de la vidéo de Gauntlet, restait juste avec le défaut : elle ne testait rien, car le jeu change son image entre deux trames et pas au milieu d'une.
 Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures côte à côte.)
 
+- **Deux jeux, un écran noir, une même cause** (27 déc.) : l'utilisateur ajoute Super Mario Sunshine et The Wind Waker. Traduits en trois minutes, ils n'affichent rien : ils
+  parlent à la puce son dans deux dialectes plus anciens que celui de Mario Kart et attendent une réponse. Lus dans le code des jeux, les deux dialectes tiennent en vingt lignes,
+  et Mario nage à Delfino. Le volume, lui, était faux : deux corrections plausibles laissaient le même jingle deux fois trop fort. C'est qu'il fallait les deux à la fois.
+
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.
 - Une instruction du jeu, sa ligne de C, puis le code du Mac.

@@ -20,7 +20,8 @@ class DacMicrocode {
 
   // Fingerprint of the microcodes that speak this protocol (sum of rotated
   // bytes, as Dolphin computes it).
-  static bool recognizes(uint32_t hash);
+  // Whether this is the microcode's fingerprint; also picks its variant.
+  bool recognizes(uint32_t hash);
 
   void start();
   void receive(uint32_t mail);
@@ -35,6 +36,7 @@ class DacMicrocode {
   DacMixer mixer_;
   SendMail send_;
   State state_ = State::kWaiting;
+  uint32_t hash_ = 0;
 
   std::array<uint32_t, 64> commands_{};  // ring of command words
   uint32_t read_ = 0, write_ = 0, pending_ = 0, expected_words_ = 0;

@@ -17,6 +17,9 @@ class DacMixer {
 
   // Command 01: voice blocks, then the tables the game uploads (resampling,
   // patterns, sine, AFC), reverb blocks.
+  // Double Dash's generation plays the positional voices four times louder
+  // than the one before (measured on Wind Waker).
+  void set_louder(bool louder) { position_bits_ = louder ? 15 : 17; }
   void setup(uint32_t voice_blocks, uint32_t tables, uint32_t afc_coefficients,
              uint32_t reverb_blocks);
 
@@ -44,6 +47,7 @@ class DacMixer {
 
   uint8_t* ram_;
   uint8_t* aram_;
+  int position_bits_ = 15;
   uint32_t voice_blocks_ = 0, reverb_blocks_ = 0;
   std::array<int16_t, 0x100> resampling_{};
   std::array<int16_t, 0x100> patterns_{};

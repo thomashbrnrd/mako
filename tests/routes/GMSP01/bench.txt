@@ -1,0 +1,48 @@
+# Benchmark and screens compared with Dolphin, from a new card: the title, a new file, the arrival, then Mario runs on the airstrip.
+wait 700
+press start
+wait 200
+capture opening
+press start
+wait 400
+press a
+wait 300
+press a
+wait 500
+press a
+wait 600
+capture files
+stick -104 0 60
+wait 60
+press a
+wait 200
+capture new-file
+press a
+wait 300
+press start
+wait 700
+press a
+wait 700
+press start
+wait 700
+press a
+wait 700
+press start
+wait 700
+press a
+wait 700
+capture arrival
+press a
+wait 300
+press a
+wait 300
+press a
+wait 300
+capture airstrip
+measure airstrip 15
+stick 0 104 120
+wait 60
+capture running
+stick 104 0 120
+wait 60
+capture running-2
