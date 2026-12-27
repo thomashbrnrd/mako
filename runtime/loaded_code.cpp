@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <map>
 #include <utility>
@@ -63,6 +65,25 @@ bool is_new(uint32_t start, uint32_t end, uint32_t pc) {
   return true;
 }
 
+// Whether the code around `at` was kept already with this range. The rest may
+// be data that changes: Mario Power Tennis unpacks both into the same 1.5 MB.
+bool is_kept(uint32_t start, const uint8_t* code, size_t size, size_t at) {
+  constexpr size_t kPage = 4096;
+  const size_t page = at / kPage * kPage, length = std::min(kPage, size - page);
+  char prefix[16], bytes[kPage];
+  std::snprintf(prefix, sizeof prefix, "%08X-", start);
+  std::error_code ec;
+  for (const auto& file :
+       std::filesystem::directory_iterator(g_directory, ec)) {
+    if (!file.path().filename().string().starts_with(prefix)) continue;
+    std::ifstream in(file.path(), std::ios::binary);
+    if (in.seekg(std::streamoff(page)).read(bytes, std::streamsize(length)) &&
+        !std::memcmp(bytes, code + page, length))
+      return true;
+  }
+  return false;
+}
+
 }  // namespace
 
 void start_loaded_code(const std::string& directory) {
@@ -108,7 +129,7 @@ void code_interpreted(PPCState* s, uint32_t pc) {
   std::error_code ec;
   std::filesystem::create_directories(g_directory, ec);
   const std::string path = g_directory + "/" + name;
-  if (std::filesystem::exists(path, ec)) return;
+  if (is_kept(start, code, end - start, pc - start)) return;
   if (std::FILE* f = std::fopen(path.c_str(), "wb")) {
     std::fwrite(code, 1, end - start, f);
     std::fclose(f);
