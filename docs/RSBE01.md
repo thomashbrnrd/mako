@@ -4,8 +4,8 @@ Commencé le 2026-12-25. **Un combat se joue** à la manette GameCube : créatio
 personnage et du décor, combat contre l'ordinateur. Essayé par script seulement, une minute de combat environ ; le son n'a pas été écouté.
 
 - Trajet : `python3 tools/drive.py tests/routes/RSBE01/fight.txt`. Pour l'utilisateur : `python3 tools/play_session.py RSBE01`.
-- Construction : disque NKit lu tel quel ; `ppcrecomp emit "<disque>" build/games/RSBE01/gen --module module/sora_melee.rel@8070A940,80B84DC0`,
-  build `build/games/RSBE01/cmake` (2 min).
+- Construction : disque NKit lu tel quel ; `python3 tools/rebuild.py RSBE01` (1 à 3 min). L'adresse de `sora_melee.rel` est dans `kModules`
+  (`recomp/src/dol.cpp`), pour la révision 2 du disque.
 - Mesure (un passage, vitesse normale) : 99 % des images en moins de 17,0 ms, environ la moitié d'un cœur. Dolphin pas encore mesuré.
 
 ## Trouvailles
