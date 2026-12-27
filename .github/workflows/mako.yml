@@ -179,7 +179,7 @@ jobs:
           curl -sfL https://files.pythonhosted.org/packages/source/v/vgamepad/vgamepad-0.2.0.tar.gz | tar xz
           MSYS_NO_PATHCONV=1 msiexec.exe /i 'vgamepad-0.2.0\vgamepad\win\vigem\install\x64\ViGEmBusSetup_x64.msi' /quiet /norestart
           export PYTHONPATH="$(cygpath -w "$PWD/vgamepad-0.2.0")" PPC_ALLOW_CPU_ADAPTER=1  # GitHub has no graphics card
-          export MAKO_INSTALLER="file:///$(cygpath -m "$PWD/files/Mako-Installer-Windows.zip")"
+          export MAKO_INSTALLER="$(cygpath -m "$PWD/files/Mako-Installer-Windows.zip")"
           node launcher/windows/try.mjs "$(cygpath -w "$PWD/Mako")" "$(cygpath -w "$PWD/pictures")" "$(cygpath -w "$PWD/demo/demo.iso")"
       - uses: actions/upload-artifact@v5
         if: always()

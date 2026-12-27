@@ -45,7 +45,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   « Start » ; la progression fait le tour du bouton, et un second appui arrête tout. Sur la vignette : une flèche tant que le jeu n'est pas installé (choisie parmi quatre, 2026-12-27), rien ensuite ; image assombrie et barre pendant l'installation.
   - `Installer/` contient `ppcrecomp`, `mako-cc`, le moteur commun et leur `version`. Fait par `installer.sh` sur GitHub (`mako.yml`, sans rien de Homebrew), joint à chaque version de Mako
     (`Mako-Installer-Mac.tar.xz`, `Mako-Installer-Windows.zip`), téléchargé au premier « Install » : les 40 premiers % de l'anneau. Tous les jeux sont proposés ; une image que nos jeux ne lisent pas (Wii chiffré, `.wbfs`) donne un message.
-  - **Windows** : le moteur est un programme, `game.exe`, avec ses bibliothèques et celles de Microsoft ; `installer.sh` donne aux trois programmes le manifeste de Mako (accents dans les noms) et leur retire la fenêtre noire. `MAKO_INSTALLER=<adresse>` : un autre paquet, pour les essais.
+  - **Windows** : le moteur est un programme, `game.exe`, avec ses bibliothèques et celles de Microsoft ; `installer.sh` donne aux trois programmes le manifeste de Mako (accents dans les noms) et leur retire la fenêtre noire. `MAKO_INSTALLER=<fichier>` : un autre paquet, pour les essais.
   - Le jeu fini est dans `Installed/<ID>-<version>.dylib` : une autre version du moteur, et il est à réinstaller. Un build de `Native/` passe devant.
   - `tend_installs` : une installation à la fois, les autres attendent ; aucune pendant une partie (elle repart de zéro après). Échec : message, et « Install » reste.
   - Essayé avec le paquet de GitHub (24 Mo, 2026-12-26) : Double Dash (43 s, machine chargée) et Path of Radiance (34 s) s'installent et démarrent, sans Dolphin ; aucune partie jouée. Sur GitHub, LLVM
@@ -53,7 +53,7 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   - Mesuré sur M4 : Double Dash en 30 s environ, menu fluide pendant ce temps (99 % des images en 19 ms ou moins) ; une priorité réduite n'apporte rien et double presque la durée.
   - **Renouvelé après chaque mise à jour de Mako** (`renew_installed`) : `Installer/mako` dit quelle version l'a téléchargé. Le nouveau paquet arrive en silence, les jeux installés restent jouables ;
     ils ne se réinstallent, tout seuls, que si la traduction, le compilateur ou `ppc/*.h` ont changé (`version`) : un correctif de `runtime/` seul arrive sans réinstaller. Sans réseau, l'ancien moteur reste, et Mako réessaie au lancement suivant. Fait par `installer.sh`, sans ce fichier, il est gardé.
-  - Reste : les modules de Mario Kart Wii et de Brawl ; désinstaller ; un vrai jeu sur un vrai PC.
+  - Reste : désinstaller ; un vrai jeu sur un vrai PC.
 - **Builds faits à la main** : `Mako/Native/<ID>/`, avec `game.dylib` ou `game` (un programme) et un disque (`disc`, sinon celui de la bibliothèque), passe devant ce que Mako installe.
   `register_native.py` y met des liens ; ces builds ne se rafraîchissent plus que par `tools/rebuild.py --linked ID`.
 - **Plus de Dolphin (utilisateur, 2026-12-27)** : Mako ne le lance, ne l'installe et ne le cherche plus, sur Mac comme sur Windows. Il ne reste que le partage des sauvegardes. L'ancien code est dans la 0.7.0.
@@ -135,6 +135,6 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 
 ## Ensuite
 
-1. Un vrai jeu sur un vrai PC sous Windows. Les images Wii chiffrées et `.wbfs`.
+1. Un vrai jeu sur un vrai PC sous Windows. Images Wii chiffrées (`.iso`, `.wbfs`) : pas de clé dans Mako (utilisateur, 2026-12-27) ; le message dit de les convertir avec Dolphin.
 2. Vignettes animées et jingles des disques Wii (`opening.bnr` ; ceux de GameCube n'ont qu'une image fixe de 96×32, sans son).
 3. Jeu en ligne : voir `docs/wii.md`.

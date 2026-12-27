@@ -290,7 +290,8 @@ function barOf(game) {
 
 // ---- Installing a game: Mako prepares it for this computer.
 
-const unreadable = 'Mako cannot read this file. A copy of the disc in .iso or .rvz, without encryption, will work.';
+const unreadable =
+  'This copy of the disc is encrypted. In the free app Dolphin, right-click the game, choose Convert File, then RVZ: Mako reads that one.';
 
 /// Install, then Start. The progress goes round it, and pressed again meanwhile, it stops.
 function mainButton(game) {

@@ -709,11 +709,13 @@ static void download_installer() {
   installs.start = 40;
   installs.download = std::make_shared<std::atomic<bool>>(true);
   std::thread([wanted = installs.download, file = installer_archive()] {
-    const std::string address =
-        SDL_getenv("MAKO_INSTALLER") ?: kReleases + "/download/v" + version + "/" + kInstaller;  // the first: for tests
-    const bool done = download(address, file, *wanted, [](int percent) {
+    const auto tell = [](int percent) {
       if (installs.step == installs.Downloading) tell_install(installs.start * percent / 100);
-    });
+    };
+    const char* here = SDL_getenv("MAKO_INSTALLER");  // a file, for tests
+    std::error_code error;
+    const bool done =
+        here ? fs::copy_file(here, file, error) : download(kReleases + "/download/v" + version + "/" + kInstaller, file, *wanted, tell);
     shell::on_main([wanted, done, file] {
       if (!*wanted) return;
       const fs::path to = workshop() / "installer";
