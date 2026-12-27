@@ -59,9 +59,10 @@ Melee : `0000 0007 0002 0003 0004 0005 000E 000F` (pas de passage du mix princip
 Les blocs sont espacés de `0x1A0` octets ; la partie CPU de la voix suit le bloc DSP.
 
 ## État de l'implémentation (`runtime/ax.cpp`)
-Fait : liste des voix, ADPCM / PCM16 / PCM8 depuis l'ARAM, boucle et arrêt, rééchantillonnage linéaire,
+Fait : liste des voix, ADPCM / PCM16 / PCM8 depuis l'ARAM, boucle et arrêt, rééchantillonnage
+(mot 4 : 0 = filtre à 4 échantillons, coupé à 8, 12 ou 16 kHz selon le mot 5 ; 1 = linéaire ; 2 = aucun ; nos coefficients sont calculés, ceux de la console sont dans la ROM du DSP),
 enveloppe et volumes avec rampes, mises à jour par milliseconde, bus aux A/B vers le CPU et retour, sortie.
-Pas fait : ITD, anti-clic, FIR, compresseur, rééchantillonnage polyphase.
+Pas fait : ITD, anti-clic, FIR, compresseur.
 Fin d'un son sans boucle : l'adresse de lecture revient à l'adresse de boucle (un tampon de silence), comme sur la console. La bibliothèque audio de Nintendo (NW4R)
 reconnaît un son fini à cette adresse ; sans cela, Radiant Dawn gardait ses 16 emplacements de bruitages occupés et n'en jouait plus aucun (corrigé le 2026-12-26).
 Une voix arrêtée peut démarrer en cours de liste, par une mise à jour (mot 7 mis à 1) : c'est ainsi que MusyX joue ses notes ; ses mises à jour se lisent donc toujours (corrigé le 2026-12-26).

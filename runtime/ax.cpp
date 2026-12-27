@@ -1,11 +1,13 @@
 #include "ax.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
 #include <map>
+#include <numbers>
 #include <utility>
 
 #include "dsp.hpp"
@@ -16,7 +18,8 @@ namespace {
 // PB fields, in 16-bit words (see docs/audio.md).
 enum : uint32_t {
   kNext = 0,
-  kSrcSelect = 4,
+  kSrcSelect = 4,  // 0: a filter of 4 samples, 1: linear, 2: none
+  kSrcFilter = 5,  // which one: it cuts at 8, 12 or 16 kHz
   kState = 7,
   kType = 8,
   kMix = 9,      // 9 buses: volume, then per-sample delta
@@ -51,6 +54,28 @@ enum : uint16_t {
   kFormatPcm16 = 0x0A,
   kFormatPcm8 = 0x19
 };
+
+// The filters that resample a voice, for 128 positions between two samples. The
+// console's are in the ROM of its DSP; ours are computed (Hann-windowed sinc).
+struct SrcFilters {
+  int16_t taps[3][128][4];
+  SrcFilters() {
+    for (int filter = 0; filter < 3; ++filter)
+      for (int phase = 0; phase < 128; ++phase) {
+        double h[4], sum = 0;
+        for (int k = 0; k < 4; ++k) {
+          const double x = k - 1 - phase / 128.0,
+                       a = std::numbers::pi * x * (filter + 2) / 4;
+          h[k] = (a ? std::sin(a) / a : 1) *
+                 (1 + std::cos(std::numbers::pi * x / 2));
+          sum += h[k];
+        }
+        for (int k = 0; k < 4; ++k)
+          taps[filter][phase][k] = int16_t(std::lround(h[k] / sum * 0x7FFF));
+      }
+  }
+};
+const SrcFilters src_filters;
 
 const bool trace_voices = std::getenv("PPC_TRACE_AX") != nullptr;
 
@@ -337,7 +362,11 @@ void AxMixer::process_voice(uint32_t addr) {
   const uint8_t* updates = ram_ + phys(get32(pb, kUpdData));
   const uint32_t ratio = get32(pb, kRatio);
   uint32_t frac = pb[kFrac];
-  int32_t prev = int16_t(pb[kLast + 2]), next = int16_t(pb[kLast + 3]);
+  int32_t last[4];
+  for (int i = 0; i < 4; ++i) last[i] = int16_t(pb[kLast + i]);
+  const auto* const taps =
+      pb[kSrcSelect] ? nullptr
+                     : src_filters.taps[std::min<uint16_t>(pb[kSrcFilter], 2)];
 
   for (int ms = 0; ms < samples_ / 32; ++ms) {
     for (uint32_t u = 0;
@@ -348,14 +377,22 @@ void AxMixer::process_voice(uint32_t addr) {
     }
     for (int i = ms * 32; i < ms * 32 + 32; ++i) {
       if (state != 1) break;
-      // Linear resampling: the ratio is 16.16 input samples per output sample.
+      // The ratio is 16.16 input samples per output sample.
       frac += pb[kSrcSelect] == 2 ? 0x10000 : ratio;
       while (frac >= 0x10000) {
         frac -= 0x10000;
-        prev = next;
-        next = next_sample(pb);
+        std::copy(last + 1, last + 4, last);
+        last[3] = next_sample(pb);
       }
-      int32_t s = prev + (((next - prev) * int32_t(frac)) >> 16);
+      int32_t s;
+      if (taps) {
+        const int16_t* const h = taps[frac >> 9];
+        s = clamp16((last[0] * h[0] + last[1] * h[1] + last[2] * h[2] +
+                     last[3] * h[3]) >>
+                    15);
+      } else {
+        s = last[2] + (((last[3] - last[2]) * int32_t(frac)) >> 16);
+      }
       s = (s * int32_t(envelope[0])) >> 15;
       envelope[0] = uint16_t(
           std::clamp<int32_t>(envelope[0] + int16_t(envelope[1]), 0, 0x7FFF));
@@ -370,8 +407,7 @@ void AxMixer::process_voice(uint32_t addr) {
   }
   if (voice_reached) *voice_reached = get32(pb, kCurAddr);
   pb[kFrac] = uint16_t(frac);
-  pb[kLast + 2] = uint16_t(prev);
-  pb[kLast + 3] = uint16_t(next);
+  for (int i = 0; i < 4; ++i) pb[kLast + i] = uint16_t(last[i]);
   for (uint32_t i = 0; i < kWords; ++i) put16(raw + 2 * i, pb[i]);
 }
 
