@@ -552,7 +552,11 @@ class AuroraSink final : public GxSink {
     bp_[reg] = v;
     if (trace_ && reg >= 0x60 && reg <= 0x65)
       std::fprintf(stderr, "bp %02X %06X\n", reg, v);
-    if (reg == 0x66) ++texture_version_;
+    if (reg == 0x66) {
+      ++texture_version_;
+      stale_tex_ = 0xFF;
+    }
+    if (reg == 0x66 || reg < 0x30) check_stale_tex_ = true;
     if (reg == 0x52) {
       copy(v);
       ++texture_version_;
@@ -569,16 +573,40 @@ class AuroraSink final : public GxSink {
       const uint32_t idx = reg & 0x1F, kind = idx / 4,
                      map = (idx & 3) + (reg >= 0xA0 ? 4 : 0);
       if (kind == 5 || kind == 6)
-        pending_tex_[map] = true;  // image3 or TLUT reference
+        pending_tex_ |= 1u << map;  // image3 or TLUT reference
     }
+  }
+
+  // Texture maps the next draw reads, one bit each.
+  uint32_t used_textures() const {
+    uint32_t maps = 0;
+    const uint32_t stages = ((bp_[0x00] >> 10) & 0xF) + 1;
+    for (uint32_t s = 0; s < stages; ++s) {
+      const uint32_t order = bp_[0x28 + s / 2] >> (s & 1 ? 12 : 0);
+      if (order & 0x40) maps |= 1u << (order & 7);
+    }
+    const uint32_t indirect = (bp_[0x00] >> 16) & 7;
+    for (uint32_t s = 0; s < indirect; ++s)
+      maps |= 1u << ((bp_[0x27] >> (6 * s)) & 7);
+    return maps;
   }
 
   // Texture state is complete once its image address (and, for palettes, its
   // TLUT reference) has been sent.
   void flush_textures() {
-    for (uint32_t map = 0; map < 8; ++map) {
-      if (!pending_tex_[map]) continue;
-      pending_tex_[map] = false;
+    // After an invalidation the console reads memory again, even for a texture
+    // the game does not set again (Gauntlet's movies).
+    if (check_stale_tex_) {
+      check_stale_tex_ = false;
+      const uint32_t again = stale_tex_ ? stale_tex_ & used_textures() : 0;
+      for (uint32_t left = again; left; left &= left - 1) {
+        const uint32_t map = std::countr_zero(left);
+        if (bp_[(map < 4 ? 0x94 : 0xB0) + map]) pending_tex_ |= 1u << map;
+      }
+    }
+    stale_tex_ &= ~pending_tex_;
+    for (; pending_tex_; pending_tex_ &= pending_tex_ - 1) {
+      const uint32_t map = std::countr_zero(pending_tex_);
       const uint32_t base = map < 4 ? 0x80 + map : 0xA0 + map - 4;
       const uint32_t mode0 = bp_[base], image0 = bp_[base + 0x08],
                      image3 = bp_[base + 0x14], tlut = bp_[base + 0x18];
@@ -761,8 +789,10 @@ class AuroraSink final : public GxSink {
   bool reference_known_ = false;
   bool reference_applied_ = false;  // Aurora has the latest plane
   bool reference_sent_ = false;     // Aurora draws with a plane
-  bool pending_tex_[8] = {};
+  uint32_t pending_tex_ = 0;        // maps set by the game, not yet sent
   std::unordered_map<uint64_t, uint32_t> texture_ids_;
+  uint32_t stale_tex_ = 0;  // maps not read again since the last invalidation
+  bool check_stale_tex_ = false;  // that, or the maps in use, changed
   uint32_t texture_version_ = 1;  // changes when memory may have: invalidation
                                   // or copy, the one to the screen included
   uint32_t lines_ = 480;

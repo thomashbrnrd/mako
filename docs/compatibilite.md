@@ -74,6 +74,8 @@ colonne « Written for this game » de la page. **12 jeux sur 16 tournent sans r
   visite d'une scène. L'image attend désormais, plusieurs fils les préparent, et chaque jeu a son propre cache.
 - **Adresses de palettes** (Melee) : les bits au-delà de la mémoire sont ignorés, comme sur la console.
 - **Son de Twilight Princess** (microcode de la même famille que Double Dash) et zone du disque lue par New Super Mario Bros. Wii.
+- **Textures relues** (Gauntlet) : le jeu réécrit les images de sa vidéo au même endroit et demande seulement à la puce de relire sa mémoire
+  (`0x66`) ; elle restait noire pendant la première minute.
 - **Palettes** (Gauntlet) : plus de 20 palettes à la fois en mémoire de textures ; chaque texture charge désormais la sienne.
 - **528 lignes** (jeux européens en 50 Hz) : l'image était coupée à 480. Et une ligne de 512 pixels (Harry Potter) occupe
   toute la largeur de l'écran, comme sur une télévision.
