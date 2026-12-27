@@ -179,6 +179,15 @@ invalide son cache d'instructions (`icbi`) là où du code vient d'être écrit 
 3. À chaque `icbi`, une fonction est mise en service si la mémoire contient exactement ses instructions, retirée sinon. Une erreur ne peut donc que ralentir.
 
 Limite : un module placé à une adresse jamais vue est interprété, jusqu'à la prochaine traduction. Pour qu'un nouveau jeu en profite : le jouer, puis `rebuild.py`.
+
+**À faire en premier (constaté le 2026-12-27)** : Mako installe un jeu sans `--loaded` (`launcher/main.cpp`, étape `Translating`). Chez un joueur, les modules sont donc interprétés à chaque
+partie, pour toujours. Wind Waker en a 235 (personnages, objets, végétation) : sur l'île au calme, 61,2 M d'instructions par image, contre 48,5 M avec ceux que nos parties ont appris.
+Concerne aussi Twilight Princess (623), Mario Party 6 (131), Brawl (125).
+- Piste : traduire les `.rel` depuis le disque à l'installation, sans connaître leur adresse. Leur table de relocations dit quelles instructions dépendent de l'endroit : lire ces valeurs dans la
+  mémoire au lieu de les figer, et calculer les adresses de retour depuis la base du module. Mise en service comme aujourd'hui, à l'`icbi`, en comparant tout sauf ces champs.
+- À mesurer : l'île de Wind Waker sans aucun module appris, puis la taille de `game.lib` et la durée d'installation.
+- Les arrêts de 1 à 3 s des parties de l'utilisateur (neuf, puis trois, puis aucun au-delà de 0,3 s) restent inexpliqués : modules interprétés et effets graphiques préparés pour la première
+  fois sont les deux suspects.
 Aussi : les tables de `switch` de GCC (distances ajoutées à l'adresse de la table), que nous ne reconnaissions pas.
 
 ### Où en sont les autres jeux (2026-12-26, un passage chacun ; Tennis, Brawl et Strikers : trois)
