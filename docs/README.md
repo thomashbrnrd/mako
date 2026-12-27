@@ -8,6 +8,21 @@ Mako shows the games you own in a full-screen menu, made for a TV and a controll
 
 <picture><source srcset="images/mako-menu-dark.png" media="(prefers-color-scheme: dark)"><img src="images/mako-menu.png" alt="Mako's menu, with made-up games: a grid of games, with settings, controllers, the time and a quit button below"></picture>
 
+## The menus
+
+<table>
+<tr>
+<td width="50%" valign="top"><picture><source srcset="images/mako-install-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-install.webp" alt="A game's page, with its picture; a ring around the button shows the progress" width="100%"></picture><br><b>Install, then play</b><br>About half a minute per game, once.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-home-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-home.webp" alt="A paused game, with two large buttons, Continue and Quit Game, and the batteries of the controllers below" width="100%"></picture><br><b>HOME menu</b><br>Pause from the controller, then continue or quit.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source srcset="images/mako-controllers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-controllers.webp" alt="Four players, each with their controller and its battery" width="100%"></picture><br><b>Up to four players</b><br>Everyone presses a button to choose their place.</td>
+<td width="50%" valign="top"><picture><source srcset="images/mako-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-settings.webp" alt="Nine settings, among them the resolution, the aspect ratio and the sound" width="100%"></picture><br><b>Few settings</b><br>Resolution, aspect ratio, button icons, light or dark.</td>
+</tr>
+</table>
+
+*Shown with made-up games: your own appear with their covers. On a Mac, the batteries are not shown yet.*
+
 ## Features
 
 - **Library**<br>Reads .iso, .gcm and .rvz files from the folders you choose. Covers come from GameTDB.
