@@ -1,4 +1,4 @@
-// Opens the page of the menus in a Chrome that nobody sees, for pictures.mjs and video.mjs.
+// Opens the page of the menus in a Chrome that nobody sees, for pictures.mjs.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,6 +14,8 @@ export const controllers = [
   { name: 'Xbox Wireless Controller', battery: 60 },
   { name: 'Nintendo Switch Pro Controller', battery: 40 },
 ];
+// A controller plugged into this computer would move in the menus.
+const alone = `navigator.getGamepads = () => []; addEventListener('gamepadconnected', event => event.stopImmediatePropagation());`;
 const evening = `{ const Real = Date; Date = class extends Real { constructor(...a) { super(...(a.length ? a : [2026, 11, 26, 19])); } }; }`;
 
 /// `before` runs in the page before its own code.
@@ -54,7 +56,7 @@ export async function openBrowser(deviceScaleFactor, before = '') {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 640, deviceScaleFactor, mobile: false });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: evening + dress + before });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: alone + evening + dress + before });
   const close = async () => {
     browser.kill();
     await new Promise(done => browser.on('exit', done));

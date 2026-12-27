@@ -8,7 +8,7 @@ import { controllers, images, openBrowser, page, wait } from './browser.mjs';
 const click = (inside, text) => `[...document.querySelectorAll('${inside} button')].find(b => b.textContent.startsWith('${text}')).click()`;
 const pictures = {
   'mako-menu.png': '',
-  'mako-install.webp': `${click('#menu', 'Cloud Racers')}; receive({ installs: { CloudRacers: 64 } })`,
+  'mako-install.webp': `${click('#menu', 'Deep Harbor')}; receive({ installs: { DeepHarbor: 64 } })`,
   // In the app, the paused game is behind.
   'mako-home.webp': `receive({ playing: 'AzureKingdom', stage: 'paused' }); document.body.style.background = document.querySelector('.picture').style.background`,
   'mako-controllers.webp': `document.querySelector('#controllers-button').click()`,

@@ -6,7 +6,7 @@ Mako turns the games you own into programs for your computer. Choose one in a me
 
 *macOS 15 on Apple silicon, or Windows 11 on Intel and AMD. No games included, and [not every game works yet](https://thomashbrnrd.github.io/mako/games.html). Your system asks for a confirmation at the first launch: [how to install](https://thomashbrnrd.github.io/mako/install.html).*
 
-<picture><source srcset="images/mako-menu-dark.png" media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)"><source srcset="images/mako-menu.png" media="(prefers-reduced-motion: reduce)"><source srcset="images/mako-video-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mako-video.webp" alt="Mako's menu, with made-up games: one is chosen, installed, played, paused with the HOME menu, then left"></picture>
+<picture><source srcset="images/mako-menu-dark.png" media="(prefers-color-scheme: dark)"><img src="images/mako-menu.png" alt="Mako's menu, with made-up games"></picture>
 
 ## The menus
 
@@ -21,7 +21,7 @@ Mako turns the games you own into programs for your computer. Choose one in a me
 </tr>
 </table>
 
-*The video and the pictures show made-up games, and the installation is sped up. Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
+*The pictures show made-up games. Your own games appear with their covers. On a Mac, the batteries are not shown yet.*
 
 ## Before you start
 

@@ -701,7 +701,6 @@ function demo(word, id) {
   const names = [
     'Azure Kingdom',
     'Block Party',
-    'Cloud Racers',
     'Deep Harbor',
     'Ember Tactics',
     'Frost Golf',
