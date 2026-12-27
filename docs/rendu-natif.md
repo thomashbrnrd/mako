@@ -114,3 +114,9 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
 - **`modern_camera=1`** (par défaut ; `--original-camera` l'enlève) : dans Wind Waker, le stick droit tourne la vue dans le sens où il penche, l'inverse de l'original. `game_patches.hpp`
   change le signe de la vitesse horizontale des dix caméras libres (table en `8035B2E8`, 0x84 octets par caméra, vitesse en `+0x68`, `+0x54` pour la verticale). La baguette lit le stick
   ailleurs ; pas encore essayée. Une partie enregistrée avant ce changement se rejoue avec `options --original-camera`.
+
+## Netteté au loin et bords lissés (2026-12-28)
+- **Filtrage anisotrope** (`lib/gfx/texture.cpp` d'Aurora) : 16 au lieu de ce que demande le jeu (1 le plus souvent), pour les textures à niveaux de détail et filtre lisse. Sur Luigi Circuit, les panneaux
+  du fond deviennent lisibles et le damier du bord de piste va plus loin. Coût non mesurable : 47,6 M d'instructions par image contre 47,5 sur l'île de Wind Waker, 60 images/s tenues dans Strikers.
+- **Bords lissés (MSAA 4×)** : essayé, écarté. Wind Waker relit la profondeur de l'image, ce qu'Aurora ne sait pas faire avec ce mode (« Depth tex copies from multisampled EFB targets are not
+  supported », le jeu s'arrête) ; Strikers tient 60 images/s. À trois fois la résolution d'origine, les bords sont déjà nets : le gain ne vaut pas d'écrire cette copie.

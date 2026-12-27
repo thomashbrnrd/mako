@@ -390,6 +390,21 @@ index 8a56d78..f3be4b7 100644
  
  BoundedQueue g_queue{QueueCapacity};
  thread::Thread g_thread;
+diff --git a/lib/gfx/texture.cpp b/lib/gfx/texture.cpp
+index f90454e..6fc959b 100644
+--- a/lib/gfx/texture.cpp
++++ b/lib/gfx/texture.cpp
+@@ -320,6 +320,10 @@ wgpu::SamplerDescriptor TextureBind::get_descriptor() const noexcept {
+     minLod = 0.f;
+     maxLod = 0.f;
+   }
++  // Whether the game asks or not: a ground seen at a low angle stays sharp far away, at no measurable cost.
++  if (minFilter == wgpu::FilterMode::Linear && magFilter == wgpu::FilterMode::Linear) {
++    maxAnisotropy = webgpu::g_graphicsConfig.textureAnisotropy;
++  }
+   if ((ref && ref->hasArbitraryMips) || !mipsEnabled) {
+     maxAnisotropy = 1;
+   } else if (maxAnisotropy > 1) {
 diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
 index e846a89..6a15b36 100644
 --- a/lib/gx/command_processor.cpp
