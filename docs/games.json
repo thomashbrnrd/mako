@@ -768,8 +768,8 @@
  "GP6P01": {
   "name": "Mario Party 6",
   "console": "GameCube",
-  "state": "In game",
-  "note": "A party starts and reaches the board.",
+  "state": "Playable",
+  "note": "A whole 20-turn party between four computer players, at full speed, save read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
    "date": "2026-12-27",
    "values": {

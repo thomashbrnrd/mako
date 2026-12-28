@@ -12,7 +12,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Mario Power Tennis | `GOME01` | jouable : matchs complets, victoire relue après redémarrage ; essayé par l'utilisateur | validé à l'écoute | coupe non essayée |
 | Astérix & Obélix XXL | `GAGP70` | en jeu : premier niveau, personnage à l'écran | mesuré | compresseur audio non fait ; le blocage intermittent au lancement d'une partie est corrigé (2026-12-26, attente par pointeur de fonction : `docs/optimisations.md`) |
 | Gauntlet: Dark Legacy | `GUNP5D` | en jeu : la tour, premier dialogue ; menus identiques à Dolphin | non vérifié | — |
-| Mario Party 6 | `GP6P01` | en jeu (2026-12-28) : plusieurs tours et mini-jeux joués par l'ordinateur | comparé à Dolphin (×1,00) | partie de 20 tours à mener au bout |
+| Mario Party 6 | `GP6P01` | jouable (2026-12-28) : partie de 20 tours entre quatre ordinateurs jusqu'aux résultats, sauvegarde relue après redémarrage ; joué par script seulement | comparé à Dolphin (×1,00) | mini-jeux au micro non essayés |
 | Super Mario Strikers | `G4QE01` | jouable (2026-12-28) : match complet, réglages relus après redémarrage ; joué par script seulement | comparé à Dolphin | coupes non essayées |
 | Super Smash Bros. Melee | `GALP01` | jouable (2026-12-28) : combats à quatre jusqu'aux résultats, records relus après redémarrage ; joué par script seulement | comparé à Dolphin | coins noirs et étiquettes déplacées en 16:9, sur demande seulement |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
@@ -38,7 +38,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 1. **Objectif** : un match, une course ou un chapitre va jusqu'à sa fin.
 2. **Sauvegarde** : faite par le jeu sur une carte neuve, puis relue **après un redémarrage** (Mario Power Tennis l'écrivait bien et la refusait ensuite).
 3. **Son** : musique **et** bruitages validés à l'oreille, ou comparés à Dolphin ; un volume mesuré ne suffit pas (Radiant Dawn jouait sans bruitages).
-4. **Vitesse** : 60 images/s (50 pour un jeu 50 Hz) dans la scène la plus lourde.
+4. **Vitesse** : 60 images/s (50 pour un jeu 50 Hz) dans la scène la plus lourde, d'après la durée des images **à l'écran** (`frame-times.txt.shown`, `docs/moteur.md`).
 5. **Joueur** : l'utilisateur y joue une dizaine de minutes sans gêne (`tools/play_session.py`). Souhaité, plus exigé (décision de l'utilisateur, 2026-12-27) : la page du jeu dit alors que seul un
    script y a joué.
 
@@ -52,6 +52,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Mario Power Tennis | ✓ | ✓ | ✓ | ✓ | ✓ 9 min |
 | Melee | ✓ | ✓ | comparé à Dolphin | ✓ (99 % des images sous 19 ms à quatre) | script seulement |
 | Strikers | ✓ | ✓ | comparé à Dolphin | ✓ (5 000 images, aucune au-dessus de 18,5 ms) | script seulement |
+| Mario Party 6 | ✓ | ✓ | comparé à Dolphin | ✓ (à l'écran : 15 images sur 14 983 restent plus de 25 ms) | script seulement |
 
 « Mesuré » : un niveau sonore normal a été enregistré (`--wav`), sans écoute humaine.
 
