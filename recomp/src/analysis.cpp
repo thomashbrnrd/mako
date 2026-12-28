@@ -551,6 +551,7 @@ bool never_ends(const Dol& dol, uint32_t head, uint32_t branch) {
 }
 
 void find_wait_loops(const Dol& dol, Analysis& an) {
+  std::set<uint32_t> working;
   for (const auto& [start, f] : an.functions) {
     for (uint32_t a = f.start; a < f.end; a += 4) {
       const uint32_t w = *dol.read32(a);
@@ -558,14 +559,21 @@ void find_wait_loops(const Dol& dol, Analysis& an) {
       if ((op != Op::b && op != Op::bc) || ppc_lk(w)) continue;
       const uint32_t t = ppc_branch_target(w, a);
       if (t < f.start || !loops_back(a, t)) continue;
-      if (IdleScan(dol).loop(t, a))
+      if (IdleScan(dol).loop(t, a)) {
         an.wait_loops[t] = PPC_WAIT_IDLE;
-      else if (never_ends(dol, t, a))
+        continue;
+      }
+      working.insert(t);
+      if (never_ends(dol, t, a))
         an.wait_loops.emplace(t, PPC_WAIT_ENDLESS);
       else if (waits_for_variable(dol, t, a) || asks_through_pointer(dol, t, a))
         an.wait_loops.emplace(t, PPC_WAIT_WORKING);
     }
   }
+  // Another way back to the same head does something, such as moving on to the
+  // next command of a list: that pass must not skip time (Harry Potter).
+  for (auto& [head, wait] : an.wait_loops)
+    if (wait == PPC_WAIT_IDLE && working.count(head)) wait = PPC_WAIT_WORKING;
 }
 
 bool has_words(const Dol& dol, const Function& f,
