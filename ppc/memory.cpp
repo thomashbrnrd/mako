@@ -285,6 +285,8 @@ extern "C" [[gnu::used]] ppc_v2d RARE_CALL_BODY(ppc_psq_load_elsewhere)(
       wbit ? 1.0 : ppc_dequantize(s, ea + ppc_quant_size(type), type, scale)};
 }
 
+typedef int32_t ppc_v2w __attribute__((vector_size(8)));
+
 // Integers in memory, the usual case.
 extern "C" PPC_RARE_CALL ppc_v2d ppc_psq_load_slow(PPCState* s, uint32_t ea,
                                                    uint32_t wbit,
@@ -292,13 +294,18 @@ extern "C" PPC_RARE_CALL ppc_v2d ppc_psq_load_slow(PPCState* s, uint32_t ea,
   const uint32_t type = (gqr >> 16) & 7, scale = (gqr >> 24) & 0x3F;
   if (type < 4 || !is_direct(ea))
     return ppc_psq_load_elsewhere(s, ea, wbit, gqr);
-  const bool bytes = ppc_quant_size(type) == 1;
-  const double first = ppc_dequantized(
-      bytes ? load_direct<1>(s, ea) : load_direct<2>(s, ea), type, scale);
-  if (wbit) return {first, 1.0};
-  return {first, ppc_dequantized(bytes ? load_direct<1>(s, ea + 1)
-                                       : load_direct<2>(s, ea + 2),
-                                 type, scale)};
+  // Both at once, extended to 32 bits: the slots then convert the same way.
+  const bool bytes = type == 4 || type == 6;
+  const uint32_t shift = bytes ? 24 : 16;
+  uint32_t raw = load_direct<2>(s, ea) << 16;  // the first on top
+  if (!bytes && !wbit) raw |= load_direct<2>(s, ea + 2);
+  const uint32_t top[2] = {raw, raw << (32 - shift)};
+  const ppc_v2w slots =
+      type >= 6 ? ppc_v2w{int32_t(top[0]) >> shift, int32_t(top[1]) >> shift}
+                : ppc_v2w{int32_t(top[0] >> shift), int32_t(top[1] >> shift)};
+  const double unit = ppc_pow2(-(int32_t(scale << 26) >> 26));
+  const ppc_v2d v = __builtin_convertvector(slots, ppc_v2d) * unit;
+  return wbit ? ppc_v2d{v[0], 1.0} : v;
 }
 
 extern "C" PPC_RARE_CALL void ppc_psq_store_elsewhere(PPCState* s, uint32_t ea,
@@ -317,12 +324,22 @@ extern "C" PPC_RARE_CALL void ppc_psq_store_slow(PPCState* s, uint32_t ea,
                                                  uint32_t gqr) {
   const uint32_t type = gqr & 7, scale = (gqr >> 8) & 0x3F;
   if (type >= 4 && is_direct(ea)) {
-    for (uint32_t i = 0, size = ppc_quant_size(type); i < 2 - wbit; ++i) {
-      const uint32_t raw = ppc_quantized(v[i], type, scale);
-      if (size == 1)
-        store_direct<1>(s, ea + i, raw);
-      else
-        store_direct<2>(s, ea + 2 * i, raw);
+    // Both slots at once, as ppc_quantized does one.
+    static constexpr double kLow[4] = {0, 0, -128, -32768},
+                            kHigh[4] = {255, 65535, 127, 32767};
+    const ppc_v2d low = ppc_v2d{} + kLow[type & 3],
+                  high = ppc_v2d{} + kHigh[type & 3];
+    ppc_v2d scaled = v * ppc_pow2(int32_t(scale << 26) >> 26);
+    scaled = (ppc_v2d)((ppc_v2i)scaled & (scaled == scaled));  // NaN gives 0
+    scaled = scaled < low ? low : scaled;
+    scaled = scaled > high ? high : scaled;
+    const ppc_v2w raw = __builtin_convertvector(scaled, ppc_v2w);
+    if (type == 5 || type == 7) {
+      store_direct<2>(s, ea, raw[0]);
+      if (!wbit) store_direct<2>(s, ea + 2, raw[1]);
+    } else {
+      store_direct<1>(s, ea, raw[0]);
+      if (!wbit) store_direct<1>(s, ea + 1, raw[1]);
     }
     return;
   }

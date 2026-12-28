@@ -251,6 +251,14 @@ Le contenu de chaque texture est relu à chaque image, au cas où le jeu l'aurai
 - Au tout premier passage du nouveau moteur, Radiant Dawn et Brawl ont pris 17 et 45 % de plus ; pas revu ensuite. Cause non cherchée, peut-être des shaders préparés en fond.
 - **Sans intérêt** : ne relire qu'une fois entre deux signaux de la carte graphique. Presque rien n'est relu deux fois, sauf les textures à palette de Radiant Dawn (3,8 Mo dont 2,0 utiles).
 
+### Mario Power Tennis : de 38,5 à 34,6 M d'instructions par image (2026-12-28)
+Match, moteur sans profil comme celui qui est livré, deux passages. Double Dash, Sunshine, Path of Radiance, Mario Kart Wii (un passage) et Twilight Princess (un passage non perturbé) : inchangés, à 0,4 % près.
+- **Une liste d'affichage, plusieurs formats** (`Gx::display_list`) : le même objet est dessiné avec deux formats de sommets en alternance, et nous n'en gardions qu'un : 26 % des listes étaient préparées
+  à nouveau sans avoir changé. Tous sont gardés. Double Dash et Radiant Dawn n'en ont aucune.
+- **Entiers des `psq`** (`ppc/memory.cpp`) : les deux moitiés converties ensemble, sans branchement. Tous les types et toutes les échelles sont comparés à la conversion d'une seule (`tests/test_sem.cpp`).
+- **Piège, le profil du moteur** : changer une fonction périme son profil, et le compilateur la traite moins bien. Sur ce Mac, ce changement a d'abord fait perdre 1 à 3 % aux autres jeux ; sans profil, rien.
+  Avant de juger un changement du moteur, comparer aussi deux moteurs construits avec `-DPPC_PROFILE=`. Avec le profil actuel, Double Dash et Sunshine gardent 1,5 à 2 % de trop : à enregistrer de nouveau.
+
 ## Mesurer un changement du moteur
 Garder une copie de l'ancien moteur (`cp build/engine/runtime/ppcrun_native <ailleurs>`), reconstruire, puis `python3 tools/bench_dolphin.py <ID> --card CARTE --before <copie>` : un passage
 de chaque (2 min 30 par passage), et deux de plus seulement si les instructions par image s'écartent de plus de 1 %. Un combat peut se dérouler autrement d'un passage à l'autre

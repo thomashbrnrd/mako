@@ -201,6 +201,42 @@ void conversions() {
   }
 }
 
+// Integers in memory: both slots against the conversion of one, for every type
+// and scale.
+void quantised() {
+  Cpu c;
+  const double specials[] = {0.0,     -0.0,     NAN,  INFINITY, -INFINITY,
+                             0.999,   -1.0,     -1.5, 127.5,    255.9,
+                             65536.0, -32769.0, 1e300};
+  uint64_t seed = 1;
+  auto next = [&] {
+    return seed = seed * 6364136223846793005u + 1442695040888963407u;
+  };
+  c.s.gpr[3] = 0x80000300;
+  for (uint32_t type = 4; type < 8; ++type)
+    for (uint32_t scale = 0; scale < 64; ++scale)
+      for (uint32_t i = 0; i < 64; ++i) {
+        c.s.spr[PPC_SPR_GQR0 + 1] = (scale << 8 | type) * 0x10001;
+        const uint32_t size = ppc_quant_size(type), w = i & 1u,
+                       raw = next() >> 32;
+        auto slot = [&](uint32_t n) {
+          const uint32_t ea = 0x80000300 + n * size;
+          return size == 1 ? ppc_read8(&c.s, ea) : ppc_read16(&c.s, ea);
+        };
+        ppc_write32(&c.s, 0x80000300, raw);
+        c.run(0xE0231000 | w << 15);  // psq_l f1,0(r3),w,qr1
+        CHECK_EQ(c.s.ps[1][0], ppc_dequantized(slot(0), type, scale));
+        CHECK_EQ(c.s.ps[1][1], w ? 1.0 : ppc_dequantized(slot(1), type, scale));
+        for (double& v : c.s.ps[1])
+          v = i % 3 ? int64_t(next()) / 0x1p47 : specials[(next() >> 32) % 13];
+        c.run(0xF0231000 | w << 15);  // psq_st f1,0(r3),w,qr1
+        CHECK_EQ(uint32_t(slot(0)), ppc_quantized(c.s.ps[1][0], type, scale));
+        CHECK_EQ(uint32_t(slot(1)),
+                 w ? (size == 1 ? raw >> 16 & 0xFF : raw & 0xFFFF)
+                   : ppc_quantized(c.s.ps[1][1], type, scale));
+      }
+}
+
 }  // namespace
 
 int main() {
@@ -211,6 +247,7 @@ int main() {
   for (uint32_t address : {0x80000200u, 0xE0000200u, 0xC0000200u})
     paired_singles(address);
   conversions();
+  quantised();
   if (g_failures) {
     std::printf("%d check(s) failed\n", g_failures);
     return 1;

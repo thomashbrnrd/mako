@@ -101,8 +101,9 @@ uint32_t Gx::read_pointer() const {
 
 // Writing a state register the value it holds changes nothing: games resend
 // most of their state for each material (Mario Kart: 60 % of the BP writes).
-// Told apart here, before the full decoder and its cost.
-inline size_t Gx::command(const uint8_t* p, size_t n) {
+// Told apart here, before the full decoder and its cost. In line whatever
+// the profile says: it runs tens of thousands of times a frame.
+[[gnu::always_inline]] inline size_t Gx::command(const uint8_t* p, size_t n) {
   if (n >= 5 && p[0] == 0x61 && !bp_masked_ && !g_trace && !desynced_) {
     const uint32_t value = be32(p + 1);
     if (bp_sent_[value >> 24] == value) return 5;
@@ -447,11 +448,20 @@ void Gx::display_list(uint32_t addr, uint32_t size) {
   size_t next = 0;  // run
   for (uint32_t done = 0; done < size;) {
     if (cached && is_triangle_draw(list[done])) {
-      if (next == cached->runs.size())
-        cached->runs.push_back(read_run(list, done, size));
-      Run& run = cached->runs[next++];
-      if (run.start != done || !same_format(run))
-        run = read_run(list, done, size);
+      // Some lists are drawn in several formats in turn (an object, then its
+      // shadow), so each one's runs are kept: usually the next is the one.
+      std::vector<Run>& runs = cached->runs;
+      size_t tried = 0;
+      for (; tried < runs.size(); ++tried, ++next) {
+        if (next >= runs.size()) next = 0;
+        if (runs[next].start == done && same_format(runs[next])) break;
+      }
+      if (tried == runs.size()) {
+        if (runs.size() >= size) runs.clear();  // formats that never return
+        next = runs.size();
+        runs.push_back(read_run(list, done, size));
+      }
+      Run& run = runs[next++];
       if (run.bytes) {
         stats_.commands += run.draws.draws;
         stats_.draws += run.draws.draws;
