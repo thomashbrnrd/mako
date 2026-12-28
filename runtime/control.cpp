@@ -132,6 +132,10 @@ void Control::parse(const std::string& line) {
     for (uint32_t offset; in >> std::hex >> offset;)
       peek.peek.push_back(offset);
     if (!peek.peek.empty()) steps_.push_back(peek);
+  } else if (cmd == "dump") {
+    Step dump;
+    std::getline(in >> std::ws, dump.dump);
+    steps_.push_back(dump);
   } else if (cmd == "speed") {
     double factor = 1;
     in >> factor;
@@ -166,6 +170,11 @@ void Control::apply(uint32_t port, PadInput& pad) {
     if (!steps_.front().mark.empty())
       std::fprintf(stderr, "control: mark %s\n", steps_.front().mark.c_str());
     if (!steps_.front().peek.empty()) peek(steps_.front().peek);
+    if (!steps_.front().dump.empty())
+      if (std::FILE* f = std::fopen(steps_.front().dump.c_str(), "wb")) {
+        std::fwrite(ram_, 1, PPC_RAM_SIZE, f);
+        std::fclose(f);
+      }
     steps_.pop_front();
   }
   if (steps_.empty()) return;
@@ -179,5 +188,8 @@ void Control::apply(uint32_t port, PadInput& pad) {
     pad.c_x = step.pad.c_x;
     pad.c_y = step.pad.c_y;
   }
+  // A trigger clicks at the end of its travel; many games only read the travel.
+  if (step.pad.buttons & button_bits("l")) pad.l = 0xFF;
+  if (step.pad.buttons & button_bits("r")) pad.r = 0xFF;
   --step.fields;
 }

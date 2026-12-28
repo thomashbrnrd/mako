@@ -23,6 +23,7 @@
 //   peek BASE [OFFSET ...]     print the 4 words the pointers lead to
 //                              (hexadecimal): each offset is added, after
 //                              reading the pointer at the address so far
+//   dump FILE                  write MEM1 to FILE, to look for an address
 // Commands run one after the other; buttons: a b x y start z l r up down left
 // right. A command may start with p2, p3 or p4 to play that controller port
 // instead of the first (each port has its own queue, so players act together);
@@ -43,6 +44,7 @@ class Control {
     bool has_stick = false;
     uint32_t fields = 0;
     std::string mark;
+    std::string dump;
     std::vector<uint32_t> peek;
     bool has_c_stick = false;
   };

@@ -432,6 +432,8 @@ erreur instructive, et ranger ses captures hors dépôt (dossier indiqué là).
   `GFEP01/prologue-map`, `GOME01/match`, `RMCP01/licence`, `RMCP01/race`, `RMCP01/race-2p`,
   `RMCP01/battle`, `RSBE01/fight`, `RMCP01/race-finish` (`autorace` conduit jusqu'à l'arrivée ; `peek` lit la mémoire du jeu). La commande `speed` s'applique dès sa lecture : la placer après une `capture`. Disques et builds : `tools/games.py` (partagé avec les tests). En écrire un nouveau pour
   chaque parcours qu'on refait.
+- **Conduire un personnage** (2026-12-28) : `tools/walk.py` l'amène à des points de la carte en lisant sa position et la caméra. Pour un nouveau jeu, trouver ces deux adresses avec la commande
+  `dump FICHIER` (méthode : `docs/GZ2P01.md`). `press l` et `press r` enfoncent aussi la gâchette analogique, sans quoi la caméra de Zelda ne se recentre pas.
 - **Jouer soi-même (agent)** : `--render --speed 4 --control /chemin/ctl` puis écrire des commandes dans le tube
   (`printf 'press a\nwait 240\n' > ctl` ; `press left`, `press a+start 10`, `stick X Y N` (décalages −127…127),
   `wait N`, `speed 1`, `mark TEXTE`, préfixe `p2`…`p4` pour un autre port), et capturer l'écran. En ×4 : ~230 images/s, vsync coupée, son accéléré. Chemin vers le jeu : avertissement →
