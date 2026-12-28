@@ -241,10 +241,21 @@ Twilight Princess 69,5 → 64,3 et Double Dash 36,6 → 35,2 (trois passages cha
 - Les shaders changent : ceux déjà gardés sur le disque sont recompilés une fois.
 - Reste, si besoin : les valeurs immédiates (64 octets à chaque tracé), que l'on pourrait lire dans un tampon par `firstInstance`.
 
+### Reconnaître les textures (2026-12-28)
+Le contenu de chaque texture est relu à chaque image, au cas où le jeu l'aurait changé : 1 à 5,7 Mo par image selon le jeu, 0,5 instruction par octet avec XXH3.
+- **Hachage par l'AES du processeur** (`content_hash`, `patches/aurora.patch`) : 0,22 instruction par octet, 2,2 fois plus rapide (ARM) ; x86 aussi (1,3 fois, sous Rosetta), XXH3 ailleurs.
+  Essai à part : 795 000 textures presque semblables, aucune confusion.
+- **Listes d'affichage** : quatre calculs de front au lieu d'un, 0,13 → 0,05 M de cycles pour 0,6 Mo (essai à part).
+- M d'instructions par image, avant → après : Radiant Dawn 22,1 → 21,5 et Mario Kart Wii 40,5 → 38,8 (trois passages, médianes, le premier de Radiant Dawn écarté : voir dessous), Double Dash 35,7 → 34,8 et
+  Path of Radiance 14,8 → 14,6 (deux), Sunshine 34,1 → 33,7, Twilight Princess 64,4 → 64,1, Wind Waker inchangé à 56,9 (un). Mac chargé par un autre travail : temps, cycles et énergie non concluants.
+- Au tout premier passage du nouveau moteur, Radiant Dawn et Brawl ont pris 17 et 45 % de plus ; pas revu ensuite. Cause non cherchée, peut-être des shaders préparés en fond.
+- **Sans intérêt** : ne relire qu'une fois entre deux signaux de la carte graphique. Presque rien n'est relu deux fois, sauf les textures à palette de Radiant Dawn (3,8 Mo dont 2,0 utiles).
+
 ## Mesurer un changement du moteur
 Garder une copie de l'ancien moteur (`cp build/engine/runtime/ppcrun_native <ailleurs>`), reconstruire, puis `python3 tools/bench_dolphin.py <ID> --card CARTE --before <copie>` : un passage
 de chaque (2 min 30 par passage), et deux de plus seulement si les instructions par image s'écartent de plus de 1 %. Un combat peut se dérouler autrement d'un passage à l'autre
 (Brawl : 30,4 ou 31,9 M pour le même moteur) : un écart ne compte que s'il se répète.
+Un trajet « from a new card » veut une carte que le moteur crée lui-même (`--memcard` vers un fichier absent) : un fichier rempli de `FF` laisse le jeu sur ses questions de carte mémoire. Regarder la capture.
 
 ### Brawl, où passe le temps (2026-12-27)
 Combat du banc : 29,3 M d'instructions par image, dont 22 sur le fil principal (60 % code du jeu, 40 % moteur) et 5 sur le fil de rendu. Regardé, sans gain facile :

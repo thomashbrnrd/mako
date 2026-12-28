@@ -285,7 +285,17 @@ uint64_t hash_bytes(const uint8_t* p, size_t n) {
     const auto m = static_cast<unsigned __int128>(a) * b;
     return uint64_t(m) ^ uint64_t(m >> 64);
   };
-  uint64_t h = 0x9E3779B97F4A7C15ull ^ n, w[2];
+  uint64_t h = 0x9E3779B97F4A7C15ull ^ n, w[8];
+  // Four at once: each product waits for the one before it.
+  for (uint64_t h1 = h, h2 = h, h3 = h; n >= 64;) {
+    std::memcpy(w, p, 64);
+    h = mix(w[0] ^ 0xA0761D6478BD642Full, w[1] ^ h);
+    h1 = mix(w[2] ^ 0xE7037ED1A0B428DBull, w[3] ^ h1);
+    h2 = mix(w[4] ^ 0x8EBC6AF09C88C6E3ull, w[5] ^ h2);
+    h3 = mix(w[6] ^ 0x589965CC75374CC3ull, w[7] ^ h3);
+    p += 64, n -= 64;
+    if (n < 64) h = mix(h ^ h1, h2 ^ h3);
+  }
   for (; n >= 16; p += 16, n -= 16) {
     std::memcpy(w, p, 16);
     h = mix(w[0] ^ 0xA0761D6478BD642Full, w[1] ^ h);

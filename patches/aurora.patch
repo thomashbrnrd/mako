@@ -91,6 +91,72 @@ index 2f74fa1..7b2ce6b 100644
 +}
  void VISetFrameBufferScale(float scale) { aurora::window::set_frame_buffer_scale(scale); }
  }
+diff --git a/lib/gfx/content_hash.hpp b/lib/gfx/content_hash.hpp
+new file mode 100644
+index 0000000..155ac72
+--- /dev/null
++++ b/lib/gfx/content_hash.hpp
+@@ -0,0 +1,60 @@
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <initializer_list>
++
++#include <xxhash.h>
++
++#if defined(__aarch64__) && defined(__ARM_FEATURE_AES)
++#include <arm_neon.h>
++#define AURORA_AES_HASH // no attribute needed
++#elif defined(__x86_64__) && defined(__clang__)
++#include <immintrin.h>
++#define AURORA_AES_HASH __attribute__((target("aes")))
++#endif
++
++namespace aurora {
++/// Tells the contents of textures apart, within a run only. Megabytes are read again every frame: the processor's
++/// AES round mixes 16 bytes in two instructions, for less than half the cost of XXH3.
++#ifdef AURORA_AES_HASH
++#ifdef __aarch64__
++using HashBlock = uint8x16_t;
++inline HashBlock hash_round(HashBlock state, HashBlock data) { return vaesmcq_u8(vaeseq_u8(state, data)); }
++#else
++using HashBlock = __m128i;
++AURORA_AES_HASH inline HashBlock hash_round(HashBlock state, HashBlock data) {
++  return _mm_aesenc_si128(_mm_xor_si128(state, data), _mm_setzero_si128());
++}
++#endif
++
++AURORA_AES_HASH inline XXH128_hash_t content_hash(const void* input, size_t size) {
++  const auto* bytes = static_cast<const uint8_t*>(input);
++  const uint64_t seeds[8] = {size, 1, size, 2, size, 3, size, 4};
++  HashBlock state[4], block[4];
++  std::memcpy(state, seeds, sizeof(state));
++  const auto absorb = [&](const void* from) AURORA_AES_HASH {
++    std::memcpy(block, from, sizeof(block));
++    for (int i = 0; i < 4; ++i) {
++      state[i] = hash_round(state[i], block[i]);
++    }
++  };
++  for (; size >= sizeof(block); bytes += sizeof(block), size -= sizeof(block)) {
++    absorb(bytes);
++  }
++  uint8_t rest[sizeof(block)] = {};
++  std::memcpy(rest, bytes, size);
++  absorb(rest);
++  HashBlock all = state[0];
++  for (const int i : {1, 2, 3, 0, 1, 2, 3}) {
++    all = hash_round(all, state[i]);
++  }
++  XXH128_hash_t hash;
++  std::memcpy(&hash, &all, sizeof(hash));
++  return hash;
++}
++#else
++inline XXH128_hash_t content_hash(const void* input, size_t size) { return XXH3_128bits(input, size); }
++#endif
++} // namespace aurora
 diff --git a/lib/gfx/efb.cpp b/lib/gfx/efb.cpp
 index 6764311..51317e9 100644
 --- a/lib/gfx/efb.cpp
@@ -1559,6 +1625,35 @@ index 7cc9726..205b0cd 100644
 +UniformSlot build_uniform(const ShaderInfo& info) noexcept;
  u8 color_channel(GXChannelID id) noexcept;
  }; // namespace aurora::gx
+diff --git a/lib/gx/texture.cpp b/lib/gx/texture.cpp
+index 33a8c99..b838860 100644
+--- a/lib/gx/texture.cpp
++++ b/lib/gx/texture.cpp
+@@ -1,5 +1,6 @@
+ #include "texture.hpp"
+ 
++#include "../gfx/content_hash.hpp"
+ #include "../gfx/lru_cache.hpp"
+ #include "../gfx/recording.hpp"
+ #include "../gfx/tex_copy_conv.hpp"
+@@ -274,7 +275,7 @@ TextureKeys hash_texture_source(const GXTexObj_& obj, const GXTlutObj_* tlut, bo
+ 
+   TextureKeys keys;
+   keys.contentKey = {
+-      .textureHash = XXH3_128bits(obj.data, textureBytes),
++      .textureHash = content_hash(obj.data, textureBytes),
+       .width = obj.width(),
+       .height = obj.height(),
+       .format = obj.format(),
+@@ -342,7 +343,7 @@ TextureKeys hash_texture_source(const GXTexObj_& obj, const GXTlutObj_* tlut, bo
+   if (tlut != nullptr) {
+     const size_t tlutBytes = texture::tlut_source_size(tlut->numEntries);
+     CHECK(tlut->data != nullptr && tlutBytes != 0, "invalid TLUT source for content hash");
+-    keys.contentKey.tlutHash = XXH3_128bits(tlut->data, tlutBytes);
++    keys.contentKey.tlutHash = content_hash(tlut->data, tlutBytes);
+     keys.contentKey.tlutFormat = static_cast<u32>(tlut->format);
+     keys.contentKey.tlutEntries = tlut->numEntries;
+     s_stats.hashedBytes += tlutBytes;
 diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
 index 97f886f..58b63a5 100644
 --- a/lib/webgpu/gpu.cpp
