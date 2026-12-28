@@ -57,6 +57,14 @@ class ScreenSides {
     return 0;
   }
 
+  // The edge, if a tall piece of the middle group goes past only that one: the
+  // border of a mask (a telescope). It follows the screen, the rest the middle.
+  double border(const Box& element) const {
+    const bool left = element.left < -0.98, right = element.right > 0.98;
+    if (menu_ || left == right || element.top - element.bottom < 1) return 0;
+    return left ? element.left : element.right;
+  }
+
   void next_picture() {
     groups_ = grouped(drawn_);
     drawn_.clear();

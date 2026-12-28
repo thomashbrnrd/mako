@@ -37,6 +37,22 @@ int main() {
     game.next_picture();
   }
 
+  // A telescope: columns around a circle, all touching.
+  const Box column{-1.01, -0.6, -0.8, 0.8}, circle{-0.6, 0.6, -0.8, 0.8},
+      other_column{0.6, 0.9999, -0.8, 0.8};
+  ScreenSides mask;
+  for (int picture = 0; picture < 2; ++picture) {
+    mask.scene();
+    mask.side(circle), mask.side(other_column);
+    check("mask stays together", mask.side(column), 0);
+    check("left border", mask.border(column), -1.01);
+    check("right border", mask.border(other_column), 0.9999);
+    check("circle", mask.border(circle), 0);
+    check("whole screen", mask.border(screen), 0);
+    check("corner over a view", mask.border(corner), 0);
+    mask.next_picture();
+  }
+
   // Over a 2D background: a menu, whose columns stay together.
   ScreenSides menu;
   for (int picture = 0; picture < 2; ++picture) {
@@ -47,6 +63,7 @@ int main() {
     check("opposite corner", menu.background(opposite, 3, kNarrow), 0);
     const int column = menu.side(left);
     if (picture == 1) check("menu column", column, 0);
+    check("menu border", menu.border({-1, -0.6, -1, 1}), picture ? 0 : -1);
     check("out of view", menu.side(hidden), -1);
     menu.next_picture();
   }

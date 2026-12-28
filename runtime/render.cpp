@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -119,6 +120,7 @@ class AuroraSink final : public GxSink {
     }
     if (op == 0x61 && (p[1] == 0x20 || p[1] == 0x21 || p[1] == 0x59)) {
       scissor(be32(p + 1));
+      scissor_.reset();
       return;
     }
     // "Cull all" (genMode bits 14-15) is fatal in Aurora: such triangles are
@@ -352,6 +354,11 @@ class AuroraSink final : public GxSink {
       else {
         labels_ = false;
         side = sides_.side(box);
+        if (const double edge = side || columns_ ? 0 : sides_.border(box)) {
+          const double inner = edge < 0 ? box.right : box.left;
+          narrow = float((edge - inner * narrow) / (edge - inner));
+          side = edge;
+        }
       }
     }
     // The point that does not move, as pixels: an edge or the middle.
@@ -361,11 +368,33 @@ class AuroraSink final : public GxSink {
     const float shift =
         (1 - narrow) * (still - (to_float(view[3]) - 342)) / half;
     narrow_screen_copy(xf_[0x1026] == 0 && half >= 300 ? narrow : 1);
+    move_scissor(narrow, still, to_float(view[3]) - 342, half);
     if (narrow == narrow_ && shift == shift_) return;
     narrow_ = narrow, shift_ = shift;
     uint8_t cmd[5 + 28] = {0x10, 0x00, 0x06, 0x10, 0x20};  // Aurora wants all 7
     std::memcpy(cmd + 5, &xf_[0x1020], 28);
     xf(cmd, sizeof cmd);
+  }
+
+  // The scissor follows what it cuts (the breath gauge of The Wind Waker), but
+  // for the edges it shares with the view.
+  void move_scissor(float narrow, float still, float centre, float half) {
+    const int left = int(bp_[0x20] >> 12 & 0x7FF) - 342,
+              right = int(bp_[0x21] >> 12 & 0x7FF) - 341;
+    const auto moved = [&](int x) {
+      return narrow == 1 || std::abs(x - centre) > half - 1
+                 ? x
+                 : int(std::lround(still + narrow * (x - still)));
+    };
+    const std::pair edges{moved(left), moved(right)};
+    if (edges == scissor_) return;
+    scissor_ = edges;
+    const auto send = [&](uint32_t reg, int x) {
+      scissor(reg << 24 | uint32_t(std::max(x + 342, 0)) << 12 |
+              (bp_[reg] & 0x7FF));
+    };
+    send(0x20, edges.first);
+    send(0x21, edges.second - 1);
   }
 
   // Heat, water: a 3D draw that shows a copy of the screen where it stands
@@ -920,6 +949,7 @@ class AuroraSink final : public GxSink {
   bool modern_camera_;
   float narrow_ = 1, shift_ = 0;  // of the projection Aurora has
   ScreenSides sides_;
+  std::optional<std::pair<int, int>> scissor_;  // as sent, see move_scissor()
   std::unordered_set<uint32_t> screen_copies_;  // addresses, as in BP
   uint32_t narrowed_matrix_ = 0;
   float shown_left_ = 0, shown_width_ = 640;  // of the picture, on the screen

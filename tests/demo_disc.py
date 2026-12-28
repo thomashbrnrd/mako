@@ -31,6 +31,7 @@ SQUARES = {
     "missing texture coordinates": (128, 255, 0),  # Harry Potter
     "lines 480 to 528": (0, 128, 255),  # European games
     "a copy ending between two pixels": (255, 255, 128),  # Twilight Princess
+    "a scissor in a wide picture": (0, 96, 0),  # The Wind Waker's breath gauge
 }
 
 
@@ -249,9 +250,29 @@ def copied(right, data):
     )
 
 
+def moved_scissor(right):
+    """At the right of a 2D view of the whole width: a wide picture moves it further right than its own width."""
+    left, width = 432, 16
+    corners = [(left, 484), (left + width, 484), (left + width, 520), (left, 520)]
+    return b"".join(
+        [
+            area(0, 0, 640, 528),
+            bp(0x20, 342 + left << 12 | 342),
+            bp(0x21, 341 + left + width << 12 | 869),
+            struct.pack(">BH", 0x80, 4),
+            *(
+                struct.pack(">3f4B", x / 320 - 1, 1 - y / 264, -0.5, *right, 255)
+                for x, y in corners
+            ),
+            bp(0x20, 342 << 12 | 342),
+            bp(0x21, 981 << 12 | 869),
+        ]
+    )
+
+
 def pictures(data):
     """The commands of the first picture, those of all the others, and the texture that changes between them."""
-    _, alpha, many, depth, plane, skipped, missing, lines, copy = SQUARES.values()
+    _, alpha, many, depth, plane, skipped, missing, lines, copy, cut = SQUARES.values()
     texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
     start = [
         cp(0x30, 60 << 6),
@@ -300,6 +321,7 @@ def pictures(data):
         changing,
         area(0, 480, 480, 48) + quad(lines),
         copied(copy, data),
+        moved_scissor(cut),
         *end,
     ]
     parts = [b"".join(p) for p in (first, others)]
