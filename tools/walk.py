@@ -15,7 +15,10 @@ import sys
 import time
 
 # Per game: pointers to the character's position, to the camera's, and to the point the camera looks at (x, y, z).
-GAMES = {"GZ2P01": ("8040DF0C 4D0", "8040DED4 D8", "8040DED4 E4")}
+GAMES = {
+    "GZ2P01": ("8040DF0C 4D0", "8040DED4 D8", "8040DED4 E4"),
+    "GZLP01": ("803D21F4 1F8", "803D2040 D8", "803D2040 E4"),
+}
 
 
 def main():

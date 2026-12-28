@@ -361,7 +361,7 @@ class Dolphin(Side):
         )
         (config / "GCPadNew.ini").write_text(
             "[GCPad1]\nDevice = Pipe/0/p1\nButtons/A = `Button A`\nButtons/B = `Button B`\nButtons/X = `Button X`\n"
-            "Buttons/Start = `Button START`\n"
+            "Buttons/Y = `Button Y`\nButtons/Start = `Button START`\n"
             "Main Stick/Up = `Axis MAIN Y +`\nMain Stick/Down = `Axis MAIN Y -`\n"
             "Main Stick/Left = `Axis MAIN X -`\nMain Stick/Right = `Axis MAIN X +`\n"
             "D-Pad/Up = `Button D_UP`\nD-Pad/Down = `Button D_DOWN`\nD-Pad/Left = `Button D_LEFT`\nD-Pad/Right = `Button D_RIGHT`\n"
