@@ -1,7 +1,7 @@
 # Lanceur Mako
 
 Commencé le 2026-12-25. App dans `launcher/`, séparée du recompilateur : une discussion Claude s'occupe du lanceur, une autre du
-recompilateur. Interface en anglais.
+recompilateur. Interface en anglais et en français (demande de l'utilisateur, 2026-12-28).
 
 ```sh
 launcher/build.sh             # build/launcher/Mako.app
@@ -33,6 +33,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   deux sens ; Wii : le dossier `data` est copié. `Mako/Same Saves/<ID>` garde l'empreinte de la dernière version commune, ce qui dit lequel des deux côtés a changé.
   Une sauvegarde remplacée va dans `Mako/Old Saves/<ID> <date>` ; une carte vide ou abîmée n'en remplace jamais une. Si les deux ont changé (jeu déjà joué des deux
   côtés avant le partage), Mako demande laquelle garder, une seule fois.
+- **Langues** (`web/words.js`) : textes en anglais dans le code (`t('…')`), leur français dans ce fichier. Réglage « Language » : Automatic (la langue du système, sinon l'anglais), English ou
+  Français. Les réglages gardés et les messages de `main.cpp` restent en anglais ; la page les traduit. Les jeux, eux, ne suivent pas ce réglage.
 - **Écran d'un jeu** (choisi par l'utilisateur le 2026-12-26, parmi trois) : la barre courbe de l'accueil par-dessus l'image du jeu, « Menu » à gauche,
   « Start » à droite. Au lancement, la barre descend et l'image s'approche ; elle remonte quand le jeu se ferme.
 - **Son** (`web/sound.js`) : musique et bruitages originaux, calculés sur place ; rien de Nintendo. Se coupe pendant un jeu ; réglage « Sound ».

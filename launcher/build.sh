@@ -52,6 +52,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <dict>
   <key>CFBundleName</key><string>Mako</string>
   <key>CFBundleIdentifier</key><string>local.mako.launcher</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
   <key>CFBundleExecutable</key><string>Mako</string>
   <key>CFBundleIconFile</key><string>Mako</string>
   <key>CFBundlePackageType</key><string>APPL</string>

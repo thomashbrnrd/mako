@@ -1,5 +1,6 @@
 // The menu. In the app, main.cpp answers host(); opened in a browser, a few made-up games take its place.
 import { createSound } from './sound.js';
+import { languages, speak, t } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const app = window.webkit?.messageHandlers?.mako ?? window.chrome?.webview; // macOS, Windows
@@ -81,7 +82,7 @@ function meter(game) {
 function tile(game) {
   const made = element(
     'button',
-    { className: 'tile', ariaLabel: game.native ? `${game.title}, native` : game.title, onclick: () => open(game) },
+    { className: 'tile', ariaLabel: game.native ? t('{0}, native', game.title) : game.title, onclick: () => open(game) },
     picture(game),
   );
   made.dataset.id = game.id;
@@ -92,8 +93,8 @@ function drawGrid() {
   const add = element('button', { className: 'tile add', onclick: () => host('add-folder') });
   add.append(
     ...(state.games
-      ? [element('b', { textContent: '+' }), state.games.length ? 'Add games' : 'Choose the folder with your games']
-      : ['Looking for games…']),
+      ? [element('b', { textContent: '+' }), t(state.games.length ? 'Add games' : 'Choose the folder with your games')]
+      : [t('Looking for games…')]),
   );
   const tiles = [...(state.games ?? []).map(tile), add];
   const at = Math.max(0, all().indexOf(lastTile));
@@ -229,7 +230,7 @@ function hide(id) {
   focusOn(front === $('#menu') ? back : (front.querySelector('[autofocus]') ?? front.querySelector('button')));
 }
 
-const choice = (label, onclick, autofocus = false) => element('button', { className: 'choice', textContent: label, onclick, autofocus });
+const choice = (label, onclick, autofocus = false) => element('button', { className: 'choice', textContent: t(label), onclick, autofocus });
 
 /// The menu's own bar, with other things on it.
 const bar = (...content) => element('footer', {}, $('#menu footer > svg').cloneNode(true), ...content);
@@ -243,8 +244,8 @@ function ask(title, note, ...choices) {
   show(
     '#problem',
     shape,
-    element('h1', { textContent: title }),
-    element('p', { textContent: note }),
+    element('h1', { textContent: t(title) }),
+    element('p', { textContent: t(note) }),
     element('div', { className: 'answers' }, ...choices),
   );
 }
@@ -325,7 +326,8 @@ function refreshGame() {
 
 // Only when the game was already played on both sides, before they shared one save.
 function askForSave({ id, ...dates }) {
-  const day = side => new Date(dates[side] * 1000).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' });
+  const day = side =>
+    new Date(dates[side] * 1000).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric' });
   const keep = side => () => {
     hide('#problem');
     host('play', id, side);
@@ -333,7 +335,7 @@ function askForSave({ id, ...dates }) {
   const newest = dates.dolphin > dates.mako ? 'dolphin' : 'mako';
   const save = side => {
     const made = choice(day(side), keep(side), newest === side);
-    made.append(element('span', { textContent: newest === side ? 'Most recent' : 'Older' }));
+    made.append(element('span', { textContent: t(newest === side ? 'Most recent' : 'Older') }));
     return made;
   };
   play('open');
@@ -356,7 +358,7 @@ function askForUpdate() {
   };
   play('open');
   ask(
-    `Mako ${state.update} is available`,
+    t('Mako {0} is available', state.update),
     'It takes a few seconds. Your games and saves stay as they are.',
     choice('Not Now', () => hide('#problem')),
     choice('Update', update, true),
@@ -365,7 +367,7 @@ function askForUpdate() {
 
 function showInstall({ installing }) {
   const text = $('#installing'); // gone: the player does something else meanwhile
-  if (installing !== undefined && text) text.textContent = installing < 100 ? `${installing}%` : 'Almost ready…';
+  if (installing !== undefined && text) text.textContent = installing < 100 ? t('{0}%', installing) : t('Almost ready…');
 }
 
 async function closeGame() {
@@ -382,6 +384,7 @@ const values = {
   sound: soundChoices,
   appearance: ['Light', 'Dark', 'Automatic'],
   fullscreen: ['On', 'Off'],
+  language: languages,
 };
 function set(key, value) {
   state.settings[key] = value;
@@ -392,10 +395,26 @@ function set(key, value) {
 
 function applySettings() {
   document.documentElement.dataset.appearance = state.settings.appearance ?? 'Light';
+  changeLanguage();
   if ($('#settings').hidden) return;
   const at = [...$('#settings').querySelectorAll('button')].indexOf(document.activeElement);
   drawSettings();
   focusOn($('#settings').querySelectorAll('button')[Math.max(at, 0)]);
+}
+
+let spoken;
+function changeLanguage() {
+  const language = state.settings.language ?? languages[0];
+  if (language === spoken) return;
+  spoken = language;
+  speak(language);
+  for (const named of document.querySelectorAll('#menu [aria-label]')) {
+    named.dataset.label ??= named.ariaLabel; // the English
+    named.ariaLabel = t(named.dataset.label);
+  }
+  host('name-menu', `${t('Hide Mako')}\n${t('Quit Mako')}`);
+  drawGrid();
+  showTime();
 }
 
 function drawSettings() {
@@ -404,8 +423,8 @@ function drawSettings() {
     const made = element(
       'button',
       { className: 'setting', onclick },
-      element('b', { textContent: label }),
-      element('span', { textContent: value }),
+      element('b', { textContent: t(label) }),
+      element('span', { textContent: t(value) }),
     );
     made.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true"><use href="#${icon}"/></svg>`);
     return made;
@@ -417,9 +436,9 @@ function drawSettings() {
   const count = state.games?.length;
   show(
     '#settings',
-    element('h1', { textContent: 'Settings' }),
+    element('h1', { textContent: t('Settings') }),
     setting('folder', 'Add a Games Folder', folders, () => host('add-folder')),
-    setting('search', 'Look for New Games', state.games ? `${count} ${count === 1 ? 'game' : 'games'}` : 'Looking…', () =>
+    setting('search', 'Look for New Games', state.games ? t(count === 1 ? '{0} game' : '{0} games', count) : 'Looking…', () =>
       reload('reload'),
     ),
     setting('image', 'Pictures', 'Download again', () => reload('forget-pictures')),
@@ -430,6 +449,7 @@ function drawSettings() {
     turning('speaker', 'Sound', 'sound'),
     turning('contrast', 'Appearance', 'appearance'),
     turning('corners', 'Full Screen', 'fullscreen'),
+    turning('globe', 'Language', 'language'),
     bar(
       choice('Menu', () => hide('#settings')),
       element('p', { textContent: `Mako ${version}` }),
@@ -447,20 +467,20 @@ function drawControllers() {
     return element(
       'div',
       { className: `player ${pad ? '' : 'absent'} ${waited ? 'waited' : ''}` },
-      element('b', { textContent: `P${i + 1}` }),
+      element('b', { textContent: t('P{0}', i + 1) }),
       icon,
-      element('span', { textContent: pad?.name ?? (waited ? 'Press any button' : 'No controller') }),
+      element('span', { textContent: pad?.name ?? t(waited ? 'Press any button' : 'No controller') }),
       element('div', {}, battery(pad)),
     );
   };
   show(
     '#controllers',
-    element('h1', { textContent: 'Controllers' }),
+    element('h1', { textContent: t('Controllers') }),
     element('div', { className: 'players' }, ...[0, 1, 2, 3].map(card)),
     element('p', {
       textContent: choosing
-        ? `Player ${joined + 1}, press any button on your controller.${joined ? ' Everyone is here? Player 1, press again.' : ''}`
-        : 'Press L or R to see which controller is which.',
+        ? `${t('Player {0}, press any button on your controller.', joined + 1)}${joined ? ` ${t('Everyone is here? Player 1, press again.')}` : ''}`
+        : t('Press L or R to see which controller is which.'),
     }),
     choosing
       ? bar(choice('Done', () => host('order', 'stop')))
@@ -485,7 +505,7 @@ function drawBatteries() {
     return element(
       'div',
       { className: pad ? '' : 'absent' },
-      element('b', { textContent: `P${i + 1}` }),
+      element('b', { textContent: t('P{0}', i + 1) }),
       $('#controllers-button svg').cloneNode(true),
       battery(pad),
     );
@@ -559,7 +579,7 @@ function receive(news) {
         choice('Quit Game', () => host('stop')),
       ),
       element('div', { className: 'batteries' }),
-      element('p', { className: 'hint', textContent: 'To pause, hold both small middle buttons of the controller for a second.' }),
+      element('p', { className: 'hint', textContent: t('To pause, hold both small middle buttons of the controller for a second.') }),
     );
     drawBatteries();
   } else if (news.playing === null) {
@@ -567,7 +587,7 @@ function receive(news) {
     hide('#running');
     state.playing = null;
   }
-  if (news.stopped) problem(`${state.games.find(game => game.id === news.stopped)?.title ?? 'The game'} stopped unexpectedly.`);
+  if (news.stopped) problem(t('{0} stopped unexpectedly.', state.games.find(game => game.id === news.stopped)?.title ?? t('The game')));
   if (news.update) {
     state.update = news.update;
     $('#update-button').hidden = false;
@@ -580,11 +600,13 @@ function receive(news) {
       choice('OK', () => hide('#problem'), true),
     );
   if (news.problem) problem(news.problem);
+  if (news.notStarted) problem(t('The game could not start: {0}', news.notStarted));
   showInstall(news);
   if (news.installs) showInstalls(news.installs);
   if (news.notInstalled)
     problem(
-      `${state.games.find(game => game.id === news.notInstalled)?.title} could not be installed.${news.offline ? ' Check your internet connection.' : ''}`,
+      t('{0} could not be installed.', state.games.find(game => game.id === news.notInstalled)?.title) +
+        (news.offline ? ` ${t('Check your internet connection.')}` : ''),
     );
   if (news.twoSaves) askForSave(news.twoSaves);
 }
@@ -716,7 +738,7 @@ function demo(word, id) {
     'Night Library',
   ];
   if (word === 'ready') {
-    receive({ settings: { version: 'demonstration', folders: 'Demonstration' }, controllers: [] });
+    receive({ settings: { version: t('demonstration'), folders: 'Demonstration' }, controllers: [] });
     receive({
       games: names.map((title, i) => ({
         id: title.replace(' ', ''),
@@ -758,11 +780,15 @@ function demo(word, id) {
   if (word === 'add-folder') problem('Mako for Mac finds the games on your computer. This page only shows its menu.');
 }
 
-function tellTime() {
+function showTime() {
   const now = new Date();
-  $('#clock time').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  $('#clock span').textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  setTimeout(tellTime, 60000 - (now % 60000));
+  const language = document.documentElement.lang === 'fr' ? 'fr' : 'en-GB';
+  $('#clock time').textContent = now.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
+  $('#clock span').textContent = now.toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function tellTime() {
+  showTime();
+  setTimeout(tellTime, 60000 - (Date.now() % 60000));
 }
 
 $('#settings-button').onclick = () => {
@@ -780,7 +806,7 @@ $('#previous').onclick = () => focusOn(all()[(state.page - 1) * perPage]);
 $('#next').onclick = () => focusOn(all()[(state.page + 1) * perPage]);
 for (const gesture of ['keydown', 'mousedown']) addEventListener(gesture, () => context.resume());
 setInterval(tendMusic, 500);
+changeLanguage();
 tellTime();
-drawGrid();
 requestAnimationFrame(watchControllers);
 host('ready');

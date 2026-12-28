@@ -42,8 +42,9 @@ void quit();
 void script(const std::string& code);      // runs it in the page
 void on_main(std::function<void()> work);  // the only one to call from another thread
 void set_fullscreen(bool on);
-Screen screen();                       // the one the launcher is on
-void bring_to_front(int64_t process);  // 0: the launcher
+void name_menu(const std::string& hide, const std::string& quit);  // the system's own menu, if it has one
+Screen screen();                                                   // the one the launcher is on
+void bring_to_front(int64_t process);                              // 0: the launcher
 void stand(Layer layer);
 Surface show_surface();  // black, under the page, which then stands as a window would
 void drop_surface();

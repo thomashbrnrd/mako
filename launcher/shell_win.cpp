@@ -430,6 +430,8 @@ static bool extract(const fs::path& archive, const fs::path& to) {
   return wait_for(made.hProcess) == 0;
 }
 
+void shell::name_menu(const std::string&, const std::string&) {}
+
 std::string shell::update_archive() { return "Mako-Windows.zip"; }
 
 // A program that runs can be renamed, not replaced: what was there waits in Mako.old for the next start.

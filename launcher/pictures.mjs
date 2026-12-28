@@ -21,7 +21,7 @@ for (const appearance of ['Light', 'Dark']) {
   for (const [name, menu] of Object.entries(pictures)) {
     await send('Page.navigate', { url: page });
     await wait(1000);
-    const settings = { version, folders: 'Games', appearance };
+    const settings = { version, folders: 'Games', appearance, language: 'English' };
     await run(`receive(${JSON.stringify({ settings, controllers })}); ${menu}`);
     await wait(1200);
     const format = name.split('.')[1];

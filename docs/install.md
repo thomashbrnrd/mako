@@ -44,6 +44,7 @@ A game in a .zip does not appear either: unpack it first.
 - **Installing a game:** Mako translates it from your own disc into a program for your computer. Games with an arrow are not installed yet. After an update of Mako, some are installed again by themselves.
 - **Which games work:** not all of them. [The list](https://thomashbrnrd.github.io/mako/games.html) says how far each one plays: some stop at their menus.
 - **Wii games:** those that accept a GameCube controller can be played; those that need a Wii Remote cannot yet. A Wii game is missing from the menu? [Convert it](#a-wii-game-does-not-appear).
+- **Language:** the menus follow your system, in English or French. The settings let you choose another.
 - **Saves:** if you played a game in Dolphin on this computer, Mako goes on with the same save, and Dolphin gets it back too.
 - **Updates:** [what each version brings](https://thomashbrnrd.github.io/mako/changelog.html). A button appears at the bottom of the menu when a new version is out. Mako then updates itself, only if you say so.
 - **Privacy:** to find covers, Mako sends the disc IDs of your games to GameTDB, reads a list of logos on GitHub, looks there for a new version of itself, and downloads from there what installs the games. It sends nothing else.

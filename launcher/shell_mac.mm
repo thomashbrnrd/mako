@@ -88,6 +88,13 @@ static void tick_after(double seconds) {
   });
 }
 
+static NSMenuItem *hiding, *quitting;
+
+void shell::name_menu(const std::string& hide, const std::string& quit) {
+  hiding.title = @(hide.c_str());
+  quitting.title = @(quit.c_str());
+}
+
 void shell::run(const Page& the_page, bool fullscreen) {
   page = the_page;
   NSApplication* app = NSApplication.sharedApplication;
@@ -95,8 +102,8 @@ void shell::run(const Page& the_page, bool fullscreen) {
   static Host* host = [Host new];
   app.delegate = host;
   NSMenu* menu = [NSMenu new];
-  [menu addItemWithTitle:@"Hide Mako" action:@selector(hide:) keyEquivalent:@"h"];
-  [menu addItemWithTitle:@"Quit Mako" action:@selector(terminate:) keyEquivalent:@"q"];
+  hiding = [menu addItemWithTitle:@"Hide Mako" action:@selector(hide:) keyEquivalent:@"h"];
+  quitting = [menu addItemWithTitle:@"Quit Mako" action:@selector(terminate:) keyEquivalent:@"q"];
   app.mainMenu = [NSMenu new];
   [app.mainMenu addItemWithTitle:@"Mako" action:nil keyEquivalent:@""].submenu = menu;
 

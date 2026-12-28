@@ -533,8 +533,7 @@ static void play(const std::string& id, Saves::Side keep) {
   const auto words = command(id, game->second);
   shell::set_fullscreen(true);
   playing = id;
-  if (!(words[0].ends_with(".dylib") ? start_inside(words) : start_process(words)))
-    return send("problem:" + json(std::string("The game could not start: ") + SDL_GetError()));
+  if (!(words[0].ends_with(".dylib") ? start_inside(words) : start_process(words))) return send("notStarted:" + json(SDL_GetError()));
   stop_asked = 0;
   paused = false;
   curtain = true;
@@ -894,7 +893,9 @@ static void on_message(const std::string& message) {
     settings[first] = last;
     save_settings();
     if (first == "fullscreen") shell::set_fullscreen(last == "On");
-  } else if (word == "play")
+  } else if (word == "name-menu")
+    shell::name_menu(rest.substr(0, rest.find('\n')), rest.substr(rest.find('\n') + 1));
+  else if (word == "play")
     play(first, last == "dolphin" ? Saves::Side::Dolphin : last == "mako" ? Saves::Side::Ours : Saves::Side::None);
   else if (word == "install-game" && games.contains(first)) {
     if (std::ranges::find(installs.games, first) == installs.games.end()) installs.games.push_back(first);
