@@ -331,6 +331,10 @@ l'avertissement, dont une part d'interpréteur : `ppc::execute`). DolRecomp est 
 - **Cœurs rapides** : ne comparer cycles et % de CPU qu'à parts égales (colonne du banc) ; macOS nous met souvent sur les cœurs économes.
 - Le banc donne aussi la **régularité** (durée d'image p50, p99, pire), depuis le même journal des deux côtés (`--frame-times`,
   `LogRenderTimeToFile` chez Dolphin).
+- **Ce que voit le joueur est dans `<journal>.shown`** (macOS ; durée réelle de chaque image à l'écran, `runtime/shown_mac.mm`). L'autre journal date la fin du travail
+  du jeu, que la file d'images prêtes lisse ensuite : plateau de Mario Party 6 (2026-12-28), 3 302 images « lentes » sur 14 988 pour le jeu, 15 à l'écran. Le compte varie
+  beaucoup d'un passage à l'autre (134 puis 3, même moteur) : jeu à l'heure ou en retard de 50 à 80 ms sur son horloge. Juger une saccade sur `.shown`, à vitesse 1.
+- **Noter l'alimentation du Mac** (`pmset -g | grep lowpower`) : sur batterie en économie d'énergie, l'écran passe de 120 à 60 Hz et le processeur ralentit.
 - Profil d'une scène (~45 s) : `python3 tools/profile_scene.py <ID> <mesure> --card CARTE`. Les instructions par image
   se reproduisent bien ; les millisecondes, non.
 - `--mute` : aucun son sorti ; les lancements automatiques l'utilisent. Cartes prêtes :

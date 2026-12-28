@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from games import ENGINE, ROOT
+from games import ENGINE, ROOT, keep_display_on
 from rebuild import COMPILER
 
 sys.path.insert(0, str(ROOT / "tests/regression"))
@@ -39,6 +39,7 @@ def step(name, *commands):
 
 
 def main():
+    keep_display_on()
     tests = {c.game_id: c.__name__ for c in test_games.GameTests.__subclasses__()}
     games = sys.argv[1:] or ["GOME01"]
     if games == ["all"]:

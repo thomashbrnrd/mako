@@ -13,7 +13,8 @@ A route is a list of control pipe commands (runtime/control.hpp: press, stick, w
   [p2 ...] random N    random buttons and sticks for about N fields; anywhere, {A,B} is a random number from A to B:
                        the same --seed gives the same ones, so the same game
   capture NAME         when the game gets there, save the window as DIR/NAME.png
-The game's messages go to DIR/log.txt, the milliseconds between its frames to DIR/frame-times.txt,
+The game's messages go to DIR/log.txt, the milliseconds between its frames to DIR/frame-times.txt, those each picture
+stayed on the screen (what the player sees; at speed 1) to DIR/frame-times.txt.shown,
 the memory card as the game left it to DIR/card.raw.
 Lines starting with # are comments. The game runs 4 times faster unless the route says otherwise; --keep leaves
 the window open at the end (to play on). Needs the Screen Recording permission (tools/capture_window.sh).

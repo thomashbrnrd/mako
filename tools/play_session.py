@@ -8,7 +8,8 @@ left; the first starts from SAVE, a copy of the player's own save, or nothing. E
 ~/Library/Application Support/ppcrecomp/<ID>/sessions/ (never in the repository):
   tape.txt    the controllers, field by field; everything else is computed again on replay (runtime/tape.hpp)
   start*      the save it started from; "end*" the one it left
-  log.txt, frame-times.txt    messages, and milliseconds between frames as the player had them
+  log.txt     messages
+  frame-times.txt, frame-times.txt.shown    milliseconds between the game's frames, and between pictures on the screen
   route.txt   replays it 4 times faster with tools/drive.py; copy it to add waits and captures
 A change to the emulated clock (runtime/hw.cpp) or to a game's timing makes a recording drift: note the commit.
 """
@@ -78,9 +79,11 @@ def main():
             stderr=log,
             check=False,
         ).returncode
-    times = sorted(float(t) for t in (folder / "frame-times.txt").read_text().split())
+    times = sorted(
+        float(t) for t in (folder / "frame-times.txt.shown").read_text().split()
+    )
     print(
-        f"exit code {code}; {sum(times) / 60000:.1f} minutes, frame times: median {times[len(times) // 2]:.1f} ms, "
+        f"exit code {code}; {sum(times) / 60000:.1f} minutes, on the screen: median {times[len(times) // 2]:.1f} ms, "
         f"99th percentile {times[len(times) * 99 // 100]:.1f} ms, longest {times[-1]:.0f} ms"
     )
 
