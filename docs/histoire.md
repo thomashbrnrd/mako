@@ -135,6 +135,12 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
   toujours voir un test échouer.
 - **Mille fois la même poignée de main** (28 déc.) : à chaque objet dessiné, nous refaisions les présentations avec la carte graphique, et lui donnions trente matrices pour une seule utile. Une seule
   présentation sert maintenant pour des dizaines d'objets : 5 millions d'instructions de moins par image dans Twilight Princess. La batterie, elle, ne voit pas encore la différence.
+- **Une lettre jamais ouverte** (28 déc.) : Harry Potter restait au menu, une image toutes les 0,7 seconde. Le jeu écrit ses dessins dans un cahier pendant que la carte graphique lit l'autre, puis
+  il échange les deux. Nous ne lisions que le cahier en cours d'écriture : le jeu attendait, perdait patience, et passait à l'image suivante. Trente lignes plus tard, Harry, Ron et Hermione
+  traversent la forêt en feu, trouvent le Portoloin et rentrent à Poudlard. Un script tenait la baguette.
+- **Un jeu lent sur un Mac qui ne fait rien** (28 déc.) : le niveau fini, on allait écrire « Playable ». La mesure de vitesse dit 7 images par seconde, processeur à 6 %. Le jeu relit une liste,
+  commande après commande ; nous croyions qu'il patientait, et avancions poliment l'horloge à chaque fois. Tout le premier niveau avait été joué au ralenti sans que personne ne le remarque.
+  Leçon : une belle capture ne dit rien de la vitesse.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

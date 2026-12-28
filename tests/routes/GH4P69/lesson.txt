@@ -1,0 +1,34 @@
+# From a card saved after the first level (test-cards/level2.raw): the save is read back, then the first lesson, up to the class.
+game GH4P69
+card ~/Library/Application Support/ppcrecomp/GH4P69/test-cards/level2.raw
+wait 700
+press a
+wait 2000
+press start
+wait 700
+press right
+wait 150
+press a
+wait 300
+press a
+wait 800
+capture slots
+press a
+wait 700
+capture lesson-choice
+press a
+wait 400
+press a
+wait 200
+press a
+wait 400
+press a
+wait 200
+press a
+wait 200
+press a
+wait 200
+capture intro
+press a
+wait 1900
+capture class

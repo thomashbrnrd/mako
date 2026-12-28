@@ -39,7 +39,7 @@ Each game is checked before it opens this way: **Mario Kart: Double Dash!!**, up
 
 <!-- games -->
 
-Of the 18 games tried, 11 are playable. Mako gives the processor less work than Dolphin in 10 of the 10 measured. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+Of the 18 games tried, 12 are playable. Mako gives the processor less work than Dolphin in 10 of the 10 measured. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
 
 | Game | Mako | Dolphin | Difference | Energy |
 | :-- | --: | --: | --: | --: |

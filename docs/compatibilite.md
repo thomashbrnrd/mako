@@ -22,7 +22,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |
-| Harry Potter et la Coupe de Feu | `GH4P69` | menu principal | non vérifié | — |
+| Harry Potter et la Coupe de Feu | `GH4P69` | jouable (2026-12-28) : premier niveau du campement au Portoloin, sauvegarde relue après redémarrage, première leçon ; joué par script seulement | comparé à Dolphin | rien au-delà ; `docs/GH4P69.md` |
 
 ## Quand un jeu est-il « Playable » ? (2026-12-26)
 Échelle de la page des jeux (`docs/games.json`, expliquée aux joueurs dans `docs/measures.html` ; `docs/game.html?id=<ID>` montre le détail de n'importe quel jeu, tiré de ce fichier), inspirée de [celle de Dolphin](https://dolphin-emu.org/compat/) :
@@ -54,6 +54,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Strikers | ✓ | ✓ | comparé à Dolphin | ✓ (5 000 images, aucune au-dessus de 18,5 ms) | script seulement |
 | Mario Party 6 | ✓ | ✓ | comparé à Dolphin | ✓ (à l'écran : 15 images sur 14 983 restent plus de 25 ms) | script seulement |
 | Twilight Princess | ✓ | ✓ | comparé à Dolphin | ✓ (30 images/s voulues par le jeu ; village : 11 images sur 880 en retard, Mac en économie d'énergie) | script seulement |
+| Harry Potter | ✓ (premier niveau) | ✓ | comparé à Dolphin | ✓ 25 images/s voulues par le jeu (les mêmes sous Dolphin) | script seulement |
 | Wind Waker | ✓ (début de l'histoire) | ✓ | comparé à la console | 30 images/s voulues par le jeu ; 28 images sur 1 138 restent 50 ms ou plus à l'écran | utilisateur au début, puis script |
 
 « Mesuré » : un niveau sonore normal a été enregistré (`--wav`), sans écoute humaine.
@@ -78,6 +79,9 @@ partie « Written for this game » de la page de chaque jeu. **12 jeux sur 16 to
 
 - **Boucles d'attente qui travaillent** (Harry Potter) : `while (variable) travail();`, où seule une interruption change la
   variable. L'analyse les reconnaît (`waits_for_variable`) et y livre les interruptions, sans faire sauter l'horloge.
+- **Commandes écrites d'avance** (Harry Potter) : le jeu remplit un tampon de commandes pendant que la puce graphique en lit un autre, puis les échange. Le second n'était jamais lu : une
+  image toutes les 733 ms (`docs/moteur.md`). Notre disque en garde une case.
+- **Listes prises pour des attentes** (Harry Potter) : une boucle qui parcourt une liste de commandes faisait sauter l'horloge à chaque pas, d'où 7 images/s (`docs/optimisations.md`).
 - **Threads de repos** (Radiant Dawn) : `for (;;) travail();`, sans aucune sortie ; les interruptions y sont livrées aussi.
 - **Shaders** : chaque objet dont le shader n'était pas prêt était omis, d'où des écrans noirs de plusieurs secondes à la première
   visite d'une scène. L'image attend désormais, plusieurs fils les préparent, et chaque jeu a son propre cache.

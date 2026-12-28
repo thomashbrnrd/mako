@@ -945,8 +945,8 @@
  "GH4P69": {
   "name": "Harry Potter and the Goblet of Fire",
   "console": "GameCube",
-  "state": "Menus",
-  "note": "Main menu.",
+  "state": "Playable",
+  "note": "The first level from the camp to the Portkey, save read back after a restart, start of the first lesson; 25 frames per second, as the original. Played by a script only; sound compared with the original.",
   "generic": {
    "date": "2026-12-27",
    "values": {
@@ -955,6 +955,35 @@
     "total_lines": 15150,
     "adaptations": [],
     "speed_profile": false
+   }
+  },
+  "image": {
+   "date": "2026-12-28",
+   "values": {
+    "autosave": {
+     "match": 99.7,
+     "still": 99.9
+    },
+    "title": {
+     "match": 99.0,
+     "still": 100.0
+    },
+    "main-menu": {
+     "match": 99.2,
+     "still": 53.2
+    },
+    "slots": {
+     "match": 99.3,
+     "still": 68.5
+    },
+    "characters": {
+     "match": 98.8,
+     "still": 24.1
+    },
+    "first-level": {
+     "match": 95.0,
+     "still": 1.8
+    }
    }
   }
  },
