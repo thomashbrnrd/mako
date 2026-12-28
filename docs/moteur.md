@@ -304,6 +304,8 @@ Build : `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake 
 Optimisations et améliorations à faire : `docs/optimisations.md` (liste classée, à tenir à jour).
 `OSLoadContext` est recompilé (son `rfi` final pose seulement PC et MSR) et appelé en natif par
 `ppc_load_context` ; plus d'interpréteur sur les changements de thread.
+Un processus de Mario Party 6 a pour adresse de retour sa propre entrée : s'il se termine, il recommence (459 fois dans un mini-jeu). `thread_main` boucle donc, au lieu de
+s'arrêter au deuxième retour (« OS thread exit returned », 2026-12-28) ; l'interpréteur le faisait déjà, le défaut n'est apparu qu'avec les modules traduits.
 Défauts de rendu connus (2026-12-10) :
 - **Corrigé** : carrés bleus ou roses derrière les icônes d'armes. L'atlas d'icônes est lu avec la même palette
   en RGB5A3 (menus) et en RGB565 (ailleurs) ; Aurora indexe les remplacements sur le contenu, pas sur le format

@@ -76,13 +76,13 @@ Resume* bind(uint32_t ctx, uint32_t pc) {
   jump_to(r->buf);
 }
 
-// A new OS thread: its registers are loaded, it starts at its entry point and
-// returns into OSExitThread.
+// A new thread: its registers are loaded, it starts at its entry point. An OS
+// thread returns into OSExitThread, which never returns; a process of Mario
+// Party returns to its own entry point and starts again, as often as it likes.
 void thread_main() {
   PPCState* s = g_state;
   ppc_call(s, s->pc, s->lr);
-  ppc_call(s, s->lr & ~3u, 0);
-  fatal("OS thread exit returned", s->pc);
+  for (;;) ppc_call(s, s->lr & ~3u, 0);
 }
 
 [[noreturn]] void start_thread() {
