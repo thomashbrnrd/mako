@@ -95,6 +95,8 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
   - ce qui couvre toute la largeur (fondus, fonds, même en morceaux qui se touchent) est étiré ;
   - la largeur est celle de l'image affichée, pas de la zone de dessin : Path of Radiance dessine sur 640 points et en montre 608 ;
   - un dessin 3D qui montre une copie de l'écran là où il se trouve (chaleur, eau) lit cette copie resserrée d'autant (`narrow_screen_copy`) : sans cela, Peach était en double dans Sunshine ;
+  - un haut morceau du groupe central qui dépasse d'un seul côté est la bordure d'un cache (la longue-vue de Wind Waker) : elle suit le bord de l'écran, le reste le centre (`border()`) ;
+  - la zone de découpe suit ce qu'elle coupe (`move_scissor`) : sinon la jauge de souffle de Wind Waker perdait sa moitié droite. Case « a scissor in a wide picture » de notre disque, joué en 16:9 ;
   - Aurora ne lit la projection que si ses sept registres arrivent ensemble.
 - **Par jeu** : `flat_scenery()`, les fonds de menu qui sont des modèles 3D (Wind Waker) ; `world_label()`, les étiquettes qui suivent un objet (« P1 » dans Double Dash) ; `patch_culling()`, ce que
   le jeu accepte de dessiner. Wind Waker, Double Dash et Sunshine sautent tout ce qui sort du 4:3 : personnages et arbustes surgissaient sur les côtés (vu par l'utilisateur). Dans les trois, une
@@ -106,7 +108,7 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
 | Jeu | 16:9 | Vu | Reste à faire |
 |---|---|---|---|
 | Double Dash | d'office | menus, un, deux et quatre joueurs ; quatre joueurs sur dix circuits | six circuits, batailles |
-| Wind Waker | d'office | Outset, menus, deux parties de l'utilisateur | deux bandes plus sombres autour de « SAVE » ; gravures de la légende étirées |
+| Wind Waker | d'office | Outset, menus, longue-vue, nage, deux parties de l'utilisateur | deux bandes plus sombres autour de « SAVE » ; gravures de la légende étirées |
 | Sunshine | sur demande | choix du fichier, piste d'atterrissage, pause | la suite du jeu ; une partie de l'utilisateur |
 | Path of Radiance | sur demande | menus, carte du prologue | les unités et les fleurs disparaissent près du bord : `8004E300` compare leur position à 0 et 608 (`80377348`, seul lecteur), mais ce zéro sert partout, il faudrait changer le code traduit ; le titre du résumé de la carte est étiré |
 | Melee | sur demande | menus, quatre combats, trois terrains | ciel trop étroit (coins noirs) ; étiquettes « CP » écartées de leur combattant ; loupe au milieu de l'image |

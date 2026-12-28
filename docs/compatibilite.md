@@ -17,7 +17,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Super Smash Bros. Melee | `GALP01` | jouable (2026-12-28) : combats à quatre jusqu'aux résultats, records relus après redémarrage ; joué par script seulement | comparé à Dolphin | coins noirs et étiquettes déplacées en 16:9, sur demande seulement |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
 | Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde relue après redémarrage |
-| Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; trois parties de l'utilisateur, en 16:9 pour les deux dernières | comparé à la console (×1,00) | rien au-delà d'Outset |
+| Zelda: The Wind Waker | `GZLP01` | jouable (2026-12-28) : tunique, longue-vue, oiseau et bateau des pirates, quatre leçons d'épée, sauvegarde relue après redémarrage ; trois parties de l'utilisateur au début, le reste par script | comparé à la console (×1,00) | ni l'épée, ni la forêt, ni la mer ; `docs/GZLP01.md` |
 | Zelda: Twilight Princess | `GZ2P01` | jouable (2026-12-28) : premier soir complet (source, village à cheval, dix chèvres rentrées), sauvegarde relue après redémarrage ; forêt identique à Dolphin à 99,5 % ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà du premier soir ; `docs/GZ2P01.md` |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
@@ -54,6 +54,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Strikers | ✓ | ✓ | comparé à Dolphin | ✓ (5 000 images, aucune au-dessus de 18,5 ms) | script seulement |
 | Mario Party 6 | ✓ | ✓ | comparé à Dolphin | ✓ (à l'écran : 15 images sur 14 983 restent plus de 25 ms) | script seulement |
 | Twilight Princess | ✓ | ✓ | comparé à Dolphin | ✓ (30 images/s voulues par le jeu ; village : 11 images sur 880 en retard, Mac en économie d'énergie) | script seulement |
+| Wind Waker | ✓ (début de l'histoire) | ✓ | comparé à la console | 30 images/s voulues par le jeu ; 28 images sur 1 138 restent 50 ms ou plus à l'écran | utilisateur au début, puis script |
 
 « Mesuré » : un niveau sonore normal a été enregistré (`--wav`), sans écoute humaine.
 

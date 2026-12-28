@@ -1127,8 +1127,8 @@
  "GZLP01": {
   "name": "Zelda: The Wind Waker",
   "console": "GameCube",
-  "state": "In game",
-  "note": "A new quest and the first minutes on Outset Island, played by hand. Opens in widescreen, and the right stick turns the view the way it points.",
+  "state": "Playable",
+  "note": "The start of the story on Outset Island, up to the pirate ship, and the first sword lessons; save read back after a restart. The first minutes played by hand, the rest by a script; nothing tried beyond the island. Opens in widescreen, and the right stick turns the view the way it points.",
   "image": {
    "date": "2026-12-27",
    "values": {

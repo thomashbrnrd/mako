@@ -130,6 +130,9 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **Dix chèvres** (28 déc.) : pour finir la première soirée de Twilight Princess sans personne à la manette, il faut un berger. Un script lit en mémoire où sont Link, la caméra et les chèvres,
   et galope derrière elles. Quelques minutes perdues à garder dix objets du décor, qui ne bougeaient pas ; les vraies chèvres, elles, sont toutes rentrées.
 - **La bande orange de Twilight Princess** (28 déc.) : un liseré au bord droit, que l'on prendrait pour un effet de lumière. La comparaison avec Dolphin le désigne aussitôt : une colonne de trop dans une copie.
+- **La moitié d'une jauge** (28 déc.) : Wind Waker semblait prêt, il ne restait qu'à mesurer sa vitesse. Sur la capture finale, Link nage, et sa jauge de souffle est coupée en deux. En 4:3 elle est entière :
+  en écran large, nous déplacions l'élément, pas la fenêtre qui le découpe. La case ajoutée à notre disque a d'abord réussi sans la correction : son violet existait déjà dans un dégradé voisin. Leçon :
+  toujours voir un test échouer.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.
