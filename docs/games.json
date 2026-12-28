@@ -1153,40 +1153,6 @@
   "speed": {
    "date": "2026-12-27",
    "values": {
-    "airstrip": {
-     "dolphin": {
-      "runs": 1,
-      "instructions_per_frame": 37.7,
-      "cycles_per_frame": 24.0,
-      "p_core_share": 40.6,
-      "fps": 30.0,
-      "p50_ms": 33.4,
-      "p99_ms": 43.9,
-      "worst_ms": 75.3,
-      "cpu_percent": 31.0,
-      "cpu_ms_per_frame": 10.4,
-      "cpu_mj_per_frame": 7.2,
-      "gpu_ms_per_frame": 5.7,
-      "memory_mb": 794.6,
-      "load": 1.9
-     },
-     "ours": {
-      "runs": 1,
-      "instructions_per_frame": 35.3,
-      "cycles_per_frame": 18.7,
-      "p_core_share": 53.3,
-      "fps": 30.0,
-      "p50_ms": 33.3,
-      "p99_ms": 36.7,
-      "worst_ms": 48.8,
-      "cpu_percent": 25.9,
-      "cpu_ms_per_frame": 8.6,
-      "cpu_mj_per_frame": 6.2,
-      "gpu_ms_per_frame": 5.0,
-      "memory_mb": 944.9,
-      "load": 3.3
-     }
-    },
     "story": {
      "dolphin": {
       "runs": 1,
