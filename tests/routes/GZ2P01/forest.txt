@@ -1,0 +1,20 @@
+# Continues a save made in the forest (test card forest.raw), to compare the scene and its halo with Dolphin: tools/compare_images.py GZ2P01 --scenario this --card forest.raw.
+wait 1500
+press start
+wait 300
+press start
+wait 300
+press a
+wait 400
+press a
+wait 400
+press a
+wait 400
+press a
+wait 400
+press a
+wait 400
+press a
+wait 1200
+capture forest
+wait 120

@@ -123,6 +123,9 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
   montre rien. Le journal de macOS, si : à chaque fois, un menu de la barre était ouvert. Le jeu attendait qu'il choisisse.
 - **Melee et Strikers « Playable »** (28 déc.) : combat jusqu'aux résultats, K.-O. relus sur la carte après redémarrage, 60 images/s. Le terrain noir de Strikers a disparu entre-temps,
   sans doute grâce à une correction faite pour un autre jeu.
+- **Quatre ordinateurs jouent à Mario Party 6** (28 déc.) : une partie de vingt tours sans personne, pour voir. Au bout de quelques mini-jeux, tout s'arrête : un personnage du jeu, une fois son rôle fini, doit le
+  reprendre depuis le début, et nous ne le laissions recommencer qu'une fois. Puis l'image vire au magenta : là, ce n'était pas nous. Un autre programme faisait redémarrer la carte graphique du Mac.
+- **La bande orange de Twilight Princess** (28 déc.) : un liseré au bord droit, que l'on prendrait pour un effet de lumière. La comparaison avec Dolphin le désigne aussitôt : une colonne de trop dans une copie.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

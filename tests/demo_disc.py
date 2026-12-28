@@ -30,6 +30,7 @@ SQUARES = {
     "vertices of index 0xFFFF": (255, 128, 128),  # Mario Power Tennis
     "missing texture coordinates": (128, 255, 0),  # Harry Potter
     "lines 480 to 528": (0, 128, 255),  # European games
+    "a copy ending between two pixels": (255, 255, 128),  # Twilight Princess
 }
 
 
@@ -66,7 +67,7 @@ def rgb565(colour):
 CHANGED = rgb565(next(iter(SQUARES.values()))) * 0x10001
 
 
-def texture(address, form=4, size=4, place=0):  # RGB565, a single tile
+def texture(address, form=4, size=4, place=0):  # RGB565
     return b"".join(
         [
             bp(0x80 + place, 0),
@@ -226,9 +227,31 @@ def missing_coordinates(right, data):
     return state(textured=True, coordinates=False) + texture(address) + quad(WRONG)
 
 
+def copied(right, data):
+    size = 18  # to line 500: between two pixels in a window of 480 or 960 lines
+    copy = data.place(bytes(5 * 5 * 32))
+    return b"".join(
+        [
+            area(480, 480, 160, 48),
+            quad(WRONG),
+            area(490, 481, 20, 20),
+            quad(right),  # only this may be copied
+            bp(0x49, 482 << 10 | 491),
+            bp(0x4A, (size - 1) << 10 | size - 1),
+            bp(0x4B, (copy & 0x1FFFFFF) >> 5),
+            bp(0x4D, 5),
+            bp(0x52, 0x40),  # to a texture, RGB565
+            area(480, 480, 160, 48),
+            state(textured=True),
+            texture(copy, size=size),
+            quad(WRONG, coordinates=True),
+        ]
+    )
+
+
 def pictures(data):
     """The commands of the first picture, those of all the others, and the texture that changes between them."""
-    _, alpha, many, depth, plane, skipped, missing, lines = SQUARES.values()
+    _, alpha, many, depth, plane, skipped, missing, lines, copy = SQUARES.values()
     texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
     start = [
         cp(0x30, 60 << 6),
@@ -275,7 +298,8 @@ def pictures(data):
         bp(0x66, 0x1000),  # the texture is not set again
         bp(0x66, 0x1100),
         changing,
-        area(0, 480, 640, 48) + quad(lines),
+        area(0, 480, 480, 48) + quad(lines),
+        copied(copy, data),
         *end,
     ]
     parts = [b"".join(p) for p in (first, others)]

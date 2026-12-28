@@ -12,13 +12,13 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Mario Power Tennis | `GOME01` | jouable : matchs complets, victoire relue après redémarrage ; essayé par l'utilisateur | validé à l'écoute | coupe non essayée |
 | Astérix & Obélix XXL | `GAGP70` | en jeu : premier niveau, personnage à l'écran | mesuré | compresseur audio non fait ; le blocage intermittent au lancement d'une partie est corrigé (2026-12-26, attente par pointeur de fonction : `docs/optimisations.md`) |
 | Gauntlet: Dark Legacy | `GUNP5D` | en jeu : la tour, premier dialogue ; menus identiques à Dolphin | non vérifié | — |
-| Mario Party 6 | `GP6P01` | en jeu : une partie commence, premier plateau | non vérifié | — |
+| Mario Party 6 | `GP6P01` | en jeu (2026-12-28) : plusieurs tours et mini-jeux joués par l'ordinateur | comparé à Dolphin (×1,00) | partie de 20 tours à mener au bout |
 | Super Mario Strikers | `G4QE01` | jouable (2026-12-28) : match complet, réglages relus après redémarrage ; joué par script seulement | comparé à Dolphin | coupes non essayées |
 | Super Smash Bros. Melee | `GALP01` | jouable (2026-12-28) : combats à quatre jusqu'aux résultats, records relus après redémarrage ; joué par script seulement | comparé à Dolphin | coins noirs et étiquettes déplacées en 16:9, sur demande seulement |
 | Fire Emblem: Radiant Dawn (Wii) | `RFEP01` | jouable à la manette GameCube : prologue fini, combats 3D, sauvegardes relues, début du chapitre 1 ; essayé par l'utilisateur | validé à l'écoute | `docs/RFEP01.md` |
 | Super Mario Sunshine | `GMSP01` | en jeu (2026-12-27) : fichier créé, vidéo d'arrivée, Mario court et nage à l'aérodrome de Delfino ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes ; sauvegarde relue après redémarrage |
 | Zelda: The Wind Waker | `GZLP01` | en jeu (2026-12-27) : fichier créé, légende, Link se promène sur Outset ; trois parties de l'utilisateur, en 16:9 pour les deux dernières | comparé à la console (×1,00) | rien au-delà d'Outset |
-| Zelda: Twilight Princess | `GZ2P01` | en jeu : création de sauvegarde, premières scènes | non vérifié | — |
+| Zelda: Twilight Princess | `GZ2P01` | en jeu (2026-12-28) : premières scènes, Link marche dans la forêt, sauvegarde relue après redémarrage ; forêt identique à Dolphin à 99,5 % ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà des premières minutes |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |

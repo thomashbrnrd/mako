@@ -120,3 +120,11 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
   du fond deviennent lisibles et le damier du bord de piste va plus loin. Coût non mesurable : 47,6 M d'instructions par image contre 47,5 sur l'île de Wind Waker, 60 images/s tenues dans Strikers.
 - **Bords lissés (MSAA 4×)** : essayé, écarté. Wind Waker relit la profondeur de l'image, ce qu'Aurora ne sait pas faire avec ce mode (« Depth tex copies from multisampled EFB targets are not
   supported », le jeu s'arrête) ; Strikers tient 60 images/s. À trois fois la résolution d'origine, les bords sont déjà nets : le gain ne vaut pas d'écrire cette copie.
+
+## Zones copiées en image agrandie (2026-12-28)
+Bande orange au bord droit de Twilight Princess : le halo du jeu réduit l'image par copies successives. Agrandie, la zone copiée finit entre deux pixels ; Aurora arrondissait vers l'extérieur et emportait
+une colonne que le jeu n'avait pas redessinée, encore pleine du décor. `map_logical_scissor` prend maintenant les pixels dont le centre est dans la zone, comme le dessin. Forêt : 98,4 → 99,5 % identique
+à Dolphin (`tests/routes/GZ2P01/forest.txt`). Case « a copy ending between two pixels » de notre disque.
+
+**Textures magenta puis image figée** : ce n'est pas le jeu, la carte graphique a redémarré (un autre programme peut en être la cause). Vérifier avant de chercher :
+`log show --last 1h --predicate 'eventMessage CONTAINS "Caused GPU"'`. Le jeu, lui, continue sans image jusqu'à ce qu'on le relance.
