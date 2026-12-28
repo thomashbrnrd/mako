@@ -259,8 +259,10 @@ Match, moteur sans profil comme celui qui est livré, deux passages. Double Dash
 - **Une liste d'affichage, plusieurs formats** (`Gx::display_list`) : le même objet est dessiné avec deux formats de sommets en alternance, et nous n'en gardions qu'un : 26 % des listes étaient préparées
   à nouveau sans avoir changé. Tous sont gardés. Double Dash et Radiant Dawn n'en ont aucune.
 - **Entiers des `psq`** (`ppc/memory.cpp`) : les deux moitiés converties ensemble, sans branchement. Tous les types et toutes les échelles sont comparés à la conversion d'une seule (`tests/test_sem.cpp`).
-- **Piège, le profil du moteur** : changer une fonction périme son profil, et le compilateur la traite moins bien. Sur ce Mac, ce changement a d'abord fait perdre 1 à 3 % aux autres jeux ; sans profil, rien.
-  Avant de juger un changement du moteur, comparer aussi deux moteurs construits avec `-DPPC_PROFILE=`. Avec le profil actuel, Double Dash et Sunshine gardent 1,5 à 2 % de trop : à enregistrer de nouveau.
+- **Le profil du moteur** : avec lui (ce Mac seulement, pas la version livrée), ce changement coûte 1 à 2 % à Double Dash et à Sunshine ; sans lui, rien. Un profil réenregistré n'y change rien de net
+  (de −1,5 à +1 % selon le jeu et le passage, six jeux) : un profil périmé n'explique donc sans doute pas la perte, dont la cause reste inconnue. Avant de juger un changement, comparer aussi deux moteurs construits avec `-DPPC_PROFILE=`.
+- **Profil du moteur seul, en 3 minutes** au lieu d'environ 5 par jeu : un moteur construit avec `-DPPC_PROFILE=RECORD` joue les jeux déjà traduits, trois à la fois (`LLVM_PROFILE_FILE=<jeu>%c.profraw`), puis
+  `llvm-profdata merge`. Il pèse 1,3 Mo au lieu de 47 et ne contient rien des jeux. Avec ou sans profil (moteurs mesurés à quelques heures d'écart) : Twilight Princess 65,1 / 67,5 M d'instructions par image, Tennis 33,8 / 34,6 ; Double Dash et Sunshine, 1 % ou moins.
 
 ## Mesurer un changement du moteur
 Garder une copie de l'ancien moteur (`cp build/engine/runtime/ppcrun_native <ailleurs>`), reconstruire, puis `python3 tools/bench_dolphin.py <ID> --card CARTE --before <copie>` : un passage
