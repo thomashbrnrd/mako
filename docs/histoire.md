@@ -127,6 +127,8 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
   reprendre depuis le début, et nous ne le laissions recommencer qu'une fois. Puis l'image vire au magenta : là, ce n'était pas nous. Un autre programme faisait redémarrer la carte graphique du Mac.
 - **La saccade qui n'existait pas** (28 déc.) : à Mario Party 6, notre chronomètre voit une image sur cinq en retard. Filtrage, moteur, horloge : trois coupables, trois innocents. On demande enfin à l'écran
   l'heure à laquelle il montre chaque image : toutes les 16,7 ms, presque sans faute. C'est le chronomètre qui regardait au mauvais endroit. Le jeu passe « Playable ».
+- **Dix chèvres** (28 déc.) : pour finir la première soirée de Twilight Princess sans personne à la manette, il faut un berger. Un script lit en mémoire où sont Link, la caméra et les chèvres,
+  et galope derrière elles. Quelques minutes perdues à garder dix objets du décor, qui ne bougeaient pas ; les vraies chèvres, elles, sont toutes rentrées.
 - **La bande orange de Twilight Princess** (28 déc.) : un liseré au bord droit, que l'on prendrait pour un effet de lumière. La comparaison avec Dolphin le désigne aussitôt : une colonne de trop dans une copie.
 
 ## Des sujets faciles à montrer

@@ -961,8 +961,8 @@
  "GZ2P01": {
   "name": "Zelda: Twilight Princess",
   "console": "GameCube",
-  "state": "In game",
-  "note": "The opening scenes and the first steps in the forest; saves work. Played only by a script so far.",
+  "state": "Playable",
+  "note": "The whole first evening: the spring, the village on horseback, the ten goats herded, save read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
    "date": "2026-12-27",
    "values": {
