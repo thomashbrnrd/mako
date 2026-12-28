@@ -14,6 +14,7 @@ namespace {
 enum : uint32_t {
   kCpStatus = 0x00,
   kCpControl = 0x02,
+  kCpFifoBase = 0x20,
   kCpFifoEnd = 0x24,
   kCpDistance = 0x30,
   kCpWrite = 0x34,
@@ -77,9 +78,12 @@ uint16_t Gx::read_cp(uint32_t off) const {
   return off < sizeof cp_ ? cp_[off / 2] : 0;
 }
 
-void Gx::write_cp(uint32_t off, uint16_t value) {
+void Gx::write_cp(uint32_t off, uint16_t value, uint64_t gpu_done) {
+  if (off >= kCpDistance && off < kCpBreakpoint && cp_[off / 2] != value)
+    moved_ = true;
   if (off < sizeof cp_) cp_[off / 2] = value;
   if (off != kCpControl) return;
+  fifo_done_ = gpu_done;
   if (!(value & kCpBreakEnable)) cp_break_ = false;
   drain();  // reading may have been enabled, or the breakpoint moved
 }
@@ -111,15 +115,34 @@ uint32_t Gx::read_pointer() const {
   return decode(p, n);
 }
 
-// Decodes what the CPU has written, while reading is enabled and linked, up to
-// the FIFO breakpoint (GXEnableBreakPt): the CP stops there until the
-// breakpoint is moved or disabled. Games use it to learn that the GPU has taken
-// a whole frame (Mario Power Tennis frees its frame buffers from that
-// interrupt, then moves the breakpoint to the end of the next frame, which must
-// not have been read yet).
+// The game gave the CP another FIFO, which may hold commands already: those of
+// a frame written while the CP was reading the frame before (Harry Potter and
+// the Goblet of Fire).
+void Gx::load_fifo() {
+  moved_ = false;
+  const uint32_t base = cp32(kCpFifoBase), end = cp32(kCpFifoEnd);
+  uint32_t at = cp32(kCpRead);
+  pending_chunks_.clear();
+  head_ = tail_ = chunk_offset_ = need_ = 0;
+  const size_t size = cp32(kCpDistance);
+  if (pending_.size() < size) pending_.resize(size);
+  for (; tail_ < size && ppc_is_ram(at, kChunk); tail_ += kChunk) {
+    std::memcpy(pending_.data() + tail_, ram_ + at, kChunk);
+    pending_chunks_.push_back(at);
+    at = at == end ? base : at + kChunk;
+  }
+}
+
+// Decodes what the FIFO holds, while reading is enabled, up to the FIFO
+// breakpoint (GXEnableBreakPt): the CP stops there until the breakpoint is
+// moved or disabled. Games use it to learn that the GPU has taken a whole frame
+// (Mario Power Tennis frees its frame buffers from that interrupt, then moves
+// the breakpoint to the end of the next frame, which must not have been read
+// yet).
 void Gx::drain() {
   const uint16_t control = cp_[kCpControl / 2];
-  if (!(control & kCpReadEnable) || !(control & kCpLink)) return;
+  if (!(control & kCpReadEnable)) return;
+  if (moved_) load_fifo();
   const bool breaks = control & kCpBreakEnable;
   const uint32_t at = cp32(kCpBreakpoint);
   size_t limit = tail_ - head_;
@@ -257,10 +280,9 @@ void Gx::fifo_written(const uint8_t* bytes, size_t count, uint32_t addr,
   fifo_done_ = gpu_done;
   if (!(cp_[kCpControl / 2] & kCpLink))
     return;  // the CPU writes to a FIFO the CP does not read
-  const uint32_t end =
-      uint32_t(cp_[kCpFifoEnd / 2 + 1]) << 16 | cp_[kCpFifoEnd / 2];
+  if (moved_) load_fifo();
   uint32_t next = addr + uint32_t(count);
-  if (next >= (end & 0x1FFFFFE0)) next = cp32(0x20);
+  if (next > cp32(kCpFifoEnd)) next = cp32(kCpFifoBase);
   set_cp32(kCpWrite, next);
   for (uint32_t at = 0; at < count; at += kChunk)
     pending_chunks_.push_back((addr & 0x1FFFFFE0) + at);
@@ -268,12 +290,9 @@ void Gx::fifo_written(const uint8_t* bytes, size_t count, uint32_t addr,
     pending_.resize(pending_.size() * 2 + count);
   std::memcpy(pending_.data() + tail_, bytes, count);
   tail_ += count;
-  if (tail_ - head_ < need_ && !(cp_[kCpControl / 2] & kCpBreakEnable)) {
-    set_cp32(kCpDistance,
-             uint32_t(tail_ -
-                      head_));  // the command at the front is still incomplete
-    return;
-  }
+  set_cp32(kCpDistance, uint32_t(tail_ - head_));
+  if (tail_ - head_ < need_ && !(cp_[kCpControl / 2] & kCpBreakEnable))
+    return;  // the command at the front is still incomplete
   drain();
 }
 

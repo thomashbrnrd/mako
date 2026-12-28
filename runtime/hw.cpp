@@ -153,7 +153,7 @@ void Hardware::write16(uint32_t addr, uint16_t value) {
   const uint32_t off = addr & 0xFFE;
   switch (addr & 0xFFFFF000) {
     case 0xCC000000:
-      gx_.write_cp(off, value);
+      gx_.write_cp(off, value, now_ + ticks_per_second_ / kGpuDelaysPerSecond);
       break;
     case 0xCC001000:
       gx_.write_pe(off, value);

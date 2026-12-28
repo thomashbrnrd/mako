@@ -32,6 +32,7 @@ SQUARES = {
     "lines 480 to 528": (0, 128, 255),  # European games
     "a copy ending between two pixels": (255, 255, 128),  # Twilight Princess
     "a scissor in a wide picture": (0, 96, 0),  # The Wind Waker's breath gauge
+    "commands written before the GPU reads them": (128, 0, 0),  # Harry Potter
 }
 
 
@@ -272,7 +273,9 @@ def moved_scissor(right):
 
 def pictures(data):
     """The commands of the first picture, those of all the others, and the texture that changes between them."""
-    _, alpha, many, depth, plane, skipped, missing, lines, copy, cut = SQUARES.values()
+    _, alpha, many, depth, plane, skipped, missing, lines, copy, cut, ahead = (
+        SQUARES.values()
+    )
     texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
     start = [
         cp(0x30, 60 << 6),
@@ -324,7 +327,8 @@ def pictures(data):
         moved_scissor(cut),
         *end,
     ]
-    parts = [b"".join(p) for p in (first, others)]
+    ready = [area(456, 480, 32, 48), quad(ahead)]  # where nothing else draws
+    parts = [b"".join(p) for p in (first, others, ready)]
     streams = [(data.place(p), (len(p) + 31) // 32 * 8) for p in parts]
     return *streams, texels
 
@@ -375,7 +379,7 @@ def linked(colour, base):
     return bytes(image), base + code
 
 
-def program(first, others, texels, loaded, function):
+def program(first, others, ready, texels, loaded, function):
     code = [0x4800000C, x(31, 3, 3, 3, 124), 0x4E800020]  # INVERT, and over it
 
     def load(register, value):
@@ -401,12 +405,23 @@ def program(first, others, texels, loaded, function):
             ]
         )
 
+    def read_from(base, end, start, write):
+        """The GPU takes its commands there, whoever wrote them."""
+        store(44, 0xCC000002, 0)
+        for address, value in (
+            (0x20, base),
+            (0x24, end),
+            (0x30, write - start),
+            (0x34, write),
+            (0x38, start),
+        ):
+            store(44, 0xCC000000 + address, value & 0xFFFF)
+            store(44, 0xCC000002 + address, value >> 16)
+
     end = FIFO + 0xFFE0
     for address, value in ((0x0C, FIFO), (0x10, end), (0x14, FIFO)):
         store(36, 0xCC003000 + address, value)
-    for address, value in ((0x20, FIFO), (0x24, end), (0x34, FIFO), (0x38, FIFO)):
-        store(44, 0xCC000000 + address, value & 0xFFFF)
-        store(44, 0xCC000002 + address, value >> 16)
+    read_from(FIFO, end, FIFO, FIFO)
     store(44, 0xCC000002, 0x11)  # the GPU reads what the CPU writes
     load(6, 0xCC008000)
     load(9, FIELD)
@@ -419,6 +434,12 @@ def program(first, others, texels, loaded, function):
         load(4, (texels | 0xC0000000) + 4 * word)  # past the CPU's cache
         code.append(d(36, 3, 4, 0))
     start = len(code)
+    ready, words = ready
+    read_from(ready, ready + 4 * words, ready, ready + 4 * words)
+    store(44, 0xCC000002, 0x01)
+    read_from(FIFO, end, FIFO, FIFO)
+    store(36, 0xCC003014, FIFO)
+    store(44, 0xCC000002, 0x11)
     show(*others)
     code.append(18 << 26 | ((start - len(code)) * 4 & 0x03FFFFFC))
     return struct.pack(f">{len(code)}I", *code)

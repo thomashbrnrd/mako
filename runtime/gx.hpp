@@ -69,13 +69,14 @@ class Gx {
   explicit Gx(uint8_t* ram) : ram_(ram) {}
 
   uint16_t read_cp(uint32_t off) const;
-  void write_cp(uint32_t off, uint16_t value);
+  void write_cp(uint32_t off, uint16_t value, uint64_t gpu_done);
   uint16_t read_pe(uint32_t off) const;
   void write_pe(uint32_t off, uint16_t value);
 
-  // Bytes the CPU wrote to its FIFO. The command processor reads them only
-  // while linked to that FIFO. Draw done and tokens they hold take effect at
-  // `gpu_done` (emulated time): the GPU is not instant, and games rely on it.
+  // Bytes the CPU wrote to its FIFO. The command processor reads them at once
+  // while linked to that FIFO, or from memory when given it. Draw done and
+  // tokens they hold take effect at `gpu_done` (emulated time): the GPU is not
+  // instant, and games rely on it.
   void fifo_written(const uint8_t* bytes, size_t count, uint32_t addr,
                     uint64_t gpu_done);
   uint64_t event() const;
@@ -97,6 +98,7 @@ class Gx {
   uint32_t cp32(uint32_t off) const;
   void set_cp32(uint32_t off, uint32_t value);
   uint32_t read_pointer() const;
+  void load_fifo();
   void drain();
   uint32_t vertex_size(uint32_t vat);
 
@@ -121,6 +123,7 @@ class Gx {
   bool held() const;
   std::deque<GpuEvent> events_;
   bool cp_break_ = false;  // FIFO breakpoint reached
+  bool moved_ = false;     // the game changed where the FIFO is read
   uint64_t fifo_done_ = 0;
   uint32_t cp_regs_[0x100] =
       {};  // LOAD_CP_REG state: vertex descriptor and attribute formats
