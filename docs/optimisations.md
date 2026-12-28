@@ -227,8 +227,19 @@ mince, dans des combats qui ne sont pas les mêmes ; à égalité sans limite de
 sans effet : un profil de jeu refait, et les textures à palette (0,2 Mo hachés par image sur 4). Le reste est étalé : sa fonction la plus lourde pèse 1,8 %.
 
 Preuve d'équivalence : journal matériel (1,5 M d'accès, horloge comprise) et son identiques à l'octet près, avant et après, sur Fire Emblem et Mario Kart.
-Écarté : ne pas renvoyer des uniformes identiques (5 % seulement le sont). Reste, si besoin : 30 matrices par tracé, presque toutes inutilisées, et le coût de Dawn par
-tracé (~10 000 instructions, un tiers du total de Twilight Princess).
+Écarté : ne pas renvoyer des uniformes identiques (5 % seulement le sont). Les matrices et le coût de Dawn par tracé : section suivante.
+
+### Le coût de Dawn par tracé (2026-12-28)
+Un tracé de Twilight Princess coûtait ~9 900 instructions au fil de rendu, pilote Metal compris ; il en coûte ~7 400. En M d'instructions par image, avant → après :
+Twilight Princess 69,5 → 64,3 et Double Dash 36,6 → 35,2 (trois passages chacun, plages séparées) ; Path of Radiance 15,3 → 14,8 et Wind Waker 60,6 → 59,4 (un passage).
+- **Une liaison pour beaucoup de tracés** (`open_uniform`, `UniformWindowSize`) : `SetBindGroup` à chaque tracé, pour déplacer les uniformes, coûtait plus que le tracé. Une fenêtre de 64 Ko
+  reste liée ; chaque tracé y donne son indice, dans les valeurs immédiates qu'il envoyait déjà.
+- **Matrices utiles seulement** (`uses_all_matrices`) : la courante et celles des textures, au lieu de 30, sauf quand les sommets choisissent. Uniformes d'un menu de Twilight Princess :
+  3 779 → 1 024 Ko par image.
+- **Cycles, énergie, carte graphique : pas de gain démontré**, les écarts sont dans le bruit. Sans limite de vitesse, un départ sur deux ou trois reste bloqué à 120 images/s, l'ancien moteur
+  comme le nouveau : comparer les temps de carte graphique seulement entre départs non bloqués (2,2 ms / 2,3 en Double Dash).
+- Les shaders changent : ceux déjà gardés sur le disque sont recompilés une fois.
+- Reste, si besoin : les valeurs immédiates (64 octets à chaque tracé), que l'on pourrait lire dans un tampon par `firstInstance`.
 
 ## Mesurer un changement du moteur
 Garder une copie de l'ancien moteur (`cp build/engine/runtime/ppcrun_native <ailleurs>`), reconstruire, puis `python3 tools/bench_dolphin.py <ID> --card CARTE --before <copie>` : un passage

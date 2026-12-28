@@ -986,7 +986,7 @@ class AuroraSink final : public GxSink {
   static constexpr size_t kMaxFrameStorage = 7 << 20;  // indexed arrays: 8 MiB
   static constexpr size_t kMaxFrameUniforms = 20 << 20;  // uniforms: 24 MiB
   static constexpr size_t kMaxDrawUniforms =
-      3840;  // Aurora's largest uniform block
+      2 * 3840;  // Aurora's largest uniform block, and the gap before it
   size_t frame_bytes_ = 0, frame_storage_ = 0, frame_uniforms_ = 0;
   uint32_t frame_draws_ = 0;
   uint32_t pushed_ = 0;   // arrays already in this frame's storage

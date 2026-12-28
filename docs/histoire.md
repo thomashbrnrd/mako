@@ -133,6 +133,8 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **La moitié d'une jauge** (28 déc.) : Wind Waker semblait prêt, il ne restait qu'à mesurer sa vitesse. Sur la capture finale, Link nage, et sa jauge de souffle est coupée en deux. En 4:3 elle est entière :
   en écran large, nous déplacions l'élément, pas la fenêtre qui le découpe. La case ajoutée à notre disque a d'abord réussi sans la correction : son violet existait déjà dans un dégradé voisin. Leçon :
   toujours voir un test échouer.
+- **Mille fois la même poignée de main** (28 déc.) : à chaque objet dessiné, nous refaisions les présentations avec la carte graphique, et lui donnions trente matrices pour une seule utile. Une seule
+  présentation sert maintenant pour des dizaines d'objets : 5 millions d'instructions de moins par image dans Twilight Princess. La batterie, elle, ne voit pas encore la différence.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.
