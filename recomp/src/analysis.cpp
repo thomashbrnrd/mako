@@ -550,6 +550,22 @@ bool never_ends(const Dol& dol, uint32_t head, uint32_t branch) {
   return calls;
 }
 
+// Whether the code from `head` gets to the branch back without leaving the
+// loop. If not, that branch only enters a loop whose body lies before.
+bool comes_back(const Dol& dol, uint32_t head, uint32_t branch) {
+  std::set<uint32_t> reached = {head};
+  for (uint32_t a = head; a < branch; a += 4) {
+    if (!reached.count(a)) continue;
+    const uint32_t w = *dol.read32(a);
+    const Op op = decode(w);
+    const bool jumps = (op == Op::b || op == Op::bc) && !ppc_lk(w);
+    if (jumps && ppc_branch_target(w, a) > a)
+      reached.insert(ppc_branch_target(w, a));
+    if (!jumps || (op == Op::bc && !branch_always(w))) reached.insert(a + 4);
+  }
+  return reached.count(branch);
+}
+
 void find_wait_loops(const Dol& dol, Analysis& an) {
   std::set<uint32_t> working;
   for (const auto& [start, f] : an.functions) {
@@ -560,7 +576,11 @@ void find_wait_loops(const Dol& dol, Analysis& an) {
       const uint32_t t = ppc_branch_target(w, a);
       if (t < f.start || !loops_back(a, t)) continue;
       if (IdleScan(dol).loop(t, a)) {
-        an.wait_loops[t] = PPC_WAIT_IDLE;
+        // Walking a list is not waiting (Pokemon XD's animations).
+        if (comes_back(dol, t, a))
+          an.wait_loops[t] = PPC_WAIT_IDLE;
+        else
+          an.wait_loops.emplace(t, PPC_WAIT_WORKING);
         continue;
       }
       working.insert(t);
