@@ -52,20 +52,20 @@ constexpr uint64_t kFormatTime = 0x100000000;
 }  // namespace
 
 bool MemoryCard::open(const std::string& path, std::string* error) {
-  path_ = path;
   data_.assign(kSize, 0xFF);
   std::ifstream in(path, std::ios::binary);
   if (in)
     in.read(reinterpret_cast<char*>(data_.data()), kSize);
   else
     format();
-  std::ofstream out(path, std::ios::binary | std::ios::in | std::ios::out);
-  if (!out) out.open(path, std::ios::binary);
-  if (!out) {
+  in.close();
+  file_.open(path, std::ios::binary | std::ios::in | std::ios::out);
+  if (!file_) file_.open(path, std::ios::binary);
+  if (!file_) {
     *error = "cannot write memory card " + path;
     return false;
   }
-  out.write(reinterpret_cast<const char*>(data_.data()), kSize);
+  save(0, kSize);
   return true;
 }
 
@@ -200,9 +200,10 @@ bool MemoryCard::take_interrupt() {
 }
 
 void MemoryCard::save(uint32_t offset, uint32_t size) {
-  std::fstream out(path_, std::ios::binary | std::ios::in | std::ios::out);
-  out.seekp(offset);
-  out.write(reinterpret_cast<const char*>(data_.data() + offset), size);
+  file_.clear();  // a write that failed must not stop the next ones
+  file_.seekp(offset);
+  file_.write(reinterpret_cast<const char*>(data_.data() + offset), size);
+  file_.flush();
 }
 
 IplDevice::IplDevice() {
