@@ -26,6 +26,13 @@ Games on Windows are new: so far, four have been checked there, by a script and 
 
 PlayStation, Xbox and Switch controllers are recognised, with nothing to set up. Plug yours in, or pair it in the Bluetooth settings of your computer: on a PS5 controller, hold Create and the PS button until the light flashes; on an Xbox one, hold the small pairing button on top. With several players, open the controllers screen, at the bottom of the menu, to choose who is player 1, 2, 3 and 4.
 
+No controller yet? We suggest two, which work with a cable or Bluetooth.
+
+- **<a href="https://link.amazon/B0cJWrDi2" rel="sponsored noopener">8BitDo Pro 2</a>:** with grips, the more comfortable one for long games. Set its switch to S, so that the buttons follow their letters.
+- **<a href="https://link.amazon/B09uMauxW" rel="sponsored noopener">8BitDo SN30 Pro</a>:** small and flat, easy to take along.
+
+*Paid links: as an Amazon Associate, Mako's author earns from qualifying purchases. The price is the same for you.*
+
 To pause a game, hold the two small middle buttons for a second (Create and Options on PS5, View and Menu on Xbox): Mako comes back, and lets you continue or quit the game. Save in the game before you quit it. From the keyboard, quit with ⌘Q on a Mac, Alt+F4 on Windows.
 
 ## A Wii game does not appear
