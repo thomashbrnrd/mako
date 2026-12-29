@@ -52,7 +52,8 @@ def main():
     command = [executable, folder / "demo.dol", "--disc", folder / "demo.iso"]
     command += ["--render", "--mute", "--memcard", folder / "card.raw"]
     command += ["--window", "640x480"]  # whole on the small screen of GitHub's Windows
-    command += ["--widescreen", *sys.argv[3:]]
+    # At a scale that is not whole, edges may land on the centers of pixels.
+    command += ["--scale", "1.5", "--widescreen", *sys.argv[3:]]
     env = os.environ | {"PPC_ALLOW_CPU_ADAPTER": "1"}  # GitHub has no graphics card
     home = folder.resolve() / "home"  # nothing of an earlier run or of the user
     shutil.rmtree(home, ignore_errors=True)

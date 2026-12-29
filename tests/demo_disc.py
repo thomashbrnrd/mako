@@ -33,6 +33,7 @@ SQUARES = {
     "a copy ending between two pixels": (255, 255, 128),  # Twilight Princess
     "a scissor in a wide picture": (0, 96, 0),  # The Wind Waker's breath gauge
     "commands written before the GPU reads them": (128, 0, 0),  # Harry Potter
+    "edges on the centers of pixels": (208, 208, 208),  # Pokemon XD, 1.5 times larger
 }
 
 
@@ -271,9 +272,30 @@ def moved_scissor(right):
     )
 
 
+def stacked(right, data):
+    """Strips whose edges, 1.5 times larger, land on centers of pixels, and whose texture is wrong just past them."""
+    texels = [WRONG] * 4 + [right] * 8 + [WRONG] * 4
+    strips = []
+    for y in range(485, 519, 2):
+        corners = [
+            (392, y, 0.75),
+            (424, y, 0.75),
+            (424, y + 2, 0.25),
+            (392, y + 2, 0.25),
+        ]
+        strips.append(struct.pack(">BH", 0x80, 4))
+        strips += [
+            struct.pack(">3f4B2f", x / 320 - 1, 1 - y / 264, -0.5, *WRONG, 255, 0.5, t)
+            for x, y, t in corners
+        ]
+    address = data.place(struct.pack(">16H", *map(rgb565, texels)))
+    setup = area(0, 0, 640, 528) + state(textured=True) + texture(address)
+    return setup + b"".join(strips)
+
+
 def pictures(data):
     """The commands of the first picture, those of all the others, and the texture that changes between them."""
-    _, alpha, many, depth, plane, skipped, missing, lines, copy, cut, ahead = (
+    _, alpha, many, depth, plane, skipped, missing, lines, copy, cut, ahead, edges = (
         SQUARES.values()
     )
     texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
@@ -325,6 +347,7 @@ def pictures(data):
         area(0, 480, 480, 48) + quad(lines),
         copied(copy, data),
         moved_scissor(cut),
+        stacked(edges, data),
         *end,
     ]
     ready = [area(456, 480, 32, 48), quad(ahead)]  # where nothing else draws

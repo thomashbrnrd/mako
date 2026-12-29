@@ -667,7 +667,7 @@ index e846a89..a3c4f6e 100644
    sDrawCache.hasFogRange = false;
  }
 diff --git a/lib/gx/gx.cpp b/lib/gx/gx.cpp
-index 490de4c..c142f9d 100644
+index 490de4c..c285c5c 100644
 --- a/lib/gx/gx.cpp
 +++ b/lib/gx/gx.cpp
 @@ -11,6 +11,7 @@
@@ -762,9 +762,40 @@ index 490de4c..c142f9d 100644
      break;
    }
    if (dualSource) {
-@@ -277,12 +289,14 @@ gfx::ClipRect map_logical_scissor(const gfx::ClipRect& logicalScissor) noexcept
-   const float right = static_cast<float>(logicalScissor.x + logicalScissor.width) * scaleX;
-   const float bottom = static_cast<float>(logicalScissor.y + logicalScissor.height) * scaleY;
+@@ -235,6 +247,10 @@ Vec2<uint32_t> logical_fb_size() noexcept {
+   return gfx::is_offscreen() ? gfx::get_render_target_size() : vi::configured_fb_size();
+ }
+ 
++// At 4.5 times the size, an edge between two pixels can land on the center of one, which then reads the texture just
++// past the element's edge: a line across a window made of pieces (Pokemon XD). Everything moves a little off centers.
++static float off_centers(float scale) noexcept { return scale == std::floor(scale) ? 0.f : 1.f / 64.f; }
++
+ gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcept {
+   if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
+     return logicalViewport;
+@@ -249,8 +265,8 @@ gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcep
+   const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
+   const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
+   return {
+-      .left = logicalViewport.left * scaleX,
+-      .top = logicalViewport.top * scaleY,
++      .left = logicalViewport.left * scaleX + off_centers(scaleX),
++      .top = logicalViewport.top * scaleY + off_centers(scaleY),
+       .width = logicalViewport.width * scaleX,
+       .height = logicalViewport.height * scaleY,
+       .znear = logicalViewport.znear,
+@@ -272,17 +288,19 @@ gfx::ClipRect map_logical_scissor(const gfx::ClipRect& logicalScissor) noexcept
+   const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
+   const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
+ 
+-  const float left = static_cast<float>(logicalScissor.x) * scaleX;
+-  const float top = static_cast<float>(logicalScissor.y) * scaleY;
+-  const float right = static_cast<float>(logicalScissor.x + logicalScissor.width) * scaleX;
+-  const float bottom = static_cast<float>(logicalScissor.y + logicalScissor.height) * scaleY;
++  const float left = static_cast<float>(logicalScissor.x) * scaleX + off_centers(scaleX);
++  const float top = static_cast<float>(logicalScissor.y) * scaleY + off_centers(scaleY);
++  const float right = static_cast<float>(logicalScissor.x + logicalScissor.width) * scaleX + off_centers(scaleX);
++  const float bottom = static_cast<float>(logicalScissor.y + logicalScissor.height) * scaleY + off_centers(scaleY);
  
 -  const auto mappedLeft = std::clamp(static_cast<int32_t>(std::floor(left)), 0, static_cast<int32_t>(targetWidth));
 -  const auto mappedTop = std::clamp(static_cast<int32_t>(std::floor(top)), 0, static_cast<int32_t>(targetHeight));
@@ -783,7 +814,7 @@ index 490de4c..c142f9d 100644
  
    return {
        .x = mappedLeft,
-@@ -359,7 +373,7 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
+@@ -359,7 +377,7 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
    };
    const wgpu::RenderPipelineDescriptor descriptor{
        .label = label,
@@ -792,7 +823,7 @@ index 490de4c..c142f9d 100644
        .vertex =
            {
                .module = shader,
-@@ -375,18 +389,35 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
+@@ -375,18 +393,35 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
    return g_device.CreateRenderPipeline(&descriptor);
  }
  
@@ -832,7 +863,7 @@ index 490de4c..c142f9d 100644
      if (type == GX_NONE) {
        mapping = {};
        continue;
-@@ -423,43 +454,50 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
+@@ -423,43 +458,50 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
        Log.fatal("populate_pipeline_config: Invalid vertex type {}", type);
      }
    }
@@ -898,7 +929,7 @@ index 490de4c..c142f9d 100644
    const auto [polygonOffset, polygonOffsetScale] = polygon_offset_for_cull_mode(cullMode);
    const bool hasAlpha = efb_has_alpha(g_gxState.pixelFmt);
    const bool alphaUpdate = hasAlpha && g_gxState.alphaUpdate;
-@@ -474,36 +512,29 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
+@@ -474,36 +516,29 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
      }
      return factor;
    };
@@ -951,7 +982,7 @@ index 490de4c..c142f9d 100644
      const auto& tex = g_gxState.textures[i];
      WGPUBindGroupEntry& textureEntry = textureEntries[i * 2];
      WGPUBindGroupEntry& samplerEntry = textureEntries[i * 2 + 1];
-@@ -519,8 +550,8 @@ GXBindGroups build_bind_groups(const ShaderInfo& info) noexcept {
+@@ -519,8 +554,8 @@ GXBindGroups build_bind_groups(const ShaderInfo& info) noexcept {
    }
    const WGPUBindGroupDescriptor textureBindGroupDescriptor{
        .label = {"GX Texture Bind Group", WGPU_STRLEN},
@@ -962,7 +993,7 @@ index 490de4c..c142f9d 100644
        .entries = textureEntries.data(),
    };
    return {
-@@ -547,12 +578,14 @@ void initialize() noexcept {
+@@ -547,12 +582,14 @@ void initialize() noexcept {
            .sampler = {.type = wgpu::SamplerBindingType::Filtering},
        };
      }
@@ -983,7 +1014,7 @@ index 490de4c..c142f9d 100644
    }
    {
      constexpr wgpu::SamplerDescriptor descriptor{.label = "Empty sampler"};
-@@ -582,17 +615,17 @@ void initialize() noexcept {
+@@ -582,17 +619,17 @@ void initialize() noexcept {
      }
      const wgpu::BindGroupDescriptor desc{
          .label = "GX Empty Texture Bind Group",
@@ -1004,7 +1035,7 @@ index 490de4c..c142f9d 100644
      };
      const wgpu::PipelineLayoutDescriptor desc{
          .label = "GX Pipeline Layout",
-@@ -600,13 +633,14 @@ void initialize() noexcept {
+@@ -600,13 +637,14 @@ void initialize() noexcept {
          .bindGroupLayouts = layouts.data(),
          .immediateSize = sizeof(DrawImmediateData),
      };
