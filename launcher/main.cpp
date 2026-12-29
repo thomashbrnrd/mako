@@ -712,12 +712,12 @@ static void end_install(bool done) {
   if (!done) send("notInstalled:" + json(id) + ",offline:" + (offline ? "true" : "false"));
 }
 
-// The compiler starts with the longest files, and a file is there once compiled.
+// The compiler starts with the longest files, and a file is there once compiled. Windows refuses to look at one being deleted.
 static int compiled() {
   uint64_t done = 0;
   std::error_code error;
   for (const auto& entry : fs::directory_iterator(workshop() / "code", error))
-    if (fs::exists(workshop() / ("game" + kLibrary + ".objects") / (entry.path().filename().string() + ".o")))
+    if (fs::exists(workshop() / ("game" + kLibrary + ".objects") / (entry.path().filename().string() + ".o"), error))
       done += entry.file_size(error);
   return installs.size ? int(std::min<uint64_t>(99, installs.start + (100 - installs.start) * done / installs.size)) : installs.start;
 }
