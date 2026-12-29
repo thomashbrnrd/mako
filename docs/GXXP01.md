@@ -22,6 +22,8 @@
 
 Les arrêts de 0,15 s sont aussi chez Dolphin : sans doute les chargements du jeu, aux changements de caméra.
 
+Son comparé à Dolphin (×1,00). Les deux jeux se décalent à chaque chargement, de 7 s en trois minutes : caler les enregistrements avant de lire `tools/compare_sound.py`.
+
 ## Cartes de test et trajet
 `test-cards/file.raw` : fichier créé, histoire pas commencée. `lab.raw` : histoire sauvegardée au laboratoire (0:07, Évoli niv. 10).
 `tests/routes/GXXP01/bench.txt`, depuis `file.raw` : nouvelle partie, nom, premier combat jusqu'à la première attaque.
