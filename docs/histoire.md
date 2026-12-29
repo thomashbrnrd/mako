@@ -141,6 +141,9 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **Un jeu lent sur un Mac qui ne fait rien** (28 déc.) : le niveau fini, on allait écrire « Playable ». La mesure de vitesse dit 7 images par seconde, processeur à 6 %. Le jeu relit une liste,
   commande après commande ; nous croyions qu'il patientait, et avancions poliment l'horloge à chaque fois. Tout le premier niveau avait été joué au ralenti sans que personne ne le remarque.
   Leçon : une belle capture ne dit rien de la vitesse.
+- **Pokémon XD, l'écran noir** (29 déc.) : un ami voudrait y jouer, rien ne s'affiche. Le jeu jongle avec plusieurs piles sans le dire au système ; nous le suivions sur la mauvaise. Le premier
+  combat démarre enfin, et se fige à la première attaque : le jeu attendait la carte graphique, qui l'attendait. Reste un trait fin sous les attaques, vu par l'utilisateur en 4K : deux morceaux
+  de cadre se rejoignaient exactement au milieu d'un pixel. En 16:9, ses barres de vie flottaient : le jeu dessine ses menus en 3D, à travers une caméra en miroir.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

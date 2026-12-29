@@ -201,6 +201,8 @@ Build : `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake 
     `OSSaveContext` / `OSLoadContext` sont reconnues à leur code ; l'appel à `OSSaveContext` est un point de
     reprise (`setjmp`), `OSLoadContext` exécute le code d'origine puis reprend la fibre (`longjmp`) ou
     démarre un nouveau thread ;
+  - des piles propres au jeu (Pokémon XD, 2026-12-29) : une fonction qui range r1 dans une structure et le reprend dans une autre change aussi de fibre ; les points de reprise sont alors
+    rangés par adresse de pile (`switch_stack`) ;
   - points sûrs : têtes des boucles d'attente active (81, détectées : chargements et comparaisons, aucun
     registre porté d'un tour à l'autre) et après chaque `mtmsr`. Pas de point sûr juste après un `rfi` ;
   - `runtime/hw.cpp` : horloge déterministe (+100 ticks par lecture du timebase, +20 par point sûr `mtmsr`, +400 par changement de contexte,
@@ -213,6 +215,7 @@ Build : `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake 
 - **Un FIFO rempli pendant que la puce en lit un autre** (Harry Potter, 2026-12-28) : le jeu écrit l'image suivante dans un second tampon, puis le donne à lire (`GXSetGPFifo`). Le
   processeur de commandes lisait seulement ce qui venait d'être écrit dans un FIFO lié au processeur ; il lit maintenant en RAM ce que ses registres désignent (`load_fifo`). Avant, chaque
   image attendait le délai de secours du jeu : 733 ms.
+- **Point d'arrêt du FIFO** (Pokémon XD, 2026-12-29) : un seul signal par arrêt, et un jeton déjà visible n'attend plus son heure. Sinon le jeu, qui attend la puce dans une interruption, se fige.
 - **Application macOS, une par jeu** (2026-12-10) : configurer le build avec `-DPPC_DISC=<iso>` (le disque dont il est
   traduit), puis `cmake --build <build> --target install-app` → `/Applications/GameCube/<titre du disque>.app`
   (`tools/install_app.sh`) ; `--target app` → `<build>/<titre>.app` seulement (`tools/make_app.sh` : le binaire
