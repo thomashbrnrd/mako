@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -38,7 +39,9 @@ class MemoryCard final : public ExiDevice {
   void format();
   void save(uint32_t offset, uint32_t size);
 
-  std::string path_;
+  // Stays open: a save is thousands of writes, and Windows takes a millisecond
+  // to close a file.
+  std::ofstream file_;
   std::vector<uint8_t> data_;
   std::vector<uint8_t> cmd_;
   uint32_t cursor_ =
