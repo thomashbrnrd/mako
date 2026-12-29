@@ -34,6 +34,10 @@ struct Function {
   std::vector<JumpTable> jump_tables;
   std::vector<uint32_t> indirect_jumps;  // bctr without a resolved table
   bool hit_invalid = false;
+  // Games that have threads of their own (Pokemon XD) switch stacks in such a
+  // function: it stores r1 in a structure at `stack_save`, loads another one
+  // and leaves for the code that waits there at `stack_switch`. 0 when absent.
+  uint32_t stack_save = 0, stack_switch = 0;
 };
 
 // OS functions the runtime takes over, recognised by their code rather than by

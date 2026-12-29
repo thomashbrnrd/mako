@@ -134,6 +134,7 @@ class FunctionEmitter {
   bool inside(uint32_t t) const { return t >= f_.start && t < f_.end; }
 
   bool saves_context() const {
+    if (f_.stack_switch) return true;
     for (uint32_t a = f_.start; a < f_.end; a += 4) {
       const uint32_t w = *dol_.read32(a);
       if (decode(w) == Op::b && ppc_lk(w) &&
@@ -225,6 +226,27 @@ class FunctionEmitter {
     load(st.reads & ~valid_);
     valid_ |= st.reads | st.writes;
     dirty_ |= st.writes;
+    if (f_.stack_switch && a == f_.stack_save) {
+      // Whoever switches back to this stack continues where the function
+      // returns, or after its bctr. The runtime reads bit 0 of the address as
+      // "found again by r1", and no function to load as "the stack in r1".
+      const bool returns = decode(*dol_.read32(f_.stack_switch)) == Op::bclr;
+      put(out_, "  ppc_op_stw(s, 0x%08Xu);\n", w);
+      if (returns) {
+        put(out_, "  if (_setjmp(*ppc_save_point(g, lr0 | 1))) return;\n");
+      } else {
+        put(out_, "  if (_setjmp(*ppc_save_point(g, (0x%08Xu%s) | 1))) {\n",
+            f_.stack_switch + 4, moved_);
+        transfer(f_.stack_switch + 4, "lr0");
+        put(out_, "  return;\n  }\n");
+      }
+      return true;
+    }
+    if (f_.stack_switch && a == f_.stack_switch) {
+      put(out_, "  g->pc = g->%s & ~3u;\n  ppc_load_context(g, 0);\n",
+          op == Op::bclr ? "lr" : "ctr");
+      return false;
+    }
     switch (op) {
       case Op::b: {
         const uint32_t t = ppc_branch_target(w, a);

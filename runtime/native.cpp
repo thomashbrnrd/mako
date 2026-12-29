@@ -115,9 +115,24 @@ uint32_t pending_vector(PPCState* s, Wait wait) {
   return hardware().pending_exception(s, wait);
 }
 
+// The game went to another stack of its own, at s->pc (stack_switch in
+// recomp/src/analysis.hpp).
+[[noreturn]] void switch_stack(PPCState* s) {
+  auto it = g_resumes.find(s->gpr[1]);
+  if (it == g_resumes.end()) start_thread();
+  // Each wait ends once: a fiber that none is left on can run something else.
+  static Resume resumed;
+  resumed = it->second;
+  g_resumes.erase(it);
+  if (resumed.pc != s->pc) start_thread();
+  if (resumed.fiber == g_current) jump_to(resumed.buf);
+  switch_to(resumed.fiber, &resumed);
+}
+
 }  // namespace
 
 extern "C" void ppc_load_context(PPC_NOESCAPE PPCState* s, uint32_t function) {
+  if (!function) switch_stack(s);
   const uint32_t ctx = s->gpr[3];
   // The game's own code restores the registers: OSLoadContext, recompiled with
   // its final rfi only setting PC and MSR, or longjmp, which returns to the LR
@@ -143,6 +158,7 @@ extern "C" void ppc_load_context(PPC_NOESCAPE PPCState* s, uint32_t function) {
 
 extern "C" jmp_buf* ppc_save_point(PPC_NOESCAPE PPCState* s,
                                    uint32_t resume_pc) {
+  if (resume_pc & 1) return &bind(s->gpr[1], resume_pc & ~3u)->buf;
   return &bind(s->gpr[3], resume_pc)->buf;
 }
 

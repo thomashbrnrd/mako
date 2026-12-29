@@ -608,10 +608,42 @@ void find_os_functions(const Dol& dol, Analysis& an) {
   }
 }
 
+void find_stack_switches(const Dol& dol, Analysis& an) {
+  for (auto& [start, f] : an.functions) {
+    if (an.os.saves(start) || an.os.loads(start)) continue;
+    uint32_t save = 0;
+    bool stack = false, link = false;  // loaded, in the same straight code
+    for (uint32_t a = f.start; a < f.end; a += 4) {
+      const uint32_t w = *dol.read32(a);
+      const Op op = decode(w);
+      const bool other = ppc_rD(w) == 1 && ppc_rA(w) != 1;
+      if (op == Op::stw && other) save = a;
+      // From the same field of another structure. Not when a frame is popped
+      // next: the SDK's audio callback, back on its own stack.
+      if (op == Op::lwz && other)
+        stack = save && ppc_simm(w) == ppc_simm(*dol.read32(save));
+      else if (dest_reg(op, w) == 1)
+        stack = false;
+      // The other stack's code must return too, unlike a GCC exception.
+      if (op == Op::mtspr && ppc_spr(w) == kSprLr) link = true;
+      if (op != Op::b && op != Op::bc && op != Op::bclr && op != Op::bcctr &&
+          op != Op::rfi)
+        continue;
+      if (stack && link && (op == Op::bclr || op == Op::bcctr) && !ppc_lk(w) &&
+          branch_always(w)) {
+        f.stack_save = save;
+        f.stack_switch = a;
+      }
+      stack = link = false;
+    }
+  }
+}
+
 Analysis analyze(const Dol& dol) {
   Analysis an = Analyzer(dol).run();
   find_wait_loops(dol, an);
   find_os_functions(dol, an);
+  find_stack_switches(dol, an);
   return an;
 }
 
