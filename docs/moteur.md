@@ -215,6 +215,9 @@ Build : `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake 
 - **Un FIFO rempli pendant que la puce en lit un autre** (Harry Potter, 2026-12-28) : le jeu écrit l'image suivante dans un second tampon, puis le donne à lire (`GXSetGPFifo`). Le
   processeur de commandes lisait seulement ce qui venait d'être écrit dans un FIFO lié au processeur ; il lit maintenant en RAM ce que ses registres désignent (`load_fifo`). Avant, chaque
   image attendait le délai de secours du jeu : 733 ms.
+- **Une boucle d'attente doit revenir à sa tête** (Pokémon XD, 2026-12-29) : un `while` compilé avec son test en bas commence par un saut vers ce test ; si ce saut est placé après lui, il ressemble à une
+  boucle d'attente alors qu'il ne fait qu'y entrer. `comes_back` l'écarte ; douze jeux sur dix-neuf en avaient au moins une.
+  Pour trouver ce genre de défaut : rejouer en `speed 12`. Un arrêt qui rétrécit est une attente du jeu, pas du calcul.
 - **Point d'arrêt du FIFO** (Pokémon XD, 2026-12-29) : un seul signal par arrêt, et un jeton déjà visible n'attend plus son heure. Sinon le jeu, qui attend la puce dans une interruption, se fige.
 - **Application macOS, une par jeu** (2026-12-10) : configurer le build avec `-DPPC_DISC=<iso>` (le disque dont il est
   traduit), puis `cmake --build <build> --target install-app` → `/Applications/GameCube/<titre du disque>.app`

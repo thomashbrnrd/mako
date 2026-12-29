@@ -5,6 +5,7 @@
 |---|---|---|
 | Rien ne s'affiche | le jeu a ses propres piles et passe de l'une à l'autre sans l'OS ; notre fibre restait sur l'ancienne | `find_stack_switches` (`recomp/src/analysis.cpp`), `switch_stack` (`runtime/native.cpp`) |
 | Figé à la première attaque (Earthquake) | il attend un jeton de la puce graphique dans une interruption, arrêté sur un point d'arrêt du FIFO | `runtime/gx.cpp` : un signal par arrêt, oublié si le point d'arrêt est retiré |
+| Arrêts de 0,15 s aux changements de caméra, 1,5 à 7 s d'écran noir aux changements de salle (vus par l'utilisateur) | le parcours d'une liste (`80260B24`) pris pour une boucle d'attente : chaque appel sautait au prochain événement | `comes_back` (`recomp/src/analysis.cpp`) |
 | Trait fin sous les attaques en 4K | à une échelle comme ×4,5, le bord commun de deux morceaux tombe au centre d'un pixel | décalage de 1/64 de pixel (`off_centers`, `patches/aurora.patch`) ; case « edges on the centers of pixels » de notre disque |
 
 ## À savoir
@@ -20,7 +21,13 @@
 | Mako, première attaque | 32,1 M | 33,3 ms | 105 ms | 177 ms |
 | Dolphin | 102,6 M | 33,4 ms | 170 ms | 478 ms |
 
-Les arrêts de 0,15 s sont aussi chez Dolphin : sans doute les chargements du jeu, aux changements de caméra.
+Ce tableau date d'avant la correction des boucles d'attente. Avant et après elle, un passage chacun :
+
+| | Avant | Après |
+|---|---|---|
+| Combat rapide, 1 100 images : pire image à l'écran | 425 ms | 58 ms |
+| Même combat, images de plus de 60 ms | 13 | 0 |
+| Charger une partie au laboratoire puis sortir : temps bloqué (images de plus de 60 ms) | 4,8 s | 0 |
 
 Son comparé à Dolphin (×1,00). Les deux jeux se décalent à chaque chargement, de 7 s en trois minutes : caler les enregistrements avant de lire `tools/compare_sound.py`.
 

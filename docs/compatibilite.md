@@ -23,7 +23,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |
 | Harry Potter et la Coupe de Feu | `GH4P69` | jouable (2026-12-28) : premier niveau du campement au Portoloin, sauvegarde relue après redémarrage, première leçon ; joué par script seulement | comparé à Dolphin | rien au-delà ; `docs/GH4P69.md` |
-| Pokémon XD: Gale of Darkness | `GXXP01` | en jeu (2026-12-29) : premier combat gagné, laboratoire, sauvegarde relue après redémarrage, combat rapide ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà du laboratoire ; `docs/GXXP01.md` |
+| Pokémon XD: Gale of Darkness | `GXXP01` | jouable (2026-12-29) : premier combat gagné, laboratoire, sauvegarde relue après redémarrage, combat rapide ; essayé par l'utilisateur (8 min) | comparé à Dolphin (×1,00) | rien au-delà du laboratoire ; `docs/GXXP01.md` |
 
 ## Quand un jeu est-il « Playable » ? (2026-12-26)
 Échelle de la page des jeux (`docs/games.json`, expliquée aux joueurs dans `docs/measures.html` ; `docs/game.html?id=<ID>` montre le détail de n'importe quel jeu, tiré de ce fichier), inspirée de [celle de Dolphin](https://dolphin-emu.org/compat/) :
@@ -57,6 +57,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Twilight Princess | ✓ | ✓ | comparé à Dolphin | ✓ (30 images/s voulues par le jeu ; village : 11 images sur 880 en retard, Mac en économie d'énergie) | script seulement |
 | Harry Potter | ✓ (premier niveau) | ✓ | comparé à Dolphin | ✓ 25 images/s voulues par le jeu (les mêmes sous Dolphin) | script seulement |
 | Wind Waker | ✓ (début de l'histoire) | ✓ | comparé à la console | 30 images/s voulues par le jeu ; 28 images sur 1 138 restent 50 ms ou plus à l'écran | utilisateur au début, puis script |
+| Pokémon XD | ✓ (premier combat) | ✓ | comparé à Dolphin | ✓ 30 images/s voulues par le jeu (combat : pire image 58 ms sur 1 136) | ✓ 8 min |
 
 « Mesuré » : un niveau sonore normal a été enregistré (`--wav`), sans écoute humaine.
 

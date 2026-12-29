@@ -144,6 +144,9 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **Pokémon XD, l'écran noir** (29 déc.) : un ami voudrait y jouer, rien ne s'affiche. Le jeu jongle avec plusieurs piles sans le dire au système ; nous le suivions sur la mauvaise. Le premier
   combat démarre enfin, et se fige à la première attaque : le jeu attendait la carte graphique, qui l'attendait. Reste un trait fin sous les attaques, vu par l'utilisateur en 4K : deux morceaux
   de cadre se rejoignaient exactement au milieu d'un pixel. En 16:9, ses barres de vie flottaient : le jeu dessine ses menus en 3D, à travers une caméra en miroir.
+- **« C'est peut-être juste normal »** (29 déc.) : l'utilisateur joue huit minutes et sent de petits ralentissements, puis des écrans noirs un peu longs. Dolphin a des arrêts lui aussi, nous avions donc
+  conclu trop vite que c'était le jeu. Sa partie rejouée douze fois plus vite dit le contraire : le Mac ne calcule pas, il attend. Nous prenions le parcours d'une liste pour une attente, et avancions
+  l'horloge à chaque passage. Une fonction de quinze lignes, et 4,8 s de blocages disparaissent. Leçon : le même symptôme ailleurs n'est pas une preuve.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

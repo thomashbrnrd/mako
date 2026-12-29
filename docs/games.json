@@ -1398,8 +1398,8 @@
  "GXXP01": {
   "name": "Pokémon XD: Gale of Darkness",
   "console": "GameCube",
-  "state": "In game",
-  "note": "First battle won, story up to the lab, save read back after a restart, quick battle; opens in widescreen. Played by a script only; sound compared with the original.",
+  "state": "Playable",
+  "note": "First battle won, story up to the lab, save read back after a restart, quick battle; 30 frames per second, as the original; opens in widescreen. Tried by a player; sound compared with the original.",
   "speed": {
    "date": "2026-12-29",
    "values": {

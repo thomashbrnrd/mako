@@ -39,7 +39,7 @@ Each game is checked before it opens this way: **Mario Kart: Double Dash!!**, up
 
 <!-- games -->
 
-Of the 19 games tried, 12 are playable. Mako gives the processor less work than Dolphin in 10 of the 10 measured. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
+Of the 19 games tried, 13 are playable. Mako gives the processor less work than Dolphin in 11 of the 11 measured. The table gives the instructions needed for one frame, in each game's heaviest scene, and the difference in energy.
 
 | Game | Mako | Dolphin | Difference | Energy |
 | :-- | --: | --: | --: | --: |
@@ -53,6 +53,7 @@ Of the 19 games tried, 12 are playable. Mako gives the processor less work than 
 | Zelda: Twilight Princess | 63.9 M | 65.2 M | −2% | −64% |
 | Zelda: The Wind Waker | 75.7 M | 76.8 M | −1% | −39% |
 | Fire Emblem: Radiant Dawn | 25.2 M | 30.8 M | −18% | −48% |
+| Pokémon XD: Gale of Darkness | 32.1 M | 102.6 M | −69% | −84% |
 
 <!-- /games -->
 
