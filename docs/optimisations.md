@@ -318,4 +318,7 @@ deux minutes ; Brawl, 23 blocages. Mesuré en rejouant cette session à vitesse 
 - **Seuils du test de transparence** : inscrits dans le shader, un fondu en faisait compiler un par valeur (4 images/s). Ils voyagent avec le tracé (`alphaRefs`). La même session : 500 → 413 effets.
 - **Piège de mesure** : macOS garde aussi les shaders compilés. Pour une vraie première fois, changer une macro (`preprocessorMacros`) à chaque compilation.
 - Vraie première fois, tout compris, sur ces sessions : Mario Kart Wii 5,6 s perdues (pire 0,7 s), Brawl 8,0 s (pire 0,75 s).
+- **Effets en double** (2026-12-29) : deux réglages qui ne diffèrent que par ce qu'ils n'utilisent pas donnent le même programme ; ils ne font plus qu'un (`normalize_pipeline_config`, `patches/aurora.patch`).
+  Programmes identiques vérifiés sur 12 800 effets de 21 jeux. Pokémon XD : 973 → 443, Radiant Dawn 971 → 368, Mario Party 6 1 568 → 752, Sunshine 490 → 199.
+- Une liste d'effets livrée avec Mako : écartée par l'utilisateur (2026-12-29), ce serait distribuer ce qui vient d'un jeu.
 - Reste : ne plus arrêter le jeu du tout pour un effet neuf.

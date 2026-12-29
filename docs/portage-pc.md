@@ -1,7 +1,7 @@
 # Les jeux natifs sur Windows et Linux
 
 Souhait de l'utilisateur (2026-12-26). **Un programme GameCube à nous est traduit, joué et photographié sous Linux et Windows** par GitHub, avec sa fenêtre et son image (2026-12-26).
-**Aucun vrai jeu n'y a encore été essayé.** Le lanceur, lui, existe déjà sur Windows (`docs/lanceur.md`).
+**Les jeux de référence y tournent** depuis le 2026-12-29, sur un PC (Ryzen 5 5600, GeForce RTX 4060) : chiffres sur la fiche de chaque jeu, section « On Windows ». Linux : aucun vrai jeu essayé. Le lanceur, lui, existe déjà sur Windows (`docs/lanceur.md`).
 
 ## Pourquoi ce n'est pas une nouvelle traduction
 Le jeu est traduit du PowerPC vers du **C**, pas vers de l'ARM. clang en fait ensuite du code pour le processeur de la machine. ARM et x86 rangent les octets dans le même ordre : la
@@ -26,8 +26,13 @@ conversion des données de la console est la même.
 - **Dossiers** : `Settings::directory()` : `%APPDATA%\ppcrecomp` sous Windows, `~/.local/share/ppcrecomp` sous Linux.
 - **Processeur minimal : x86-64-v3** (depuis 2013), pour sa multiplication-addition fusionnée ; sans elle, chacune est un appel lent.
 
+## Mesurer sur le PC Windows : pièges (2026-12-29)
+- **Écran en veille ou jeu caché** : Windows ne montre plus que 4 images/s (250 à 268 ms chacune). Réveiller l'écran une seule fois avant la mesure : le faire en boucle crée deux à-coups par seconde.
+- **Fichiers rouverts souvent** : l'antivirus relit un fichier à chaque fermeture (carte mémoire : 4,6 s de blocage). Garder le fichier ouvert.
+- **Temps des images** : la sortie d'un programme reste en mémoire sous Windows ; le moteur la vide à chaque image.
+
 ## Reste à faire
-1. **Un vrai jeu sur un vrai PC**, Windows puis Linux, avec le disque du joueur : image, son, manette, sauvegarde ; même journal que sur le Mac.
+1. **Un vrai jeu sur un vrai PC Linux** ; sous Windows, le son et la manette restent à essayer à la main.
    Ce que le moteur demande à Windows (relevé sur GitHub, 2026-12-27) : `MSVCP140`, `MSVCP140_ATOMIC_WAIT`, `VCRUNTIME140` et `VCRUNTIME140_1`, absentes d'un PC neuf, donc à
    livrer à côté de lui (Visual Studio les fournit pour cela) ; le reste vient avec Windows 10 ou est déjà copié par la construction.
 2. **Réglages en jeu** : la barre de menus est propre au Mac ; ailleurs, options de la ligne de commande et `settings.ini`, en attendant Mako.

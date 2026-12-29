@@ -31,6 +31,9 @@ Ce tableau date d'avant la correction des boucles d'attente. Avant et après ell
 | Même combat, images de plus de 60 ms | 13 | 0 |
 | Charger une partie au laboratoire puis sortir : temps bloqué (images de plus de 60 ms) | 4,8 s | 0 |
 
+Sur Windows (Ryzen 5 5600, RTX 4060) : 30,0 images/s, p50 33,3 ms, p99 34,8 ms en combat ; 34,9 ms et une image de 76 ms pendant Earthquake. La sauvegarde y figeait le jeu 4,6 s,
+le fichier de la carte étant rouvert tous les 128 octets : il reste ouvert (`runtime/exi.cpp`).
+
 Son comparé à Dolphin (×1,00). Les deux jeux se décalent à chaque chargement, de 7 s en trois minutes : caler les enregistrements avant de lire `tools/compare_sound.py`.
 
 ## Cartes de test et trajet

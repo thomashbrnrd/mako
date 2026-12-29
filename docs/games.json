@@ -91,15 +91,39 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
-    "specific_percent": 0.2,
+    "specific_percent": 0.19,
     "specific_lines": 30,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [
      "button icons"
     ],
     "speed_profile": true
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "map": {
+     "fps": 60.0,
+     "p50_ms": 16.6,
+     "p95_ms": 18.4,
+     "p99_ms": 19.4,
+     "worst_ms": 21.0,
+     "cpu_percent": 13.0,
+     "gpu_percent": 46.0
+    },
+    "unlimited": {
+     "fps": 890.6,
+     "p50_ms": 1.1,
+     "p95_ms": 1.3,
+     "p99_ms": 1.5,
+     "worst_ms": 3.0,
+     "cpu_percent": 143.0,
+     "gpu_percent": 44.0
+    }
    }
   }
  },
@@ -253,15 +277,48 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.02,
     "specific_lines": 3,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [
      "widescreen"
     ],
     "speed_profile": true
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "title": {
+     "fps": 60.0,
+     "p50_ms": 16.6,
+     "p95_ms": 18.1,
+     "p99_ms": 18.5,
+     "worst_ms": 19.0,
+     "cpu_percent": 7.0,
+     "gpu_percent": 44.0
+    },
+    "race": {
+     "fps": 60.0,
+     "p50_ms": 16.4,
+     "p95_ms": 18.4,
+     "p99_ms": 19.1,
+     "worst_ms": 20.0,
+     "cpu_percent": 27.0,
+     "gpu_percent": 38.0
+    },
+    "unlimited": {
+     "fps": 336.1,
+     "p50_ms": 2.9,
+     "p95_ms": 3.3,
+     "p99_ms": 3.7,
+     "worst_ms": 5.0,
+     "cpu_percent": 131.0,
+     "gpu_percent": 38.0
+    }
    }
   }
  },
@@ -413,15 +470,48 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.01,
     "specific_lines": 1,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [
      "module address"
     ],
     "speed_profile": true
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "menu": {
+     "fps": 60.0,
+     "p50_ms": 16.6,
+     "p95_ms": 18.5,
+     "p99_ms": 19.8,
+     "worst_ms": 21.0,
+     "cpu_percent": 22.0,
+     "gpu_percent": 51.0
+    },
+    "race": {
+     "fps": 59.9,
+     "p50_ms": 16.5,
+     "p95_ms": 18.4,
+     "p99_ms": 19.6,
+     "worst_ms": 58.0,
+     "cpu_percent": 28.0,
+     "gpu_percent": 31.0
+    },
+    "unlimited": {
+     "fps": 301.1,
+     "p50_ms": 3.1,
+     "p95_ms": 3.6,
+     "p99_ms": 4.1,
+     "worst_ms": 185.0,
+     "cpu_percent": 143.0,
+     "gpu_percent": 38.0
+    }
    }
   }
  },
@@ -538,11 +628,11 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.01,
     "specific_lines": 1,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [
      "module address"
     ],
@@ -561,6 +651,39 @@
      "still": 96.0
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "menu": {
+     "fps": 60.0,
+     "p50_ms": 16.7,
+     "p95_ms": 17.7,
+     "p99_ms": 18.0,
+     "worst_ms": 18.0,
+     "cpu_percent": 11.0,
+     "gpu_percent": 51.0
+    },
+    "fight": {
+     "fps": 56.5,
+     "p50_ms": 16.6,
+     "p95_ms": 18.0,
+     "p99_ms": 37.8,
+     "worst_ms": 286.0,
+     "cpu_percent": 51.0,
+     "gpu_percent": 27.0
+    },
+    "unlimited": {
+     "fps": 355.3,
+     "p50_ms": 2.5,
+     "p95_ms": 3.0,
+     "p99_ms": 3.6,
+     "worst_ms": 171.0,
+     "cpu_percent": 147.0,
+     "gpu_percent": 39.0
+    }
+   }
   }
  },
  "GOME01": {
@@ -569,11 +692,11 @@
   "state": "Playable",
   "note": "Full matches, with music; wins read back after a restart.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -629,6 +752,21 @@
      }
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "match": {
+     "fps": 60.0,
+     "p50_ms": 16.7,
+     "p95_ms": 18.8,
+     "p99_ms": 21.4,
+     "worst_ms": 24.0,
+     "cpu_percent": 58.0,
+     "gpu_percent": 35.0
+    }
+   }
   }
  },
  "GAGP70": {
@@ -637,11 +775,11 @@
   "state": "In game",
   "note": "Reaches the first level.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": false
    }
@@ -658,6 +796,21 @@
      "still": 14.1
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "level": {
+     "fps": 59.5,
+     "p50_ms": 16.6,
+     "p95_ms": 18.6,
+     "p99_ms": 19.7,
+     "worst_ms": 121.0,
+     "cpu_percent": 18.0,
+     "gpu_percent": 47.0
+    }
+   }
   }
  },
  "GUNP5D": {
@@ -666,11 +819,11 @@
   "state": "In game",
   "note": "Reaches the first area.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": false
    }
@@ -687,6 +840,21 @@
      "still": 98.4
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "tower": {
+     "fps": 29.4,
+     "p50_ms": 33.3,
+     "p95_ms": 34.7,
+     "p99_ms": 51.0,
+     "worst_ms": 51.0,
+     "cpu_percent": 39.0,
+     "gpu_percent": 25.0
+    }
+   }
   }
  },
  "GALP01": {
@@ -695,11 +863,11 @@
   "state": "Playable",
   "note": "Four-player fights to the results, records read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -763,6 +931,21 @@
      }
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "fight": {
+     "fps": 59.4,
+     "p50_ms": 16.7,
+     "p95_ms": 18.2,
+     "p99_ms": 19.4,
+     "worst_ms": 104.0,
+     "cpu_percent": 25.0,
+     "gpu_percent": 40.0
+    }
+   }
   }
  },
  "GP6P01": {
@@ -771,11 +954,11 @@
   "state": "Playable",
   "note": "A whole 20-turn party between four computer players, at full speed, save read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -788,6 +971,21 @@
      "still": 98.5
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "board": {
+     "fps": 60.0,
+     "p50_ms": 16.6,
+     "p95_ms": 18.4,
+     "p99_ms": 19.2,
+     "worst_ms": 20.0,
+     "cpu_percent": 20.0,
+     "gpu_percent": 45.0
+    }
+   }
   }
  },
  "G4QE01": {
@@ -796,11 +994,11 @@
   "state": "Playable",
   "note": "Full matches at full speed, settings read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -860,6 +1058,21 @@
      }
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "match": {
+     "fps": 58.7,
+     "p50_ms": 16.7,
+     "p95_ms": 18.0,
+     "p99_ms": 18.8,
+     "worst_ms": 161.0,
+     "cpu_percent": 30.0,
+     "gpu_percent": 39.0
+    }
+   }
   }
  },
  "G4SP01": {
@@ -868,11 +1081,11 @@
   "state": "Menus",
   "note": "Save creation and the opening story.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -940,6 +1153,21 @@
      }
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "menu": {
+     "fps": 60.0,
+     "p50_ms": 16.6,
+     "p95_ms": 18.2,
+     "p99_ms": 18.6,
+     "worst_ms": 19.0,
+     "cpu_percent": 12.0,
+     "gpu_percent": 40.0
+    }
+   }
   }
  },
  "GH4P69": {
@@ -948,11 +1176,11 @@
   "state": "Playable",
   "note": "The first level from the camp to the Portkey, save read back after a restart, start of the first lesson; 25 frames per second, as the original. Played by a script only; sound compared with the original.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": false
    }
@@ -985,6 +1213,21 @@
      "still": 1.8
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "fire": {
+     "fps": 25.0,
+     "p50_ms": 34.6,
+     "p95_ms": 51.1,
+     "p99_ms": 53.1,
+     "worst_ms": 54.0,
+     "cpu_percent": 14.0,
+     "gpu_percent": 36.0
+    }
+   }
   }
  },
  "GZ2P01": {
@@ -993,11 +1236,11 @@
   "state": "Playable",
   "note": "The whole first evening: the spring, the village on horseback, the ten goats herded, save read back after a restart. Played by a script only; sound compared with the original.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -1063,6 +1306,21 @@
       "memory_mb": 805.6,
       "load": 1.7
      }
+    }
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "scene": {
+     "fps": 29.9,
+     "p50_ms": 33.3,
+     "p95_ms": 34.4,
+     "p99_ms": 35.0,
+     "worst_ms": 51.0,
+     "cpu_percent": 13.0,
+     "gpu_percent": 35.0
     }
    }
   }
@@ -1141,15 +1399,30 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.01,
     "specific_lines": 1,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [
      "widescreen"
     ],
     "speed_profile": false
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "airstrip": {
+     "fps": 30.0,
+     "p50_ms": 33.3,
+     "p95_ms": 34.4,
+     "p99_ms": 34.7,
+     "worst_ms": 35.0,
+     "cpu_percent": 13.0,
+     "gpu_percent": 33.0
+    }
    }
   }
  },
@@ -1219,15 +1492,30 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.03,
     "specific_lines": 4,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [
      "widescreen"
     ],
     "speed_profile": false
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "outset": {
+     "fps": 29.9,
+     "p50_ms": 33.3,
+     "p95_ms": 34.3,
+     "p99_ms": 34.8,
+     "worst_ms": 50.0,
+     "cpu_percent": 18.0,
+     "gpu_percent": 31.0
+    }
    }
   }
  },
@@ -1344,11 +1632,11 @@
    }
   },
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": true
    }
@@ -1361,6 +1649,39 @@
      "still": 86.9
     }
    }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "map": {
+     "fps": 60.0,
+     "p50_ms": 16.7,
+     "p95_ms": 18.5,
+     "p99_ms": 19.1,
+     "worst_ms": 20.0,
+     "cpu_percent": 19.0,
+     "gpu_percent": 38.0
+    },
+    "unit-menu": {
+     "fps": 60.0,
+     "p50_ms": 16.7,
+     "p95_ms": 18.3,
+     "p99_ms": 18.6,
+     "worst_ms": 19.0,
+     "cpu_percent": 18.0,
+     "gpu_percent": 43.0
+    },
+    "unlimited": {
+     "fps": 628.7,
+     "p50_ms": 1.6,
+     "p95_ms": 1.8,
+     "p99_ms": 2.2,
+     "worst_ms": 4.0,
+     "cpu_percent": 140.0,
+     "gpu_percent": 54.0
+    }
+   }
   }
  },
  "SMNE01": {
@@ -1369,11 +1690,11 @@
   "state": "Menus",
   "note": "First screens; needs a Wii Remote, not emulated yet.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": false
    }
@@ -1385,11 +1706,11 @@
   "state": "Menus",
   "note": "Opening video and title screen.",
   "generic": {
-   "date": "2026-12-27",
+   "date": "2026-12-30",
    "values": {
     "specific_percent": 0.0,
     "specific_lines": 0,
-    "total_lines": 15150,
+    "total_lines": 15867,
     "adaptations": [],
     "speed_profile": false
    }
@@ -1470,6 +1791,43 @@
       "memory_mb": 1026.2,
       "load": 2.7
      }
+    }
+   }
+  },
+  "generic": {
+   "date": "2026-12-30",
+   "values": {
+    "specific_percent": 0.03,
+    "specific_lines": 4,
+    "total_lines": 15867,
+    "adaptations": [
+     "module address",
+     "widescreen"
+    ],
+    "speed_profile": false
+   }
+  },
+  "windows": {
+   "date": "2026-12-29",
+   "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
+   "values": {
+    "battle": {
+     "fps": 30.0,
+     "p50_ms": 33.3,
+     "p95_ms": 34.5,
+     "p99_ms": 34.8,
+     "worst_ms": 35.0,
+     "cpu_percent": 12.0,
+     "gpu_percent": 35.0
+    },
+    "earthquake": {
+     "fps": 30.0,
+     "p50_ms": 33.2,
+     "p95_ms": 34.4,
+     "p99_ms": 34.9,
+     "worst_ms": 76.0,
+     "cpu_percent": 15.0,
+     "gpu_percent": 35.0
     }
    }
   }

@@ -147,6 +147,10 @@ Un test ne vaut que si on l'a vu échouer. (Image à filmer : les neuf captures 
 - **« C'est peut-être juste normal »** (29 déc.) : l'utilisateur joue huit minutes et sent de petits ralentissements, puis des écrans noirs un peu longs. Dolphin a des arrêts lui aussi, nous avions donc
   conclu trop vite que c'était le jeu. Sa partie rejouée douze fois plus vite dit le contraire : le Mac ne calcule pas, il attend. Nous prenions le parcours d'une liste pour une attente, et avancions
   l'horloge à chaque passage. Une fonction de quinze lignes, et 4,8 s de blocages disparaissent. Leçon : le même symptôme ailleurs n'est pas une preuve.
+- **La carte mémoire et l'antivirus** (29 déc.) : sur Windows, sauvegarder dans Pokémon XD figeait le jeu 4,6 s ; sur le Mac, rien. Nous rouvrions le fichier de la carte tous les 128 octets, et
+  l'antivirus de Windows le relisait à chaque fermeture. Le fichier reste maintenant ouvert.
+- **Quatre images par seconde, la nuit** (29 déc.) : des mesures catastrophiques sur le PC, avec un jeu qui semblait bon sur les captures. Ni le moteur ni la fenêtre : personne ne touchait la souris,
+  l'écran s'était mis en veille au bout de cinq minutes, et Windows ne montre alors plus que quatre images par seconde. Leçon : mesurer aussi ce qui entoure la mesure.
 
 ## Des sujets faciles à montrer
 - Le même combat ou la même course côte à côte avec Dolphin, compteurs affichés.

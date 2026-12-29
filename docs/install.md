@@ -13,14 +13,25 @@ You need a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 
 ## On Windows
 
-You need Windows 11, on a PC with an Intel or AMD processor.
+You need Windows 11, on a PC with an Intel or AMD processor: [which one](#what-your-pc-needs).
 
 1. Download [Mako for Windows](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Windows.zip). Right-click it, choose "Extract All", then open Mako in the new folder. Keep the files of that folder together.
 2. The first time, Windows warns you, because Mako is not signed. Click "More info", then "Run anyway".
 3. Choose the folder with your games. The covers come by themselves.
 4. Choose a game, then Install. The first one also downloads what installs them all. Then press Start.
 
-Games on Windows are new: so far, four have been checked there, by a script and on one PC, with a GeForce RTX 4060. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
+### What your PC needs
+
+| | Minimum | Recommended |
+| :-- | :-- | :-- |
+| System | Windows 11 | Windows 11 |
+| Processor | Intel Core of the 8th generation, AMD Ryzen 2000 | Intel Core i5 of the 12th generation, AMD Ryzen 5 5600 |
+| Graphics | The one built into the processor | NVIDIA GeForce GTX 1650 or better |
+| Memory | 8 GB | 16 GB |
+
+Only one PC has been measured, close to the recommended one: Ryzen 5 5600, GeForce RTX 4060, 16 GB. Seventeen games keep their full speed there, with at most 60% of one processor core. The rest of the table is our estimate. A game can pause for a fraction of a second the first time it shows an effect; it does not the next time.
+
+The [page of each game](https://thomashbrnrd.github.io/mako/games.html) gives its figures. Games on Windows are new, so [tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
 
 ## Your controller
 
