@@ -78,7 +78,7 @@ class AuroraSink final : public GxSink {
         glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
     if (options.frame_times &&
         (frame_times_ = std::fopen(options.frame_times, "w")))
-      std::setvbuf(frame_times_, nullptr, _IOLBF, 0);
+      std::setvbuf(frame_times_, nullptr, _IOLBF, BUFSIZ);  // Windows stops at a size of 0
   }
 
   void command(const uint8_t* p, size_t size) override {
