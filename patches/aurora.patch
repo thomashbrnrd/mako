@@ -271,7 +271,7 @@ index 82e25ea..cef73a1 100644
      };
      const wgpu::BindGroupDescriptor bindGroupDescriptor{
 diff --git a/lib/gfx/pipeline_cache.cpp b/lib/gfx/pipeline_cache.cpp
-index 46a9903..dec6947 100644
+index 46a9903..b96d6bf 100644
 --- a/lib/gfx/pipeline_cache.cpp
 +++ b/lib/gfx/pipeline_cache.cpp
 @@ -80,11 +80,13 @@ constexpr size_t BuildPipelinesPerFrame = 5;
@@ -340,7 +340,17 @@ index 46a9903..dec6947 100644
      }
      if (!g_hasPipelineThread) {
        g_pipelinesPerFrame += std::max(1u, pipelineCount);
-@@ -1094,9 +1102,18 @@ PipelineRef find_pipeline(const clear::PipelineConfig& config, const RenderTarge
+@@ -1029,6 +1037,9 @@ static size_t load_pipeline_cache_entries(ShaderType type, uint32_t configVersio
+     if (config.version != configVersion) {
+       continue;
+     }
++    if constexpr (std::is_same_v<PipelineConfig, gx::PipelineConfig>) {
++      gx::normalize_pipeline_config(config);  // written by an earlier version
++    }
+ 
+     remember_pipeline_config(type, config, firstFrameUsed, false);
+     ++acceptedRows;
+@@ -1094,9 +1105,18 @@ PipelineRef find_pipeline(const clear::PipelineConfig& config, const RenderTarge
  }
  
  PipelineRef find_pipeline(const gx::PipelineConfig& config, const RenderTargetLayout& layout, bool blocking) {
@@ -361,7 +371,7 @@ index 46a9903..dec6947 100644
  }
  
  #ifdef AURORA_ENABLE_RMLUI
-@@ -1146,7 +1163,9 @@ void initialize_pipeline_cache() {
+@@ -1146,7 +1166,9 @@ void initialize_pipeline_cache() {
      g_hasPipelineThread = false;
    } else {
      g_hasPipelineThread = true;
@@ -372,7 +382,7 @@ index 46a9903..dec6947 100644
    }
  
    const size_t loadedCount = load_pipeline_cache();
-@@ -1165,7 +1184,10 @@ void shutdown_pipeline_cache() {
+@@ -1165,7 +1187,10 @@ void shutdown_pipeline_cache() {
      g_pipelineThreadEnd = true;
      g_pipelineQueueCv.notify_all();
      g_pipelineReadyCv.notify_all();
@@ -384,7 +394,7 @@ index 46a9903..dec6947 100644
    }
    g_hasPipelineThread = false;
  
-@@ -1175,6 +1197,7 @@ void shutdown_pipeline_cache() {
+@@ -1175,6 +1200,7 @@ void shutdown_pipeline_cache() {
    g_pipelinesPerFrame = 0;
    g_gpuCachePrunePending = false;
    g_pipelines.clear();
@@ -392,7 +402,7 @@ index 46a9903..dec6947 100644
    g_knownPipelines.clear();
    g_pipelineLayoutKey.reset();
    g_pipelineQueue.clear();
-@@ -1201,7 +1224,11 @@ void end_pipeline_frame() {
+@@ -1201,7 +1227,11 @@ void end_pipeline_frame() {
  }
  
  bool get_pipeline(PipelineRef ref, CompiledPipeline& pipeline) {
@@ -667,10 +677,10 @@ index e846a89..a3c4f6e 100644
    sDrawCache.hasFogRange = false;
  }
 diff --git a/lib/gx/gx.cpp b/lib/gx/gx.cpp
-index 490de4c..c285c5c 100644
+index 490de4c..b574424 100644
 --- a/lib/gx/gx.cpp
 +++ b/lib/gx/gx.cpp
-@@ -11,6 +11,7 @@
+@@ -11,12 +11,16 @@
  #include "../gfx/resource_cache.hpp"
  #include "../gfx/texture.hpp"
  #include "gx_fmt.hpp"
@@ -678,7 +688,16 @@ index 490de4c..c285c5c 100644
  
  #include <absl/container/flat_hash_map.h>
  #include <tracy/Tracy.hpp>
-@@ -35,8 +36,14 @@ namespace {
+ 
++#include <algorithm>
++#include <array>
+ #include <atomic>
+ #include <bit>
++#include <bitset>
+ #include <cfloat>
+ #include <cmath>
+ #include <mutex>
+@@ -35,8 +39,14 @@ namespace {
  wgpu::Sampler sEmptySampler;
  wgpu::Texture sEmptyTexture;
  wgpu::TextureView sEmptyTextureView;
@@ -695,7 +714,7 @@ index 490de4c..c285c5c 100644
  
  std::atomic<int> sPendingViewportPolicy{-1};
  
-@@ -104,6 +111,34 @@ wgpu::CompareFunction to_compare_function(GXCompare func) {
+@@ -104,6 +114,34 @@ wgpu::CompareFunction to_compare_function(GXCompare func) {
    }
  }
  
@@ -730,7 +749,7 @@ index 490de4c..c285c5c 100644
  wgpu::BlendState to_blend_state(GXBlendMode mode, GXBlendFactor srcFac, GXBlendFactor dstFac, GXLogicOp op,
                                  u32 dstAlpha, bool dualSource) {
    wgpu::BlendComponent colorBlendComponent;
-@@ -131,30 +166,7 @@ wgpu::BlendState to_blend_state(GXBlendMode mode, GXBlendFactor srcFac, GXBlendF
+@@ -131,30 +169,7 @@ wgpu::BlendState to_blend_state(GXBlendMode mode, GXBlendFactor srcFac, GXBlendF
      };
      break;
    case GX_BM_LOGIC:
@@ -762,7 +781,7 @@ index 490de4c..c285c5c 100644
      break;
    }
    if (dualSource) {
-@@ -235,6 +247,10 @@ Vec2<uint32_t> logical_fb_size() noexcept {
+@@ -235,6 +250,10 @@ Vec2<uint32_t> logical_fb_size() noexcept {
    return gfx::is_offscreen() ? gfx::get_render_target_size() : vi::configured_fb_size();
  }
  
@@ -773,7 +792,7 @@ index 490de4c..c285c5c 100644
  gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcept {
    if (g_gxState.viewportPolicy == AURORA_VIEWPORT_NATIVE) {
      return logicalViewport;
-@@ -249,8 +265,8 @@ gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcep
+@@ -249,8 +268,8 @@ gfx::Viewport map_logical_viewport(const gfx::Viewport& logicalViewport) noexcep
    const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
    const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
    return {
@@ -784,7 +803,7 @@ index 490de4c..c285c5c 100644
        .width = logicalViewport.width * scaleX,
        .height = logicalViewport.height * scaleY,
        .znear = logicalViewport.znear,
-@@ -272,17 +288,19 @@ gfx::ClipRect map_logical_scissor(const gfx::ClipRect& logicalScissor) noexcept
+@@ -272,17 +291,19 @@ gfx::ClipRect map_logical_scissor(const gfx::ClipRect& logicalScissor) noexcept
    const float scaleX = static_cast<float>(targetWidth) / static_cast<float>(logicalFbWidth);
    const float scaleY = static_cast<float>(targetHeight) / static_cast<float>(logicalFbHeight);
  
@@ -814,7 +833,7 @@ index 490de4c..c285c5c 100644
  
    return {
        .x = mappedLeft,
-@@ -359,7 +377,7 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
+@@ -359,7 +380,7 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
    };
    const wgpu::RenderPipelineDescriptor descriptor{
        .label = label,
@@ -823,7 +842,7 @@ index 490de4c..c285c5c 100644
        .vertex =
            {
                .module = shader,
-@@ -375,18 +393,35 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
+@@ -375,18 +396,94 @@ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::Ren
    return g_device.CreateRenderPipeline(&descriptor);
  }
  
@@ -835,6 +854,65 @@ index 490de4c..c285c5c 100644
 +    return GX_NEVER;
 +  }
 +  return comp;
++}
++
++void normalize_pipeline_config(PipelineConfig& config) noexcept {
++  auto& shader = config.shaderConfig;
++  std::bitset<MaxTevSwap> usedSwaps;
++  std::bitset<MaxColorChannels / 2> usedChannels;
++  for (u32 i = 0; i < shader.tevStageCount; ++i) {
++    auto& stage = shader.tevStages[i];
++    const std::array color{stage.colorPass.a, stage.colorPass.b, stage.colorPass.c, stage.colorPass.d};
++    const std::array alpha{stage.alphaPass.a, stage.alphaPass.b, stage.alphaPass.c, stage.alphaPass.d};
++    const auto reads = [](const auto& args, auto... wanted) {
++      return std::ranges::any_of(args, [=](auto arg) { return ((arg == wanted) || ...); });
++    };
++    if (!reads(color, GX_CC_KONST)) {
++      stage.kcSel = GX_TEV_KCSEL_1;
++    }
++    if (!reads(alpha, GX_CA_KONST)) {
++      stage.kaSel = GX_TEV_KASEL_1;
++    }
++    if (reads(color, GX_CC_RASC, GX_CC_RASA) || reads(alpha, GX_CA_RASA)) {
++      usedSwaps.set(stage.tevSwapRas);
++      if (stage.channelId < GX_COLOR_ZERO) {
++        usedChannels.set(color_channel(stage.channelId));
++      }
++    } else {
++      stage.tevSwapRas = GX_TEV_SWAP0;
++      // The bump channels also ask for an indirect texture.
++      if (stage.channelId != GX_ALPHA_BUMP && stage.channelId != GX_ALPHA_BUMPN) {
++        stage.channelId = GX_COLOR_NULL;
++      }
++    }
++    if (reads(color, GX_CC_TEXC, GX_CC_TEXA) || reads(alpha, GX_CA_TEXA)) {
++      usedSwaps.set(stage.tevSwapTex);
++    } else {
++      stage.tevSwapTex = GX_TEV_SWAP0;
++    }
++  }
++  for (u32 i = 0; i < MaxTevSwap; ++i) {
++    if (!usedSwaps[i]) {
++      shader.tevSwapTable[i] = {};
++    }
++  }
++  for (const auto& tcg : shader.tcgs) {
++    if (tcg.src == GX_TG_COLOR0 || tcg.src == GX_TG_COLOR1) {
++      usedChannels.set(tcg.src - GX_TG_COLOR0);
++    }
++  }
++  for (u32 i = 0; i < MaxColorChannels; ++i) {
++    if (!usedChannels[i % usedChannels.size()]) {
++      shader.colorChannels[i] = {};
++    }
++  }
++  if (!shader.alphaCompare) {
++    shader.alphaCompare = {};
++  }
++  // The value goes with the draw.
++  if (config.dstAlpha != UINT32_MAX && config.dstAlpha != 0) {
++    config.dstAlpha = 1;
++  }
 +}
 +
  void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXVtxFmt fmt) noexcept {
@@ -863,7 +941,7 @@ index 490de4c..c285c5c 100644
      if (type == GX_NONE) {
        mapping = {};
        continue;
-@@ -423,43 +458,50 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
+@@ -423,43 +520,50 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
        Log.fatal("populate_pipeline_config: Invalid vertex type {}", type);
      }
    }
@@ -929,7 +1007,7 @@ index 490de4c..c285c5c 100644
    const auto [polygonOffset, polygonOffsetScale] = polygon_offset_for_cull_mode(cullMode);
    const bool hasAlpha = efb_has_alpha(g_gxState.pixelFmt);
    const bool alphaUpdate = hasAlpha && g_gxState.alphaUpdate;
-@@ -474,36 +516,29 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
+@@ -474,36 +578,30 @@ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXV
      }
      return factor;
    };
@@ -964,6 +1042,7 @@ index 490de4c..c285c5c 100644
 +  config.depthUpdate = g_gxState.depthUpdate;
 +  config.alphaUpdate = alphaUpdate;
 +  config.colorUpdate = g_gxState.colorUpdate;
++  normalize_pipeline_config(config);
  }
  
  GXBindGroups build_bind_groups(const ShaderInfo& info) noexcept {
@@ -982,7 +1061,7 @@ index 490de4c..c285c5c 100644
      const auto& tex = g_gxState.textures[i];
      WGPUBindGroupEntry& textureEntry = textureEntries[i * 2];
      WGPUBindGroupEntry& samplerEntry = textureEntries[i * 2 + 1];
-@@ -519,8 +554,8 @@ GXBindGroups build_bind_groups(const ShaderInfo& info) noexcept {
+@@ -519,8 +617,8 @@ GXBindGroups build_bind_groups(const ShaderInfo& info) noexcept {
    }
    const WGPUBindGroupDescriptor textureBindGroupDescriptor{
        .label = {"GX Texture Bind Group", WGPU_STRLEN},
@@ -993,7 +1072,7 @@ index 490de4c..c285c5c 100644
        .entries = textureEntries.data(),
    };
    return {
-@@ -547,12 +582,14 @@ void initialize() noexcept {
+@@ -547,12 +645,14 @@ void initialize() noexcept {
            .sampler = {.type = wgpu::SamplerBindingType::Filtering},
        };
      }
@@ -1014,7 +1093,7 @@ index 490de4c..c285c5c 100644
    }
    {
      constexpr wgpu::SamplerDescriptor descriptor{.label = "Empty sampler"};
-@@ -582,17 +619,17 @@ void initialize() noexcept {
+@@ -582,17 +682,17 @@ void initialize() noexcept {
      }
      const wgpu::BindGroupDescriptor desc{
          .label = "GX Empty Texture Bind Group",
@@ -1035,7 +1114,7 @@ index 490de4c..c285c5c 100644
      };
      const wgpu::PipelineLayoutDescriptor desc{
          .label = "GX Pipeline Layout",
-@@ -600,13 +637,14 @@ void initialize() noexcept {
+@@ -600,13 +700,14 @@ void initialize() noexcept {
          .bindGroupLayouts = layouts.data(),
          .immediateSize = sizeof(DrawImmediateData),
      };
@@ -1053,7 +1132,7 @@ index 490de4c..c285c5c 100644
      item.ref.reset();
    }
 diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
-index 257f127..c5bef7f 100644
+index 257f127..818ffb7 100644
 --- a/lib/gx/gx.hpp
 +++ b/lib/gx/gx.hpp
 @@ -66,6 +66,8 @@ constexpr u32 MaxVtxFmt = GX_MAX_VTXFMT;
@@ -1115,7 +1194,7 @@ index 257f127..c5bef7f 100644
  // Output info from shader generation
  struct ShaderInfo {
    std::bitset<MaxTexCoord> sampledTexCoords;
-@@ -535,13 +552,16 @@ struct ShaderInfo {
+@@ -535,18 +552,23 @@ struct ShaderInfo {
    std::bitset<MaxTevRegs> loadsTevReg;
    std::bitset<MaxTevRegs> writesTevReg;
    std::bitset<MaxPTTexMtx> usesPTTexMtx;
@@ -1132,6 +1211,13 @@ index 257f127..c5bef7f 100644
    u8 lineMode : 2 = 0;
  };
  struct BindGroupRanges {
+   std::array<gfx::Range, MaxIndexAttr> vaRanges{};
+ };
++// Resets what the shader does not read: two draws that differ only there share one pipeline.
++void normalize_pipeline_config(PipelineConfig& config) noexcept;
+ void populate_pipeline_config(PipelineConfig& config, GXPrimitive primitive, GXVtxFmt fmt) noexcept;
+ wgpu::RenderPipeline build_pipeline(const PipelineConfig& config, const gfx::RenderTargetLayout& layout,
+                                     const PipelineOptions& options, ArrayRef<wgpu::VertexBufferLayout> vtxBuffers,
 diff --git a/lib/gx/pipeline.cpp b/lib/gx/pipeline.cpp
 index aaf7c60..c31c8a1 100644
 --- a/lib/gx/pipeline.cpp
