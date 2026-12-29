@@ -10,6 +10,8 @@
 
 ## À savoir
 - **16:9** d'office. Le jeu n'en a pas (le wiki de Dolphin ne propose que des codes), c'est notre élargissement : `docs/rendu-natif.md`.
+- **Personnages au bord** : `801A3ABC` projette la boîte de chaque modèle et saute ceux hors de 0 à 640. Trois lectures de constantes changées (`kPatches`, `recomp/src/dol.cpp`) :
+  le jeu compare à −130 et 754, deux constantes qu'il a déjà ; le 16:9 montre de −107 à 747.
 - Sept petits morceaux de code (6 Ko) sont chargés en cours de partie ; ils sont enregistrés à la première partie, puis traduits.
 - Une touche envoyée trop tôt au menu du titre est perdue : avancer pas à pas dans un trajet.
 

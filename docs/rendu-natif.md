@@ -91,7 +91,7 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
     droit prouve que l'écran est partagé ; une texture se dessine depuis la gauche) ;
   - la 2D garde ses proportions ; `screen_sides.hpp` regroupe les éléments qui se touchent : un groupe entièrement à gauche va au bord gauche, à droite au bord droit, sinon il reste au
     centre. Ce qui est caché hors de l'écran le reste ;
-  - une image qui commence par un fond 2D est un menu : tout y reste au centre, ses colonnes ensemble. Un rectangle qui remet aussi la profondeur à zéro n'est pas un fond, il efface l'écran ;
+  - une image qui commence par un fond 2D, ou sans aucune vue 3D, est un menu : tout y reste au centre, ses colonnes et ses mots ensemble (avertissement de Pokémon XD, dont le texte partait à gauche). Un rectangle qui remet aussi la profondeur à zéro n'est pas un fond, il efface l'écran ;
   - ce qui couvre toute la largeur (fondus, fonds, même en morceaux qui se touchent) est étiré ;
   - la largeur est celle de l'image affichée, pas de la zone de dessin : Path of Radiance dessine sur 640 points et en montre 608 ;
   - un dessin 3D qui montre une copie de l'écran là où il se trouve (chaleur, eau) lit cette copie resserrée d'autant (`narrow_screen_copy`) : sans cela, Peach était en double dans Sunshine ;
@@ -105,6 +105,7 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
 - **Par jeu** : `flat_scenery()`, les fonds de menu qui sont des modèles 3D (Wind Waker) ; `world_label()`, les étiquettes qui suivent un objet (« P1 » dans Double Dash) ; `patch_culling()`, ce que
   le jeu accepte de dessiner. Wind Waker, Double Dash et Sunshine sautent tout ce qui sort du 4:3 : personnages et arbustes surgissaient sur les côtés (vu par l'utilisateur). Dans les trois, une
   constante lue par ce seul calcul donne la moitié de l'angle de vue ; les deux tiers élargissent d'un tiers au moins.
+  Quand la constante sert ailleurs (Pokémon XD), c'est l'instruction qui change, avant la traduction : `kPatches`, `recomp/src/dol.cpp`.
 - **Trouver ce qu'un jeu cache** : resserrer bien plus la projection (0,45) dans une copie d'essai du moteur. Ce que le jeu ne dessine pas devient un vide au milieu de l'image ; une capture
   normale ne le montre pas.
 - **Coût** (un passage chacun, millions d'instructions par image) : Double Dash à quatre joueurs, 20,1 en 4:3 et 20,3 en 16:9 ; Wind Waker, scène calme de l'île, aucun mesurable.
@@ -112,7 +113,7 @@ Deux options du moteur, dans `settings.ini` ou en ligne de commande ; dans Mako,
 | Jeu | 16:9 | Vu | Reste à faire |
 |---|---|---|---|
 | Double Dash | d'office | menus, un, deux et quatre joueurs ; quatre joueurs sur dix circuits | six circuits, batailles |
-| Pokémon XD | d'office | menus, combats à deux et à quatre Pokémon, laboratoire ; rien de caché sur les côtés | transition en mosaïque entre deux menus : quelques tuiles en 4:3 pendant un tiers de seconde ; les messages courts vont au bord, les longs restent au centre |
+| Pokémon XD | d'office | menus, combats à deux et à quatre Pokémon, laboratoire, personnages près des bords | transition en mosaïque entre deux menus : quelques tuiles en 4:3 pendant un tiers de seconde ; les messages courts vont au bord, les longs restent au centre |
 | Wind Waker | d'office | Outset, menus, longue-vue, nage, deux parties de l'utilisateur | deux bandes plus sombres autour de « SAVE » ; gravures de la légende étirées |
 | Sunshine | sur demande | choix du fichier, piste d'atterrissage, pause | la suite du jeu ; une partie de l'utilisateur |
 | Path of Radiance | sur demande | menus, carte du prologue | les unités et les fleurs disparaissent près du bord : `8004E300` compare leur position à 0 et 608 (`80377348`, seul lecteur), mais ce zéro sert partout, il faudrait changer le code traduit ; le titre du résumé de la carte est étiré |

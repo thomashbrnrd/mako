@@ -67,5 +67,13 @@ int main() {
     check("out of view", menu.side(hidden), -1);
     menu.next_picture();
   }
+
+  // Only text (Pokemon XD's warnings): the words of a line stay together.
+  ScreenSides text;
+  for (int picture = 0; picture < 2; ++picture) {
+    const int word = text.side(left);
+    if (picture == 1) check("word", word, 0);
+    text.next_picture();
+  }
   return g_failures != 0;
 }

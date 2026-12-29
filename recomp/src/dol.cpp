@@ -29,6 +29,21 @@ constexpr KnownModule kModules[] = {
     {"RSBE01", 2, "module/sora_melee.rel@8070A940,80B84DC0"},
 };
 
+// Instructions changed before the translation, for what no value in memory can
+// change (the others: runtime/game_patches.hpp).
+struct Patch {
+  const char* id;
+  uint8_t revision;
+  uint32_t address, original, changed;
+};
+constexpr Patch kPatches[] = {
+    // Pokemon XD skips the models out of a 640-point picture; 16:9 shows -107
+    // to 747. These limits, -130 and 754, are constants it has for other uses.
+    {"GXXP01", 0, 0x801A3BA0, 0xC042A428, 0xC042A7AC},
+    {"GXXP01", 0, 0x801A3BC4, 0xC002A458, 0xC002A7D0},
+    {"GXXP01", 0, 0x801A3C38, 0xC002A458, 0xC002A7D0},
+};
+
 }  // namespace
 
 std::optional<Dol> Dol::load(const std::string& path, std::string* error) {
@@ -55,7 +70,20 @@ std::optional<Dol> Dol::load(const Disc& disc, std::string* error) {
     *error = "cannot read the executable from the disc";
     return std::nullopt;
   }
-  return parse(dol, error);
+  auto parsed = parse(dol, error);
+  uint8_t head[8];  // game ID, disc number, revision
+  if (!parsed || !disc.read(0, head, sizeof head)) return parsed;
+  for (const Patch& p : kPatches) {
+    if (std::memcmp(head, p.id, 6) || head[7] != p.revision ||
+        parsed->read32(p.address) != p.original)
+      continue;
+    for (Section& s : parsed->sections)
+      if (p.address >= s.address && p.address - s.address < s.size)
+        for (int i = 0; i < 4; ++i)
+          s.bytes[p.address - s.address + i] =
+              uint8_t(p.changed >> (24 - 8 * i));
+  }
+  return parsed;
 }
 
 std::optional<Dol> Dol::parse(const std::vector<uint8_t>& data,
