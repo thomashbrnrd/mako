@@ -9,7 +9,7 @@
 // GameCube games checked in 16:9 (edges in motion, menus, speed): they open in
 // it unless the player chose otherwise. The others stay in 4:3.
 inline bool plays_wide(const uint8_t* ram) {
-  constexpr const char* kChecked[] = {"GM4P01", "GZLP01"};
+  constexpr const char* kChecked[] = {"GM4P01", "GXXP01", "GZLP01"};
   for (const char* id : kChecked)
     if (!std::memcmp(ram, id, 6)) return true;
   return false;

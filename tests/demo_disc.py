@@ -34,6 +34,7 @@ SQUARES = {
     "a scissor in a wide picture": (0, 96, 0),  # The Wind Waker's breath gauge
     "commands written before the GPU reads them": (128, 0, 0),  # Harry Potter
     "edges on the centers of pixels": (208, 208, 208),  # Pokemon XD, 1.5 times larger
+    "an interface seen by a mirrored camera": (176, 0, 176),  # Pokemon XD
 }
 
 
@@ -272,6 +273,24 @@ def moved_scissor(right):
     )
 
 
+def mirrored(right):
+    """By the right edge, where a wide picture keeps it; what covers its place in a mere 3D scene is drawn over it."""
+    corners = [(600, 2), (630, 2), (630, 10), (600, 10)]
+    return b"".join(
+        [
+            area(0, 0, 640, 528),
+            xf(0x1020, -1.0, 0.0, 1.0, 0.0, 0.0, -0.5, 0),
+            struct.pack(">BH", 0x80, 4),
+            *(
+                struct.pack(">3f4B", 1 - x / 320, 1 - y / 264, -1.0, *right, 255)
+                for x, y in corners
+            ),
+            xf(0x1020, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1),
+            area(520, 0, 40, 12) + quad((32, 64, 128)),
+        ]
+    )
+
+
 def stacked(right, data):
     """Strips whose edges, 1.5 times larger, land on centers of pixels, and whose texture is wrong just past them."""
     texels = [WRONG] * 4 + [right] * 8 + [WRONG] * 4
@@ -295,9 +314,8 @@ def stacked(right, data):
 
 def pictures(data):
     """The commands of the first picture, those of all the others, and the texture that changes between them."""
-    _, alpha, many, depth, plane, skipped, missing, lines, copy, cut, ahead, edges = (
-        SQUARES.values()
-    )
+    _, alpha, many, depth, plane, skipped, missing, *others = SQUARES.values()
+    lines, copy, cut, ahead, edges, interface = others
     texels = data.place(struct.pack(">16H", *[rgb565(WRONG)] * 16))
     start = [
         cp(0x30, 60 << 6),
@@ -348,6 +366,7 @@ def pictures(data):
         copied(copy, data),
         moved_scissor(cut),
         stacked(edges, data),
+        mirrored(interface),
         *end,
     ]
     ready = [area(456, 480, 32, 48), quad(ahead)]  # where nothing else draws

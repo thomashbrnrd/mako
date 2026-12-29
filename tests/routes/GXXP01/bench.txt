@@ -6,8 +6,6 @@ press start
 wait 900
 press a
 wait 500
-press a
-wait 500
 capture title
 press a
 wait 300

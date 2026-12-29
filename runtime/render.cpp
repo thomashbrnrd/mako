@@ -324,28 +324,34 @@ class AuroraSink final : public GxSink {
     const uint32_t* view = &xf_[0x101A];
     const float half = to_float(view[0]),
                 middle = shown_left_ + shown_width_ / 2;
+    // A mirrored 3D view is not a scene but a flat interface (Pokemon XD).
+    const bool mirrored = xf_[0x1026] == 0 && to_float(xf_[0x1020]) < 0,
+               flat = mirrored || xf_[0x1026] != 0;
     // A view that reaches the right edge is on the screen, not in a texture,
     // which is drawn from the left one: the screen is split in columns.
-    if (xf_[0x1026] == 0 && half > 150 && half < 170 &&
+    if (!flat && half > 150 && half < 170 &&
         to_float(view[3]) - 342 + half > shown_left_ + shown_width_ - 10)
       columns_ = columns_next_ = true;
     float narrow =
         half >= 300 || (columns_ && half > 150) ? float(0.75 * shape_) : 1.0f;
     double side = 0;
-    if (xf_[0x1026] == 0) sides_.scene(), labels_ = true;
-    if (xf_[0x1026] == 0 && flat_scenery(ram_, bp_[0x88], count)) narrow = 1;
-    if (narrow != 1 && xf_[0x1026] != 0) {  // orthographic
+    if (!flat) sides_.scene(), labels_ = true;
+    if (!flat && flat_scenery(ram_, bp_[0x88], count)) narrow = 1;
+    if (narrow != 1 && flat) {
       ScreenSides::Box box;
       double at[4];
       const float was_narrow = std::exchange(narrow_, 1.0f),
                   was_shift = std::exchange(shift_, 0.0f);
       for (uint32_t i = 0; i < count; ++i)
-        if (project(vat, vertices + i * size, at))
-          box.add((at[0] - 342 - middle) / (shown_width_ / 2),
-                  (at[1] - to_float(view[4])) / -to_float(view[1]));
+        if (project(vat, vertices + i * size, at) && at[2] > 0)
+          box.add((at[0] / at[2] - 342 - middle) / (shown_width_ / 2),
+                  (at[1] / at[2] - to_float(view[4])) / -to_float(view[1]));
       narrow_ = was_narrow, shift_ = was_shift;
+      // There, a health bar just above a panel is not part of it.
+      if (mirrored) box.bottom += 0.01, box.top -= 0.01;
       // A game may clear the screen with a rectangle, its depth included.
-      const bool textured = bp_[0] & 15 && (bp_[0x40] & 0x1F) != 0x1F;
+      const bool textured =
+          bp_[0] & 15 && (mirrored || (bp_[0x40] & 0x1F) != 0x1F);
       if (sides_.background(
               box, textured ? uint64_t(bp_[0x94]) << 32 | bp_[0x88] : 0,
               narrow))
