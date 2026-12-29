@@ -53,6 +53,15 @@ function speeds(id, speed) {
   ];
 }
 
+function windows(measured) {
+  if (!measured) return [text('Not measured yet.')];
+  const row = ([name, x]) => [words(name), num(x.fps), ...['p50_ms', 'p95_ms', 'p99_ms', 'worst_ms'].map(key => `${num(x[key])} ms`), `${num(x.cpu_percent, 0)}%`, `${num(x.gpu_percent, 0)}%`];
+  return [
+    text(`Measured once on ${day(measured.date)}, full screen, on this PC: ${measured.pc}. `, link('measures.html#windows', 'What these figures mean')),
+    table(['Scene', 'Frames per second', 'Median', '95th percentile', '99th percentile', 'Longest', 'Processor, of one core', 'Graphics card'], Object.entries(measured.values).map(row)),
+  ];
+}
+
 function picture(image) {
   if (!image) return [text('Not compared yet.')];
   const screens = Object.entries(image.values);
@@ -86,6 +95,7 @@ loadGames.then(data => {
       el('p', {}, el('b', {textContent: g.state}), ` · ${g.console} · ${id}`),
       text(g.note))),
     el('h2', {textContent: 'Performance'}), ...speeds(id, g.speed),
+    el('h2', {textContent: 'On Windows'}), ...windows(g.windows),
     el('h2', {textContent: 'Picture'}), ...picture(g.image),
     el('h2', {textContent: 'Written for this game'}), ...code(g.generic),
     el('h2', {textContent: 'Have you played it?'}),
