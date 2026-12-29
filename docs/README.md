@@ -33,7 +33,7 @@ Each game is checked before it opens this way: **Mario Kart: Double Dash!!**, up
 
 - **Games**<br>Not every game works yet: [the list](https://thomashbrnrd.github.io/mako/games.html) says how far each one plays. You need your own copies, as .iso, .gcm or .rvz files.
 - **Wii**<br>Games that need a Wii Remote are not supported. Encrypted discs [must be converted first](https://thomashbrnrd.github.io/mako/install.html#a-wii-game-does-not-appear).
-- **Windows**<br>Only a small test disc has been checked so far, no real game yet. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
+- **Windows**<br>Four games have been checked so far, by a script and on one PC, with a GeForce RTX 4060. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
 
 ## Performance
 

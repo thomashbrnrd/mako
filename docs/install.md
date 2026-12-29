@@ -20,7 +20,7 @@ You need Windows 11, on a PC with an Intel or AMD processor.
 3. Choose the folder with your games. The covers come by themselves.
 4. Choose a game, then Install. The first one also downloads what installs them all. Then press Start.
 
-Games on Windows are new: so far, only a small test disc has been checked there, not real games. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
+Games on Windows are new: so far, four have been checked there, by a script and on one PC, with a GeForce RTX 4060. [Tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
 
 ## Your controller
 
