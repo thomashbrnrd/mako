@@ -76,10 +76,8 @@ class AuroraSink final : public GxSink {
         widen_(options.wide && !options.wii),
         modern_camera_(options.settings.modern_camera),
         glyphs_(std::string(reinterpret_cast<const char*>(ram), 6)) {
-    if (options.frame_times &&
-        (frame_times_ = std::fopen(options.frame_times, "w")))
-      std::setvbuf(frame_times_, nullptr, _IOLBF,
-                   BUFSIZ);  // Windows stops at a size of 0
+    if (options.frame_times)
+      frame_times_ = std::fopen(options.frame_times, "w");
   }
 
   void command(const uint8_t* p, size_t size) override {
@@ -909,6 +907,7 @@ class AuroraSink final : public GxSink {
           frame_times_, "%.3f\n",
           std::chrono::duration<double, std::milli>(now - last_frame_).count());
       last_frame_ = now;
+      std::fflush(frame_times_);  // Windows has no line buffering
     }
     if (modern_camera_) patch_camera(ram_);
     if (widen_) patch_culling(ram_);
@@ -1049,6 +1048,7 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.allowTextureDumps = std::getenv("PPC_DUMP_TEXTURES") !=
                              nullptr;  // <cache>/texture_dumps, by hash
   config.emulateXfb = true;
+  if (std::getenv("PPC_VULKAN")) config.desiredBackend = BACKEND_VULKAN;
   // Drawing without a graphics card, far too slow to play: for
   // tests/show_demo.py.
   config.allowCpuAdapter = std::getenv("PPC_ALLOW_CPU_ADAPTER") != nullptr;
