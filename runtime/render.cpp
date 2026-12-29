@@ -1048,6 +1048,11 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   config.allowTextureDumps = std::getenv("PPC_DUMP_TEXTURES") !=
                              nullptr;  // <cache>/texture_dumps, by hash
   config.emulateXfb = true;
+#ifndef __APPLE__
+  // Shorter pauses than Direct3D 12 when an effect is new; Direct3D 12 still
+  // takes over where Vulkan does not start.
+  if (!std::getenv("PPC_D3D12")) config.desiredBackend = BACKEND_VULKAN;
+#endif
   // Drawing without a graphics card, far too slow to play: for
   // tests/show_demo.py.
   config.allowCpuAdapter = std::getenv("PPC_ALLOW_CPU_ADAPTER") != nullptr;
