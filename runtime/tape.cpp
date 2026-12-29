@@ -5,8 +5,9 @@
 bool Tape::record(const std::string& path) {
   out_ = std::fopen(path.c_str(), "w");
   if (out_)
-    std::setvbuf(out_, nullptr, _IOLBF,
-                 BUFSIZ);  // whole up to the last change, however the game stops
+    std::setvbuf(
+        out_, nullptr, _IOLBF,
+        BUFSIZ);  // whole up to the last change, however the game stops
   return out_;
 }
 
