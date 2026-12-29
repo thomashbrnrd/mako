@@ -84,7 +84,10 @@ void Gx::write_cp(uint32_t off, uint16_t value, uint64_t gpu_done) {
   if (off < sizeof cp_) cp_[off / 2] = value;
   if (off != kCpControl) return;
   fifo_done_ = gpu_done;
-  if (!(value & kCpBreakEnable)) cp_break_ = false;
+  if (!(value & kCpBreakEnable)) {
+    cp_break_ = false;
+    forget_breakpoint();
+  }
   drain();  // reading may have been enabled, or the breakpoint moved
 }
 
@@ -175,8 +178,15 @@ void Gx::drain() {
   const uint32_t read = read_pointer();
   set_cp32(kCpRead, read);
   set_cp32(kCpDistance, uint32_t(tail_ - head_));
-  if (breaks && !cp_break_ && read == at) signal(Signal::kBreakpoint);
+  // Once per stop, however often the game writes the control register: a second
+  // signal would come during the next piece of the frame, before its end.
+  if (!breaks || cp_break_ || read != at) return;
+  if (done) forget_breakpoint();
+  if (std::none_of(events_.begin(), events_.end(), is_breakpoint))
+    signal(Signal::kBreakpoint);
 }
+
+void Gx::forget_breakpoint() { std::erase_if(events_, is_breakpoint); }
 
 bool Gx::cp_interrupt() const {
   return cp_break_ && (cp_[kCpControl / 2] & kCpBreakIntEnable);
@@ -244,7 +254,8 @@ uint64_t Gx::event() const {
 
 void Gx::run(uint64_t now) {
   for (GpuEvent& e : events_) {
-    if (e.due > now) break;
+    // One held back may be due later than those behind it.
+    if (e.due > now && !e.token_shown) break;
     if ((e.signal == Signal::kToken || e.signal == Signal::kTokenInterrupt) &&
         !e.token_shown) {
       pe_[kPeToken / 2] = e.token;

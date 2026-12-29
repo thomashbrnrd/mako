@@ -120,6 +120,10 @@ class Gx {
   static constexpr uint64_t kEventGap =
       2000;  // timebase ticks (~50 us) between two signals
   void signal(Signal what, uint16_t token = 0);
+  static bool is_breakpoint(const GpuEvent& e) {
+    return e.signal == Signal::kBreakpoint;
+  }
+  void forget_breakpoint();
   bool held() const;
   std::deque<GpuEvent> events_;
   bool cp_break_ = false;  // FIFO breakpoint reached
