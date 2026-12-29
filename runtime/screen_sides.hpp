@@ -72,7 +72,7 @@ class ScreenSides {
     for (const auto& [texture, boxes] : pieces_drawn_)
       pieces_[texture] = grouped(boxes);
     pieces_drawn_.clear();
-    menu_ = false;
+    menu_ = !scene_;
     for (const auto& [texture, boxes] : behind_drawn_)
       for (const Box& g : grouped(boxes))
         menu_ |= texture && g.covers(1) && g.bottom < -0.9 && g.top > 0.9;
@@ -105,8 +105,8 @@ class ScreenSides {
   std::vector<Box> drawn_, groups_;
   Pieces pieces_drawn_, pieces_, behind_drawn_;
   bool scene_ = false;  // a 3D view was drawn in this picture
-  bool menu_ = false;   // the picture began with a 2D background: a menu, whose
-                        // columns stay together
+  bool menu_ = false;   // the picture began with a 2D background, or is only
+                        // 2D: a menu, whose columns and words stay together
 };
 
 // Per game: backgrounds that are 3D models, known by their texture (BP image0)

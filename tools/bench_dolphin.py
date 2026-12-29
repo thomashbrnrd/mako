@@ -9,7 +9,7 @@ One launch plays the scenario tests/routes/<ID>/bench.txt, the same commands on 
 pipe (see tools/drive.py; waits in 1/60 s), plus "measure NAME SECONDS", "unlimited" (no speed limit from there) and
 "capture NAME". Launches alternate between the sides. Each measure reports, for the game's process only, from the
 kernel's counters: CPU time, CPU energy, instructions (proc_pid_rusage), GPU time (IOKit), and the frames shown, with how
-regular they are (median, 99th percentile and longest time between two frames).
+regular they are (median, 95th and 99th percentiles, longest time between two frames).
 
 Both render 3x the original resolution in a 1280x960 window, Metal, sound mixed but muted, a copy of the same card
 (it must already hold the game's save). "dolphin" has PrecisionFrameTiming off (no busy-waiting between frames, its
@@ -177,6 +177,7 @@ class Side:
             {
                 "fps": frames / wall,
                 "p50_ms": times[frames // 2],
+                "p95_ms": times[frames * 95 // 100],
                 "p99_ms": times[frames * 99 // 100],
                 "worst_ms": times[-1],
                 "cpu_percent": 100 * d["cpu"] / wall,
@@ -438,6 +439,7 @@ COLUMNS = (
     ),  # cycles only compare at equal shares
     ("fps", "images/s", 1),
     ("p50_ms", "durée d'image p50 (ms)", 1),
+    ("p95_ms", "p95 (ms)", 1),
     ("p99_ms", "p99 (ms)", 1),
     ("worst_ms", "pire (ms)", 1),
     ("cpu_percent", "CPU (% d'un cœur)", 1),

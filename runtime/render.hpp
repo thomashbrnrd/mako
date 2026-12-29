@@ -21,8 +21,9 @@ struct RenderOptions {
            height = 0;  // the window: 0 = 1280 wide in the shape of the screen
 };
 #ifdef __APPLE__
-// Writes the milliseconds each picture stayed on the screen, one line each.
-void log_shown_times(const char* path);
+// Follows how long each picture stays on the screen, to keep the motion even;
+// writes the milliseconds in `path`, one line each, unless it is null.
+void watch_shown_times(const char* path);
 #endif
 std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
                                        const RenderOptions& options, int argc,

@@ -1065,8 +1065,9 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
     config.windowPosX = config.windowPosY =
         SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetDisplayForPoint(&there));
 #ifdef __APPLE__
-  if (options.frame_times)
-    log_shown_times((std::string(options.frame_times) + ".shown").c_str());
+  watch_shown_times(options.frame_times
+                        ? (std::string(options.frame_times) + ".shown").c_str()
+                        : nullptr);
 #endif
   config.logCallback = log_callback;
   config.logLevel = std::getenv("PPC_AURORA_DEBUG") ? LOG_DEBUG : LOG_WARNING;

@@ -84,7 +84,8 @@ def main():
     )
     print(
         f"exit code {code}; {sum(times) / 60000:.1f} minutes, on the screen: median {times[len(times) // 2]:.1f} ms, "
-        f"99th percentile {times[len(times) * 99 // 100]:.1f} ms, longest {times[-1]:.0f} ms"
+        f"95th percentile {times[len(times) * 95 // 100]:.1f} ms, "
+        f"99th {times[len(times) * 99 // 100]:.1f} ms, longest {times[-1]:.0f} ms"
     )
 
 

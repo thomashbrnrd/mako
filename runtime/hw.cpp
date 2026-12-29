@@ -292,8 +292,11 @@ void Hardware::reset_pipe() {
   pipe_.len = 0;
 }
 
+std::atomic<int> Hardware::clock_shifts_ = 0;
+
 void Hardware::pace() {
   using namespace std::chrono;
+  host_start_ += milliseconds(4 * clock_shifts_.exchange(0));
   const auto host_now = steady_clock::now();
   const auto due =
       host_start_ + duration_cast<steady_clock::duration>(duration<double>(

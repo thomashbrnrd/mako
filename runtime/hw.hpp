@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <functional>
@@ -50,6 +51,8 @@ class Hardware {
     speed_ = factor;
     host_start_ticks_ = 0;  // restart pacing from the next field
   }
+  // Moves the real-time clock by 4 ms (from any thread).
+  static void shift_clock() { ++clock_shifts_; }
   // Receives each audio DMA block as it starts playing: interleaved 16-bit
   // stereo frames at `rate` Hz.
   using AudioSink =
@@ -101,6 +104,7 @@ class Hardware {
   void run_events();
   double picture_shape() const;
   void pace();
+  static std::atomic<int> clock_shifts_;  // asked for, not made yet
   uint64_t next_event() const;
   uint64_t decrementer_event() const;
   uint16_t interrupt_cause() const;
