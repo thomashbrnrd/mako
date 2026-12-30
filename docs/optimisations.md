@@ -320,5 +320,9 @@ deux minutes ; Brawl, 23 blocages. Mesuré en rejouant cette session à vitesse 
 - Vraie première fois, tout compris, sur ces sessions : Mario Kart Wii 5,6 s perdues (pire 0,7 s), Brawl 8,0 s (pire 0,75 s).
 - **Effets en double** (2026-12-29) : deux réglages qui ne diffèrent que par ce qu'ils n'utilisent pas donnent le même programme ; ils ne font plus qu'un (`normalize_pipeline_config`, `patches/aurora.patch`).
   Programmes identiques vérifiés sur 12 800 effets de 21 jeux. Pokémon XD : 973 → 443, Radiant Dawn 971 → 368, Mario Party 6 1 568 → 752, Sunshine 490 → 199.
+- **Lecture des sommets sans branches** (2026-12-30) : chaque effet contient des dizaines de copies des petites fonctions qui lisent les sommets ; leurs branches, et la boucle sur les 8 lumières que le pilote
+  déroulait, prenaient les deux tiers du temps. Même résultat (toutes les lectures comparées, 4 935 effets de dix jeux compilés). Carte NVIDIA, effets inconnus du pilote : Melee 40 → 30 ms par effet, le pire
+  120 → 67 ms ; Brawl, attentes de plus de 30 ms : 45 → 20. Les fonctions inutilisées ne sont plus écrites : la moitié du temps de traduction en moins.
+- Sans effet sur ces pauses (Vulkan, un ou deux passages) : réserve de code commune à tous les effets (`vulkan_monolithic_pipeline_cache`), rendu dynamique, deux fois plus de fils.
 - Une liste d'effets livrée avec Mako : écartée par l'utilisateur (2026-12-29), ce serait distribuer ce qui vient d'un jeu.
 - Reste : ne plus arrêter le jeu du tout pour un effet neuf.
