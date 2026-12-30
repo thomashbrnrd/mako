@@ -71,6 +71,7 @@ la page de son sujet.
 | Wii | `docs/wii.md` |
 | Windows, Linux, compilateur embarqué, contrôles GitHub | `docs/portage-pc.md` |
 | Lanceur, versions, site | `docs/lanceur.md` ; page d'accueil : `docs/README.md` (`tools/preview_site.sh`) |
+| Améliorations pour plus tard | `docs/roadmap.md` |
 | Construire depuis les sources | `docs/construire.md` |
 | Améliorations pour plus tard | `docs/roadmap.md` |
 | Projets dont s'inspirer, licences | `docs/references.md` |

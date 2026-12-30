@@ -1,42 +1,30 @@
-# Feuille de route : les améliorations pour plus tard
+# Feuille de route
 
-Une section par idée étudiée mais pas commencée : ce qu'on veut, ce qu'on sait déjà, la première étape. Une idée commencée part dans la page de son sujet.
+Les améliorations décidées ou envisagées, mais pas commencées. Une idée terminée quitte cette page : son état va dans la page de son sujet.
 
-## Jouer en ligne entre amis (Mario Kart Wii d'abord)
+## Sauvegardes en ligne
 
-Étudié les 2026-12-29 et 30, en lisant le code de WiiLink ; **rien n'a été essayé**.
+Demande de l'utilisateur (2026-12-29), remise à plus tard le 2026-12-30. **But** : finir un jeu et retrouver sa partie, même sur un autre ordinateur, sans rien avoir à régler.
 
-**Ce que voit le joueur** : l'hôte choisit « Jouer en ligne », Mako lance le serveur en arrière-plan et affiche un code ; l'ami le tape ; ils se retrouvent dans un
-salon entre amis du jeu, chacun en plein écran. Sans compte. Quand l'hôte quitte, la partie s'arrête pour tous.
+**Piste retenue : Google Drive, dans le dossier caché réservé à l'app** (`drive.appdata`).
+- Le joueur scanne un QR code et accepte sur son téléphone, une seule fois ([connexion par téléphone](https://developers.google.com/identity/protocols/oauth2/limited-input-device)).
+- Il ne peut ni voir, ni déplacer, ni partager ce dossier, seulement [le supprimer](https://developers.google.com/workspace/drive/api/guides/appdata).
+- Mako ne voit pas ses autres fichiers, et nous n'avons pas de serveur.
 
-**Voie préférée par l'utilisateur** : le vrai mode en ligne du jeu, avec le serveur libre de WiiLink lancé chez l'hôte
-([wfc-server](https://github.com/WiiLink24/wfc-server), [wfc-patcher-wii](https://github.com/WiiLink24/wfc-patcher-wii)).
+**Fonctionnement**
+- La sauvegarde de l'ordinateur reste la vraie ; celle en ligne est une copie. Un dossier en ligne vide ne l'efface jamais.
+- Récupérer avant la partie, envoyer après, y compris après un plantage. Sans réseau, on joue, et l'envoi attend.
+- Deux ordinateurs ont avancé chacun de leur côté : demander laquelle garder, et mettre l'autre de côté. `launcher/saves.cpp` le fait déjà avec Dolphin ; à généraliser.
+- Garder les dernières versions en ligne, pour revenir en arrière.
+- Le dossier étant invisible, afficher l'état dans Mako (« Saved online 5 min ago »).
 
-Ce qui aide, lu dans leur code :
-- le correctif du jeu gère notre version (`RMCPD00` dans `gamedefs.csv`) ;
-- « Open Host » laisse entrer un ami que l'hôte n'a pas ajouté ; l'invité doit encore avoir le code ami de l'hôte, à inscrire par Mako ;
-- `allowDefaultDolphinKeys` accepte l'identité par défaut de Dolphin : pas besoin d'une vraie Wii ;
-- licences : correctif de type BSD (ou GPLv2) ; serveur en AGPL, donc un programme séparé, nos modifications publiées.
+**Avec Koï** ([dépôt](https://github.com/thomashbrnrd/koi)), qui aura le même besoin : un module `cloud.cpp` identique dans les deux dépôts, qui ne connaît qu'un dossier et un nom de jeu. Mako d'abord.
+Prévoir dès le départ un identifiant de profil dans le rangement en ligne : Koï annonce un choix du joueur, chacun avec ses sauvegardes.
 
-À construire :
-1. **Réseau de la Wii** (`/dev/net/ip/top` et ce que le correctif demande à `/dev/es` : certificat et signature), absent de `runtime/ios.cpp`. Le plus gros morceau.
-2. **Correctif du jeu** : du PowerPC téléchargé à la connexion ; à compiler pour notre serveur (devkitPPC), et à interpréter ou recompiler.
-3. **Serveur allégé** : remplacer PostgreSQL par une base intégrée (paquet `database`, environ 1 200 lignes de Go).
-4. **Tunnel entre les Mako**, comme un réseau local : une connexion à établir au lieu de cinq ports TCP (80, 28910, 29900, 29901, 29920) et deux UDP (27900, 27901).
-5. **Identité fixe par joueur** : chaque hôte a sa base, deux joueurs pourraient recevoir le même numéro de profil. À attribuer par Mako.
-6. **Mise en relation** : un mini-serveur à nous (code de 4 à 6 caractères), avec un relais quand les box bloquent. Sans lui, le code contient l'adresse de l'hôte et
-   sa box doit accepter d'ouvrir un port. Conseillé, **pas encore décidé**.
-7. Ensuite : liste d'amis remplie d'elle-même après une partie, avec « en ligne » et « Rejoindre ».
+**Tailles compressées** (2026-12-29) : 1 à 17 Ko pour trois cartes GameCube, 160 Ko pour Brawl (16 Mo sur le disque), 6 Mo pour la seule sauvegarde Switch mesurée.
 
-**Première étape** : sur un seul Mac, sans tunnel ni code, le serveur presque tel quel (PostgreSQL et devkitPPC installés pour le développement) et deux Mako qui
-finissent une course dans un salon. Elle valide les points 1 et 2.
+**À faire par l'utilisateur** : déclarer une application par app chez Google, et la publier ; en mode test, la connexion [expire après 7 jours](https://developers.google.com/identity/protocols/oauth2).
 
-**Autres voies** :
-
-| Voie | Verdict |
-|---|---|
-| **Partager les appuis** (chaque Mako joue la même partie) | tous les jeux à plusieurs, GameCube comprise ; `runtime/tape.cpp` rejoue déjà les quatre manettes. Mais écran partagé chez chacun (30 images/s à 3 ou 4 dans Mario Kart Wii), délai sur les manettes, même version et même sauvegarde. À garder pour les jeux sans mode en ligne ; égalité ARM / x86 à vérifier |
-| La même, en rejouant les dernières images pour cacher le délai | écarté : jusqu'à 88 Mo à sauvegarder par image, et une image de course prend déjà 7,6 ms de processeur sur 16,7 |
-| **Diffuser l'écran de l'hôte** | l'ami n'a pas besoin du disque ; délai le plus élevé |
-| **Retro WFC** | exige le mod Retro Rewind et contrôle la version du client |
-| **Wiimmfi** | exige les données d'une vraie Wii (sources anciennes) |
+**Écarté**
+- Dossier iCloud Drive : le joueur peut le déplacer ou le supprimer, et Koï tourne aussi sur Linux. L'espace iCloud réservé à une app demande une signature Apple.
+- Serveur à nous : coût, abus et données des joueurs à gérer.
