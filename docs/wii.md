@@ -35,12 +35,6 @@ Dolphin comme référence.
 Reste : la **Wiimote** (la plupart des autres jeux l'exigent), la lecture des disques chiffrés sans passer par Dolphin
 (d'où viendrait la clé est à décider), les modules chargés à une adresse variable, le code téléchargé.
 
-## Jeu en ligne (étudié le 2026-12-25, rien de décidé ni commencé)
+## Jeu en ligne
 
-Nous n'émulons pas encore le réseau de la Wii (`/dev/net/ip/top`, SSL) : il le faut pour les deux premières lignes.
-
-| Voie | Pour | Contre |
-|---|---|---|
-| **Retro WFC** (Retro Rewind) ou **WiiLink WFC**, serveurs à code ouvert (AGPL) | Retro WFC ne demande pas le contenu d'une vraie Wii ; KartPad s'y connecte et y court déjà en natif, avec des déconnexions | le correctif du jeu est téléchargé en PowerPC : il passerait par notre interpréteur ; règles à lire et accord à demander avant de brancher un nouveau client |
-| **Wiimmfi** | connu, beaucoup de jeux | identité d'une vraie console exigée, bannissements ; KartPad n'y est pas arrivé |
-| **Entre amis, sans serveur de jeu** : seuls les appuis circulent | tous les jeux à plusieurs, GameCube comprise ; nos parties sont déjà rejouables à l'identique | même build et même sauvegarde des deux côtés ; un délai égal au réseau ; pas d'inconnus |
+Pour plus tard : `docs/roadmap.md`.

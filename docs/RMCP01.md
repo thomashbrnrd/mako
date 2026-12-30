@@ -2,7 +2,7 @@
 
 Premier jeu Wii, commencé le 2026-12-25. **Le jeu se joue en natif**, avec l'image, le son et la manette GameCube :
 licence, menus, courses jusqu'à l'arrivée et aux résultats, course à deux ou quatre en écran partagé, bataille jusqu'au résultat, démos sur
-plusieurs circuits. Le jeu en ligne n'est pas prévu.
+plusieurs circuits. Le jeu en ligne est pour plus tard (`docs/roadmap.md`).
 Face à Dolphin (`docs/benchmarks/RMCP01.md`), instructions par image : menu 37,4 M contre 41,1, course 42,0 contre 43,6.
 
 Contrôles du 2026-12-25 :

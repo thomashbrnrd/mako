@@ -72,6 +72,7 @@ la page de son sujet.
 | Windows, Linux, compilateur embarqué, contrôles GitHub | `docs/portage-pc.md` |
 | Lanceur, versions, site | `docs/lanceur.md` ; page d'accueil : `docs/README.md` (`tools/preview_site.sh`) |
 | Construire depuis les sources | `docs/construire.md` |
+| Améliorations pour plus tard | `docs/roadmap.md` |
 | Projets dont s'inspirer, licences | `docs/references.md` |
 
 Jeux de référence, avec leur banc : Path of Radiance (`GFEP01`), Double Dash (`GM4P01`). Sur manette PlayStation, rond = B et carré = X dans **tous** les jeux.
