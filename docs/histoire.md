@@ -99,6 +99,8 @@ et le traduit à la construction suivante : 119 → 38,0 M d'instructions par im
   deux jeux avaient été « validés à l'écoute » ainsi. Un seul bit à changer.
 - **La musique qui n'avait jamais joué** (26 déc.) : une heure après avoir écrit « le son se valide à l'oreille », l'utilisateur ouvre Mario Power Tennis et n'entend pas de musique. Nos mesures
   avaient compté les bips et le public. La partition avançait, les notes étaient demandées, mais démarraient au milieu d'une tranche de 5 ms, là où nous ne regardions pas.
+- **Le défaut que nos essais fabriquaient** (30 déc.) : juste après le passage à Vulkan, un jeu reste à 2 images par seconde. Trois parades, dont une fige le jeu suivant. Le coupable : nos scripts tuaient
+  le jeu Direct3D 12 d'avant au lieu de le fermer, et le pilote gardait l'affichage. Fermé comme le ferait un joueur : plus rien. Refaire le geste du joueur avant de corriger.
 
 ## Notre propre disque de test (2026-12-27)
 Une seule image, une case par défaut d'image que de vrais jeux nous ont appris : sa couleur quand le moteur est juste, magenta sinon. En remettant les huit défauts un par un, sept

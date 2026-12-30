@@ -35,14 +35,19 @@ temps perdu en pauses de plus de 40 ms (Ryzen 5 5600, RTX 4060) :
 | Brawl | 6,8 s, 61 pauses | 3,3 s, 34 |
 | Pokémon XD | 2,6 s, 24 pauses | 0,8 s, 10 |
 | Mario Power Tennis | 4,5 s, 26 pauses | 1,6 s, 13 |
+
+Avec la lecture des sommets sans branches (`docs/optimisations.md`) : Melee 1,0 s, Brawl 2,2, Pokémon XD 0,3, Mario Power Tennis 0,8.
 - Un effet : 5 ms pour le traduire, puis 30 à 40 ms dans le pilote (75 à 85 avec Direct3D 12).
-- Direct3D 12 s'est aussi figé une fois sur une soixantaine de lancements, sans fin, dans `GetCurrentTexture` (Dawn), le jeu continuant derrière.
 - Il prend le relais si Vulkan ne démarre pas ; `PPC_D3D12=1` le force. Seule une carte NVIDIA a été essayée.
 
 ## Mesurer sur le PC Windows : pièges (2026-12-29)
 - **Écran en veille ou jeu caché** : Windows ne montre plus que 4 images/s (250 à 268 ms chacune). Réveiller l'écran une seule fois avant la mesure : le faire en boucle crée deux à-coups par seconde.
 - **Fichiers rouverts souvent** : l'antivirus relit un fichier à chaque fermeture (carte mémoire : 4,6 s de blocage). Garder le fichier ouvert.
 - **Un doublement par seconde n'est pas de nous** : Windows règle parfois cet écran à 59,000 Hz au lieu de 59,95 ; lire `DwmGetCompositionTimingInfo` avant d'accuser le moteur.
+- **Notre journal date la fin du travail du jeu, pas l'écran** : Mario Party 6 y paraît irrégulier (p99 à 32 ms), mais chaque image reste affichée un rafraîchissement juste (601 sur 601, capture du bureau).
+- **Fermer le jeu, ne jamais le tuer** : après un jeu Direct3D 12 tué, le pilote NVIDIA peut laisser l'affichage du jeu suivant à 2 images/s (Vulkan, 10 fois sur 13) ou figé (Direct3D 12, 10 sur 14), jusqu'à la fin, et parfois aux lancements
+  suivants. Fermé par sa fenêtre : 0 sur 20. Après un jeu Vulkan, même tué : 0 sur 58. Rien à corriger dans Mako ; recréer la surface n'y change rien, et l'ouvrir en `Mailbox` fige le jeu suivant.
+- **`Mailbox`** : pas mieux que `Fifo`, une quarantaine d'images par seconde arrivent à l'écran au lieu de 59 (Mario Party 6, capture du bureau de Windows).
 - **Temps des images** : la sortie d'un programme reste en mémoire sous Windows ; le moteur la vide à chaque image.
 
 ## Reste à faire
