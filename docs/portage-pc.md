@@ -26,6 +26,16 @@ conversion des données de la console est la même.
 - **Dossiers** : `Settings::directory()` : `%APPDATA%\ppcrecomp` sous Windows, `~/.local/share/ppcrecomp` sous Linux.
 - **Processeur minimal : x86-64-v3** (depuis 2013), pour sa multiplication-addition fusionnée ; sans elle, chacune est un appel lent.
 
+## Vulkan plutôt que Direct3D 12 (2026-12-30, décidé avec l'utilisateur)
+Même vitesse et mêmes images, mais moins d'attente quand un effet est nouveau. Un passage chacun, aucun effet connu de Mako, temps perdu en pauses de plus de 40 ms (Ryzen 5 5600, RTX 4060) :
+| | Direct3D 12 | Vulkan |
+|---|---|---|
+| Melee | 2,4 s, 19 pauses | 1,0 s, 11 |
+| Brawl | 4,9 s, 53 pauses | 1,9 s, 13 |
+| Astérix XXL | 2,0 s, 13 pauses | 1,5 s, 1 (un chargement) |
+- Direct3D 12 s'est aussi figé une fois sur une soixantaine de lancements, sans fin, dans `GetCurrentTexture` (Dawn), le jeu continuant derrière.
+- Il prend le relais si Vulkan ne démarre pas ; `PPC_D3D12=1` le force. Seule une carte NVIDIA a été essayée.
+
 ## Mesurer sur le PC Windows : pièges (2026-12-29)
 - **Écran en veille ou jeu caché** : Windows ne montre plus que 4 images/s (250 à 268 ms chacune). Réveiller l'écran une seule fois avant la mesure : le faire en boucle crée deux à-coups par seconde.
 - **Fichiers rouverts souvent** : l'antivirus relit un fichier à chaque fermeture (carte mémoire : 4,6 s de blocage). Garder le fichier ouvert.

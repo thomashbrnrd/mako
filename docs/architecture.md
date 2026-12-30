@@ -33,7 +33,7 @@ flowchart TB
     code["The game's code,<br>translated"] <--> console["The console around it<br>clock, threads, disc, sound chip,<br>memory cards, controllers"]
     code -->|"drawing commands"| gx["Graphics<br>gx.cpp, render.cpp"]
   end
-  gx --> aurora["Aurora, on Metal"]
+  gx --> aurora["Aurora, on Metal (Mac) or Vulkan (PC)"]
   console --> sdl["SDL3: sound, controllers"]
   native <--> saves[("One save per game,<br>shared by both sides")]
   dolphin <--> saves
