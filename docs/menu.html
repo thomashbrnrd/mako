@@ -16,7 +16,7 @@ sitemap: false
 const WEB = 'https://cdn.jsdelivr.net/gh/thomashbrnrd/mako@main/launcher/web/';
 const ART = {  // the best part of each cover, in %, and the logo, as Mako chose them (its folder "Art")
   GFEP01: [76, "GameCube/Fire Emblem - Path of Radiance (Europe) (En,Fr,De,Es,It).png"],
-  GM4P01: [69, "GameCube/Mario Kart - Double Dash!! (Europe) (En,Fr,De,Es,It).png"],
+  GM4P01: [69, "GameCube/Mario Kart - Double Dash!! (Europe, Australia) (En,Fr,De,Es,It).png"],
   RMCP01: [79, "Wii/Mario Kart Wii (Europe, Australia) (En,Fr,De,Es,It).png"],
   RSBE01: [73, "Wii/Dairantou Smash Brothers X (Japan).png"],
   GOME01: [73, "GameCube/Mario Power Tennis (Europe) (En,Fr,De,Es,It).png"],
@@ -32,8 +32,10 @@ const ART = {  // the best part of each cover, in %, and the logo, as Mako chose
   SMNE01: [26, "Wii/New Super Mario Bros. Wii (Asia).png"],
   RMHP08: [76, "Wii/Monster Hunter 3 tri- (Japan).png"],
   GZLP01: [86, "GameCube/Legend of Zelda, The - The Wind Waker (Europe) (En,Fr,De,Es,It).png"],
+  GXXP01: [43, "GameCube/Pokemon XD - Gale of Darkness (Europe) (En,Fr,De,Es,It).png"],
   GMSP01: [17, ""]
 };
+const LOGOS = {GameCube: '9806a2541ce9a09a23df0a610d7398456b903f1e', Wii: '1031071bcfb2231133a2c8569f972adec9807d45'};  // fixed commits: files get renamed there
 const [page, data] = await Promise.all([fetch(WEB + 'index.html').then(r => r.text()), fetch('games.json').then(r => r.json())]);
 
 const coverOf = (id, kind) => `url(https://art.gametdb.com/wii/${kind}/${id[3] === 'E' ? 'US' : 'EN'}/${id}.png)`;
@@ -53,7 +55,7 @@ function dress(name) {
   const open = name.closest('#game') ? whole(id) + ', ' : '';
   cover.style.background = `linear-gradient(rgb(0 0 0 / var(--dim, .2)) 0 0), ${open}${coverOf(id, 'cover')} 50% ${partOf(id)}% / 100% auto`;
   const [folder, file] = (ART[id]?.[1] ?? '').split('/');
-  const src = `https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_${folder}/master/Named_Logos/${encodeURIComponent(file)}`;
+  const src = `https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_${folder}/${LOGOS[folder]}/Named_Logos/${encodeURIComponent(file)}`;
   name.replaceWith(cover, file ? Object.assign(document.createElement('img'), {className: 'logo', src, alt: ''}) : '');
 }
 
