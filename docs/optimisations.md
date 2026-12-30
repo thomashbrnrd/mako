@@ -277,7 +277,8 @@ Compilation (`mako-cc`), avant / après, un passage chacun (Double Dash sur Mac 
 - **Prototypes** : chaque fichier ne déclare que les fonctions qu'il appelle. Avant, chacun des 900 fichiers de Brawl relisait un en-tête de 4 Mo. C'est l'essentiel du gain.
 - **Instructions les plus fréquentes en C simple** (`addi`, `addis`, `or`, `mtspr`, `mfspr`), au lieu d'une fonction à intégrer. Pas les accès mémoire : leur code grossit de 4 à 10 %.
 - **rpmalloc sous Windows** : l'allocateur du système fait attendre les threads les uns après les autres. Il garde un peu plus de mémoire, d'où Double Dash.
-- **Trois tampons d'envoi au lieu de cinq** dans Aurora (63 Mo chacun) : en jeu sous Windows, Brawl 1 116 → 974 Mo, Double Dash 1 023 → 856 Mo, toujours 60 images/s.
+- **Trois tampons d'envoi au lieu de cinq** dans Aurora (63 Mo chacun) : en jeu sous Windows, Brawl 1 116 → 974 Mo, Double Dash 1 023 → 856 Mo, toujours 60 images/s. Brawl, trois passages
+  chacun en alternance : 60 images/s, 17 à 19 pauses de plus de 40 ms sur tout le trajet, contre 18 à 20 avec cinq.
 - Essayés sans suite : moins de passes de LLVM (2 à 4 %), en-têtes lus une seule fois (1,2 % au mieux), comparaisons et sauts en C simple (3 %, trop de code changé).
 - **Piste** : construire `mako-cc` avec un profil (PGO), Brawl 132 → 109 s sur M4. Il faut construire LLVM deux fois de plus dans GitHub Actions, à 40 min chacune.
 
