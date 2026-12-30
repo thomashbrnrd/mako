@@ -66,6 +66,10 @@ const french = {
   'Player {0}, press any button on your controller.': 'Joueur {0}, appuie sur un bouton de ta manette.',
   'Everyone is here? Player 1, press again.': 'Tout le monde est là ? Joueur 1, appuie à nouveau.',
   'Press L or R to see which controller is which.': 'Appuie sur L ou R pour reconnaître chaque manette.',
+  Keyboard: 'Clavier',
+  'Keyboard: arrows to move, Space is A, S D F are B X Y, E and R are L and R, T is Z, I J K L are the C stick, Enter is Start.':
+    'Clavier : flèches pour bouger, Espace pour A, S D F pour B X Y, E et R pour L et R, T pour Z, I J K L pour le stick C, Entrée pour Start.',
+  'To pause, press Escape.': 'Pour mettre en pause, appuie sur Échap.',
   Done: 'Terminé',
   'Choose Players': 'Choisir les joueurs',
 

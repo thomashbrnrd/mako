@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <utility>
 
 #include "shell.hpp"
 #include "text.h"
@@ -380,6 +381,12 @@ bool shell::fills_screen(int64_t process) {
   GetMonitorInfoW(MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST), &monitor);
   const RECT all = monitor.rcMonitor;
   return r.left <= all.left && r.top <= all.top && r.right >= all.right && r.bottom >= all.bottom;
+}
+
+bool shell::escape_pressed(int64_t process) {
+  static bool down;
+  const bool before = std::exchange(down, GetAsyncKeyState(VK_ESCAPE) & 0x8001);  // held, or pressed since the last call
+  return down && !before && GetForegroundWindow() == window_of(process);
 }
 
 void shell::freeze(int64_t process, bool frozen) {

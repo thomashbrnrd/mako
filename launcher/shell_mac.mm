@@ -12,7 +12,11 @@
 #include <spawn.h>
 #include <unistd.h>
 
+#include <SDL3/SDL_scancode.h>
+
+#include <map>
 #include <mutex>
+#include <set>
 
 static NSString* text(const std::string& s) { return [NSString stringWithUTF8String:s.c_str()] ?: @""; }
 
@@ -24,6 +28,25 @@ static NSView* game;           // under the page: where a game draws
 static CAMetalLayer* picture;  // in it, for a game that we loaded
 static NSSize drawn;           // its size
 
+// The keys that play (kKeys in players.cpp): the Mac's number of each, and SDL's.
+static const std::map<int, SDL_Scancode> kKeys = {
+    {49, SDL_SCANCODE_SPACE}, {36, SDL_SCANCODE_RETURN}, {1, SDL_SCANCODE_S},  {2, SDL_SCANCODE_D},    {3, SDL_SCANCODE_F},
+    {17, SDL_SCANCODE_T},     {14, SDL_SCANCODE_E},      {15, SDL_SCANCODE_R}, {126, SDL_SCANCODE_UP}, {125, SDL_SCANCODE_DOWN},
+    {123, SDL_SCANCODE_LEFT}, {124, SDL_SCANCODE_RIGHT}, {34, SDL_SCANCODE_I}, {40, SDL_SCANCODE_K},   {38, SDL_SCANCODE_J},
+    {37, SDL_SCANCODE_L},     {18, SDL_SCANCODE_1},      {19, SDL_SCANCODE_2}, {20, SDL_SCANCODE_3},   {21, SDL_SCANCODE_4},
+};
+static std::set<int> keys_down;
+
+static void tell_key(int key, bool down) {
+  const auto found = kKeys.find(key);
+  if (found == kKeys.end() || !(down ? keys_down.insert(key).second : keys_down.erase(key))) return;
+  page.key(found->second, down);
+}
+
+static void let_go_of_keys() {  // their release would go to the page, or to another app
+  while (!keys_down.empty()) tell_key(*keys_down.begin(), false);
+}
+
 // A window without a frame refuses the keyboard unless told otherwise.
 @interface Window : NSWindow
 @end
@@ -32,8 +55,19 @@ static NSSize drawn;           // its size
   return YES;
 }
 
-- (void)keyDown:(NSEvent*)event {                  // while the page is away
+- (void)keyDown:(NSEvent*)event {  // while the page is away
+  if (event.isARepeat) return;
   if (event.keyCode == 53) page.message("pause");  // Escape
+  tell_key(event.keyCode, true);
+}
+
+- (void)keyUp:(NSEvent*)event {
+  tell_key(event.keyCode, false);
+}
+
+- (void)resignKeyWindow {
+  [super resignKeyWindow];
+  let_go_of_keys();
 }
 @end
 
@@ -193,7 +227,7 @@ static void show_page(bool shown) {
     [window makeFirstResponder:window];
     [NSCursor setHiddenUntilMouseMoves:YES];
   });
-  if (shown) [window makeFirstResponder:web];
+  if (shown) let_go_of_keys(), [window makeFirstResponder:web];
 }
 
 static id<NSObject> awake;
@@ -337,6 +371,8 @@ void shell::bring_to_front(int64_t process) {
   else
     [NSApp activateIgnoringOtherApps:YES];  // a plain request may be refused: the game had the front, not the launcher
 }
+
+bool shell::escape_pressed(int64_t) { return false; }  // our window has it
 
 void shell::freeze(int64_t process, bool frozen) { kill(pid_t(process), frozen ? SIGSTOP : SIGCONT); }
 

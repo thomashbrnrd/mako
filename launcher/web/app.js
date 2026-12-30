@@ -457,11 +457,15 @@ function drawSettings() {
   );
 }
 
+/// Without a controller, the keyboard is player 1 (kKeys in players.cpp).
+const keysHint = () =>
+  t('Keyboard: arrows to move, Space is A, S D F are B X Y, E and R are L and R, T is Z, I J K L are the C stick, Enter is Start.');
+
 function drawControllers() {
   const { controllers, joined } = state; // joined: how many players have pressed a button, or -1 out of the choice
   const choosing = joined >= 0;
   const card = i => {
-    const pad = choosing && i >= joined ? null : controllers[i];
+    const pad = choosing && i >= joined ? null : (controllers[i] ?? (i || controllers.length ? null : { name: t('Keyboard') }));
     const waited = choosing && i === joined;
     const icon = $('#controllers-button svg').cloneNode(true);
     return element(
@@ -480,7 +484,9 @@ function drawControllers() {
     element('p', {
       textContent: choosing
         ? `${t('Player {0}, press any button on your controller.', joined + 1)}${joined ? ` ${t('Everyone is here? Player 1, press again.')}` : ''}`
-        : t('Press L or R to see which controller is which.'),
+        : controllers.length
+          ? t('Press L or R to see which controller is which.')
+          : keysHint(),
     }),
     choosing
       ? bar(choice('Done', () => host('order', 'stop')))
@@ -579,7 +585,12 @@ function receive(news) {
         choice('Quit Game', () => host('stop')),
       ),
       element('div', { className: 'batteries' }),
-      element('p', { className: 'hint', textContent: t('To pause, hold both small middle buttons of the controller for a second.') }),
+      element('p', {
+        className: 'hint',
+        textContent: state.controllers.length
+          ? t('To pause, hold both small middle buttons of the controller for a second.')
+          : `${keysHint()} ${t('To pause, press Escape.')}`,
+      }),
     );
     drawBatteries();
   } else if (news.playing === null) {

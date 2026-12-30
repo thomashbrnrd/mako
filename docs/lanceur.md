@@ -25,7 +25,8 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
   A à droite, dans le menu, et dans les jeux (section `controllers` d'`input.json`). Dans son autre
   mode, la 8BitDo Pro 2 se présente comme une manette PS4 de Sony (`054c:05c4`) : ses lettres paraissent alors inversées, et Mako n'y peut rien.
 - **Joueurs J1 à J4** (`players.cpp`) : l'ordre des branchements, ou celui de « Choose Players » (chacun appuie sur un bouton à son tour ; J1 réappuie pour
-  finir avant). Pas de joueur au clavier : essayé puis retiré à la demande de l'utilisateur, chacun a sa manette.
+  finir avant). **Sans aucune manette, le clavier est J1** (demande de l'utilisateur, 2026-12-30 ; retiré le 2026-12-25, remis pour ceux qui n'en ont pas) :
+  section `keyboard` d'`input.json` ; sur Mac, la fenêtre de Mako reçoit les touches et les donne au jeu (`mako_key`). Échap met en pause.
   - Natif : Mako écrit la section `ports` de `ppcrecomp/input.json` (fichier d'Aurora) avant le jeu, et remet « auto » partout après.
     Le fichier créé par Aurora n'active que le port 1 : sans ce passage, une deuxième manette est ignorée.
 - **Sauvegardes communes** (`saves.cpp`, 2026-12-26, demande de l'utilisateur) : une seule partie par jeu, que Dolphin ou le jeu recompilé tourne. Avant et après

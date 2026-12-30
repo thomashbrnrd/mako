@@ -13,5 +13,6 @@ struct Player {
   bool letters;  // A on the right and B at the bottom, as Nintendo has them
 };
 
-// In the file our games read their ports from. Without players, each controller takes the next free port.
-void set_native_players(const std::filesystem::path& file, const std::vector<Player>& players);
+// In the file our games read their ports from. Without players, each controller takes the next free port. `keyboard`: it plays too, as
+// player 1.
+void set_native_players(const std::filesystem::path& file, const std::vector<Player>& players, bool keyboard = false);

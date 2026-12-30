@@ -37,7 +37,9 @@ The [page of each game](https://thomashbrnrd.github.io/mako/games.html) gives it
 
 PlayStation, Xbox and Switch controllers are recognised, with nothing to set up. Plug yours in, or pair it in the Bluetooth settings of your computer: on a PS5 controller, hold Create and the PS button until the light flashes; on an Xbox one, hold the small pairing button on top. With several players, open the controllers screen, at the bottom of the menu, to choose who is player 1, 2, 3 and 4.
 
-No controller yet? We suggest two, which work with a cable or Bluetooth.
+No controller? Player 1 can use the keyboard: arrows to move, Space is A, S D F are B X Y, E and R are L and R, T is Z, I J K L are the C stick, 1 to 4 the directional pad, Enter is Start. Escape pauses the game.
+
+To buy one, we suggest two, which work with a cable or Bluetooth.
 
 - **<a href="https://link.amazon/B0cJWrDi2" rel="sponsored noopener">8BitDo Pro 2</a>:** with grips, the more comfortable one for long games. Set its switch to S, so that the buttons follow their letters.
 - **<a href="https://link.amazon/B09uMauxW" rel="sponsored noopener">8BitDo SN30 Pro</a>:** small and flat, easy to take along.

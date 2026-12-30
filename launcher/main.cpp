@@ -402,6 +402,7 @@ static struct {
   int (*state)() = nullptr;  // nullptr: none
   void (*pause)(bool);
   void (*quit)();
+  void (*key)(int, bool);  // nullptr in the games of an older engine
 } inside;
 enum { kLoading, kDrawn, kEnded, kFailed };
 
@@ -467,7 +468,7 @@ static void set_native_choices(const fs::path& file) {
 }
 
 static std::vector<std::string> command(const std::string& id, const Game& game) {
-  set_native_players(native_ports(), players());
+  set_native_players(native_ports(), players(), pads.empty());
   set_native_choices(native_data() / "settings.ini");
   const fs::path kept = data / "Native" / id / "disc", disc = fs::exists(kept) ? fs::canonical(kept) : game.disc;
   std::vector<std::string> words = {"", "--disc", disc.string(), "--render", "--fullscreen"};
@@ -511,7 +512,7 @@ static bool start_inside(const std::vector<std::string>& words) {
   if (!game) return false;
   const auto start = (void (*)(int, const char* const*, void*, uint32_t, uint32_t, float))SDL_LoadFunction(game, "mako_start");
   inside = {(int (*)())SDL_LoadFunction(game, "mako_state"), (void (*)(bool))SDL_LoadFunction(game, "mako_pause"),
-            (void (*)())SDL_LoadFunction(game, "mako_quit")};
+            (void (*)())SDL_LoadFunction(game, "mako_quit"), (void (*)(int, bool))SDL_LoadFunction(game, "mako_key")};
   std::vector<const char*> arguments;
   for (const auto& word : words) arguments.push_back(word.c_str());
   std::istringstream more(SDL_getenv("MAKO_GAME_OPTIONS") ?: "");  // for tests
@@ -846,7 +847,8 @@ static double tick() {
     send_held();
     return 1 / 60.;
   }
-  if (now - asked_since >= 1000) pause();
+  const bool escape = shell::escape_pressed(game_process());  // at each tick, or an old press would count
+  if (now - asked_since >= 1000 || (escape && !paused && !curtain)) pause();
   if (paused) {
     if (freeze_at && now >= freeze_at) freeze(true), freeze_at = 0;
     send_held();
@@ -918,6 +920,10 @@ static void on_message(const std::string& message) {
     shell::quit();
 }
 
+static void tell_key(int key, bool down) {
+  if (inside.key) inside.key(key, down);
+}
+
 static fs::path file_of(const std::string& address) {
   if (address.find("..") != std::string::npos) return {};
   return address.starts_with("/art/") ? art(address.substr(5)) : resources / "web" / address.substr(std::min<size_t>(1, address.size()));
@@ -941,5 +947,5 @@ int main(int count, char** arguments) {
   if (took_over && count > 2) last_game = arguments[2], crashed = count > 3;
   std::atexit(unfreeze);  // never leave a frozen game behind
   std::atexit(drop_install);
-  shell::run({file_of, on_message, tick}, !windowed && settings["fullscreen"] != "Off");
+  shell::run({file_of, on_message, tick, tell_key}, !windowed && settings["fullscreen"] != "Off");
 }

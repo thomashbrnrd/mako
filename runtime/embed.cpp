@@ -1,5 +1,6 @@
 #include "embed.hpp"
 
+#include <SDL3/SDL_events.h>
 #include <aurora/aurora.h>
 #include <pthread.h>
 #include <pthread/qos.h>
@@ -68,6 +69,16 @@ MAKO void mako_pause(bool on) {
   std::lock_guard lock(mutex);
   paused = on;
   changed.notify_all();
+}
+
+// A key of the launcher's window, by SDL's number; from its main thread.
+MAKO void mako_key(int key, bool down) {
+  if (state != kDrawn) return;
+  SDL_Event event = {};
+  event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+  event.key.scancode = SDL_Scancode(key);
+  event.key.down = down;
+  SDL_PushEvent(&event);
 }
 
 MAKO void mako_quit() {

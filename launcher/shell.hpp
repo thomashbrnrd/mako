@@ -13,6 +13,7 @@ struct Page {
   std::function<std::filesystem::path(const std::string&)> file;  // of an address of the page; empty: none
   std::function<void(const std::string&)> message;                // sent by the page
   std::function<double()> tick;                                   // returns the seconds until the next one
+  std::function<void(int, bool)> key;                             // for a game in our window: SDL's number of it, and whether it is down
 };
 
 struct Box {
@@ -53,6 +54,7 @@ void drop_surface();
 void on_crash(const std::vector<std::string>& words, const std::filesystem::path& log);  // no words: a crash is a crash
 [[noreturn]] void start_again(const std::vector<std::string>& words);  // likewise, now: for a game that hangs, or an update
 bool fills_screen(int64_t process);                                    // has a window as large as the launcher's screen
+bool escape_pressed(int64_t process);                                  // in that game's window, since the last call
 void freeze(int64_t process, bool frozen);
 void ask_to_quit(int64_t process);                                       // as closing its window does
 std::string tar();                                                       // the program that unpacks
