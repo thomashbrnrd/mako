@@ -27,18 +27,22 @@ conversion des données de la console est la même.
 - **Processeur minimal : x86-64-v3** (depuis 2013), pour sa multiplication-addition fusionnée ; sans elle, chacune est un appel lent.
 
 ## Vulkan plutôt que Direct3D 12 (2026-12-30, décidé avec l'utilisateur)
-Même vitesse et mêmes images, mais moins d'attente quand un effet est nouveau. Un passage chacun, aucun effet connu de Mako, temps perdu en pauses de plus de 40 ms (Ryzen 5 5600, RTX 4060) :
+Même vitesse et mêmes images, mais la moitié de l'attente, ou moins, quand un effet est nouveau. Un passage chacun, effets inconnus de Mako et du pilote (un nombre différent glissé dans chacun),
+temps perdu en pauses de plus de 40 ms (Ryzen 5 5600, RTX 4060) :
 | | Direct3D 12 | Vulkan |
 |---|---|---|
-| Melee | 2,4 s, 19 pauses | 1,0 s, 11 |
-| Brawl | 4,9 s, 53 pauses | 1,9 s, 13 |
-| Astérix XXL | 2,0 s, 13 pauses | 1,5 s, 1 (un chargement) |
+| Melee | 3,8 s, 26 pauses | 2,0 s, 19 |
+| Brawl | 6,8 s, 61 pauses | 3,3 s, 34 |
+| Pokémon XD | 2,6 s, 24 pauses | 0,8 s, 10 |
+| Mario Power Tennis | 4,5 s, 26 pauses | 1,6 s, 13 |
+- Un effet : 5 ms pour le traduire, puis 30 à 40 ms dans le pilote (75 à 85 avec Direct3D 12).
 - Direct3D 12 s'est aussi figé une fois sur une soixantaine de lancements, sans fin, dans `GetCurrentTexture` (Dawn), le jeu continuant derrière.
 - Il prend le relais si Vulkan ne démarre pas ; `PPC_D3D12=1` le force. Seule une carte NVIDIA a été essayée.
 
 ## Mesurer sur le PC Windows : pièges (2026-12-29)
 - **Écran en veille ou jeu caché** : Windows ne montre plus que 4 images/s (250 à 268 ms chacune). Réveiller l'écran une seule fois avant la mesure : le faire en boucle crée deux à-coups par seconde.
 - **Fichiers rouverts souvent** : l'antivirus relit un fichier à chaque fermeture (carte mémoire : 4,6 s de blocage). Garder le fichier ouvert.
+- **Un doublement par seconde n'est pas de nous** : Windows règle parfois cet écran à 59,000 Hz au lieu de 59,95 ; lire `DwmGetCompositionTimingInfo` avant d'accuser le moteur.
 - **Temps des images** : la sortie d'un programme reste en mémoire sous Windows ; le moteur la vide à chaque image.
 
 ## Reste à faire
