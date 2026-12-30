@@ -3,7 +3,9 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd -P)
 case $(uname -m) in arm64 | aarch64) target=AArch64 ;; *) target=X86 ;; esac
-cmake -S "$1/llvm" -B "$2" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+# Windows' own allocator makes the threads wait for each other.
+case $(uname -s) in MINGW* | MSYS* | CYGWIN*) allocator=-DLLVM_ENABLE_RPMALLOC=ON ;; esac
+cmake -S "$1/llvm" -B "$2" -G Ninja -DCMAKE_BUILD_TYPE=Release $allocator \
   -DLLVM_ENABLE_PROJECTS="clang;lld" -DLLVM_TARGETS_TO_BUILD=$target \
   -DLLVM_EXTERNAL_PROJECTS=mako_cc -DLLVM_EXTERNAL_MAKO_CC_SOURCE_DIR="$here" \
   -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_Z3_SOLVER=OFF -DLLVM_ENABLE_LIBEDIT=OFF \
