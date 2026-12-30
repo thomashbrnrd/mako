@@ -47,6 +47,7 @@ Avec la lecture des sommets sans branches (`docs/optimisations.md`) : Melee 1,0 
 - **Notre journal date la fin du travail du jeu, pas l'écran** : Mario Party 6 y paraît irrégulier (p99 à 32 ms), mais chaque image reste affichée un rafraîchissement juste (601 sur 601, capture du bureau).
 - **Fermer le jeu, ne jamais le tuer** : après un jeu Direct3D 12 tué, le pilote NVIDIA peut laisser l'affichage du jeu suivant à 2 images/s (Vulkan, 10 fois sur 13) ou figé (Direct3D 12, 10 sur 14), jusqu'à la fin, et parfois aux lancements
   suivants. Fermé par sa fenêtre : 0 sur 20. Après un jeu Vulkan, même tué : 0 sur 58. Rien à corriger dans Mako ; recréer la surface n'y change rien, et l'ouvrir en `Mailbox` fige le jeu suivant.
+- **Strikers, une anomalie non expliquée** (2026-12-30, 0.15.4) : un passage sur quatre avec des pauses jusqu'à 8 s pendant 45 s ; rien dans le journal de Windows ; les trois suivants normaux (pire image du match : 57 ms).
 - **`Mailbox`** : pas mieux que `Fifo`, une quarantaine d'images par seconde arrivent à l'écran au lieu de 59 (Mario Party 6, capture du bureau de Windows).
 - **Temps des images** : la sortie d'un programme reste en mémoire sous Windows ; le moteur la vide à chaque image.
 

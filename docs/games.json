@@ -842,17 +842,17 @@
    }
   },
   "windows": {
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
    "values": {
     "tower": {
      "fps": 29.4,
-     "p50_ms": 33.3,
-     "p95_ms": 34.7,
-     "p99_ms": 51.0,
+     "p50_ms": 33.5,
+     "p95_ms": 37.8,
+     "p99_ms": 50.4,
      "worst_ms": 51.0,
-     "cpu_percent": 39.0,
-     "gpu_percent": 25.0
+     "cpu_percent": 61.0,
+     "gpu_percent": 22.0
     }
    }
   }
@@ -1060,17 +1060,17 @@
    }
   },
   "windows": {
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "pc": "AMD Ryzen 5 5600, GeForce RTX 4060, 16 GB of memory, Windows 11, 2560 × 1440 at 60 Hz",
    "values": {
     "match": {
-     "fps": 58.7,
-     "p50_ms": 16.7,
-     "p95_ms": 18.0,
-     "p99_ms": 18.8,
-     "worst_ms": 161.0,
-     "cpu_percent": 30.0,
-     "gpu_percent": 39.0
+     "fps": 59.0,
+     "p50_ms": 16.9,
+     "p95_ms": 18.8,
+     "p99_ms": 20.5,
+     "worst_ms": 34.0,
+     "cpu_percent": 25.0,
+     "gpu_percent": 38.0
     }
    }
   }
