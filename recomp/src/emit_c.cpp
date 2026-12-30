@@ -37,9 +37,10 @@ class FunctionEmitter {
   // `fixed`: the functions always in memory, which can be called by name.
   // `module`: the one the function is in, if any, whose name starts with
   // `prefix`; it is then `moved` away from the address it has here.
+  // `called`: gets the names of the functions called by name.
   FunctionEmitter(const Dol& dol, const Analysis& an, const Analysis& fixed,
                   const Function& f, EmitStats& stats, std::string& out,
-                  const Module* module = nullptr,
+                  std::set<std::string>& called, const Module* module = nullptr,
                   const std::string& prefix = {})
       : dol_(dol),
         an_(an),
@@ -47,6 +48,7 @@ class FunctionEmitter {
         f_(f),
         stats_(stats),
         out_(out),
+        called_(called),
         module_(module),
         prefix_(prefix),
         moved_(module ? " + moved" : ""),
@@ -144,14 +146,21 @@ class FunctionEmitter {
     return false;
   }
 
+  void call(const std::string& prefix, uint32_t target) {
+    char name[32];
+    std::snprintf(name, sizeof name, "%s%08X", prefix.c_str(), target);
+    called_.insert(name);
+    put(out_, "  %s(g);\n", name);
+  }
+
   // Calls `target` as a function that returns to `ret` (a C expression).
   void transfer(uint32_t target, const char* ret, uint32_t from = 0) {
     if (an_.os.loads(target)) {
       put(out_, "  ppc_load_context(g, 0x%08Xu);\n", target);
     } else if (fixed_.functions.count(target)) {
-      put(out_, "  f_%08X(g);\n", target);
+      call("f_", target);
     } else if (module_ && an_.functions.count(target)) {
-      put(out_, "  %s%08X(g);\n", prefix_.c_str(), target);
+      call(prefix_, target);
     } else if (from && moving(from)) {  // to another module
       ++stats_.dynamic_transfers;
       put(out_,
@@ -254,9 +263,9 @@ class FunctionEmitter {
           put(out_, "  s->lr = 0x%08Xu%s;\n", a + 4, moved_);
           sync();
           if (an_.os.saves(t)) {
-            put(out_,
-                "  if (!_setjmp(*ppc_save_point(g, 0x%08Xu%s))) f_%08X(g);\n",
-                a + 4, moved_, t);
+            put(out_, "  if (!_setjmp(*ppc_save_point(g, 0x%08Xu%s)))\n",
+                a + 4, moved_);
+            call("f_", t);
             return true;
           }
           transfer(t, "g->lr", a);
@@ -401,6 +410,7 @@ class FunctionEmitter {
   const Function& f_;
   EmitStats& stats_;
   std::string& out_;
+  std::set<std::string>& called_;
   const Module* const module_;
   const std::string prefix_;
   const char* const moved_;  // makes an address of this code the actual one
@@ -444,18 +454,25 @@ bool emit_c(const Dol& dol, const Analysis& an,
       "#include \"ppc_sem.h\"\n#include \"ppc_runtime.h\"\n#include "
       "\"funcs.h\"\n\n";
   std::string funcs = "#pragma once\n#include \"ppc_state.h\"\n\n";
-  std::string table =
-      "#include \"ppc_runtime.h\"\n#include \"funcs.h\"\n\nconst PPCFuncEntry "
-      "ppc_gen_functions[] = {\n";
+  std::string table_prototypes =
+      "#include \"ppc_runtime.h\"\n#include \"funcs.h\"\n\n";
+  std::string table = "\nconst PPCFuncEntry ppc_gen_functions[] = {\n";
   std::string chunk;
-  size_t in_chunk = 0;  // guest instructions
+  std::set<std::string> called;  // in the chunk: all of them would be a header
+                                 // of 4 MB in Brawl, read 900 times
+  size_t in_chunk = 0;           // guest instructions
+  const char* prototype = "void %s(PPC_NOESCAPE PPCState* s);\n";
   auto flush = [&]() {
     if (!in_chunk) return true;
     char name[32];
     std::snprintf(name, sizeof name, "gen_%04zu.c", stats->files++);
     in_chunk = 0;
     old.erase(name);
-    const bool ok = write_file(fs::path(dir) / name, header + chunk, error);
+    std::string prototypes;
+    for (const std::string& f : called) put(prototypes, prototype, f.c_str());
+    called.clear();
+    const bool ok = write_file(fs::path(dir) / name,
+                               header + prototypes + "\n" + chunk, error);
     chunk.clear();
     return ok;
   };
@@ -463,8 +480,9 @@ bool emit_c(const Dol& dol, const Analysis& an,
   auto emit = [&](const Dol& code, const Analysis& a, const Function& f,
                   const std::string& name, const Module* module = nullptr,
                   const std::string& prefix = {}) {
-    put(funcs, "void %s(PPC_NOESCAPE PPCState* s);\n", name.c_str());
-    FunctionEmitter(code, a, an, f, *stats, chunk, module, prefix).run(name);
+    put(table_prototypes, prototype, name.c_str());
+    FunctionEmitter(code, a, an, f, *stats, chunk, called, module, prefix)
+        .run(name);
     in_chunk += (f.end - f.start) / 4;
     return in_chunk < kInstructionsPerFile || flush();
   };
@@ -591,7 +609,7 @@ bool emit_c(const Dol& dol, const Analysis& an,
   old.erase("table.c");
   for (const auto& name : old) fs::remove(fs::path(dir) / name, ec);
   return write_file(fs::path(dir) / "funcs.h", funcs, error) &&
-         write_file(fs::path(dir) / "table.c", table, error) &&
+         write_file(fs::path(dir) / "table.c", table_prototypes + table, error) &&
          write_file(fs::path(dir) / "recompiler.txt", RECOMPILER_VERSION "\n",
                     error);
 }

@@ -122,8 +122,10 @@ int main(int argc, char** argv) {
         (objects_directory / source.filename()).concat(".o").string());
   std::atomic<size_t> next = 0, ended = 0;
   std::atomic<bool> failed = false;
+  const char* wanted = std::getenv("TRY_THREADS");
+  const unsigned count = wanted ? unsigned(std::atoi(wanted)) : std::max(1u, std::thread::hardware_concurrency());
   std::vector<std::thread> workers;
-  for (unsigned i = 0; i < std::max(1u, std::thread::hardware_concurrency());
+  for (unsigned i = 0; i < count;
        ++i)
     workers.emplace_back([&] {
       for (size_t n; !failed && (n = next++) < sources.size();)
