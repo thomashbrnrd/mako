@@ -146,6 +146,35 @@ class FunctionEmitter {
     return false;
   }
 
+  // The most frequent instructions, without a function for the compiler to
+  // inline: 7 % less work for it. Not loads and stores: their code grows.
+  bool plain(Op op, uint32_t w) {
+    const uint32_t d = ppc_rD(w), a = ppc_rA(w), b = ppc_rB(w);
+    const char* special = ppc_spr(w) == PPC_SPR_LR    ? "lr"
+                          : ppc_spr(w) == PPC_SPR_CTR ? "ctr"
+                                                      : nullptr;
+    if (op == Op::addi || op == Op::addis) {
+      const uint32_t n =
+          op == Op::addi ? uint32_t(ppc_simm(w)) : ppc_uimm(w) << 16;
+      if (a)
+        put(out_, "  s->gpr[%u] = s->gpr[%u] + 0x%Xu;\n", d, a, n);
+      else
+        put(out_, "  s->gpr[%u] = 0x%Xu;\n", d, n);
+    } else if (op == Op::or_ && !ppc_rc(w)) {
+      if (d == b)
+        put(out_, "  s->gpr[%u] = s->gpr[%u];\n", a, d);
+      else
+        put(out_, "  s->gpr[%u] = s->gpr[%u] | s->gpr[%u];\n", a, d, b);
+    } else if (op == Op::mtspr && special) {
+      put(out_, "  s->%s = s->gpr[%u];\n", special, d);
+    } else if (op == Op::mfspr && special) {
+      put(out_, "  s->gpr[%u] = s->%s;\n", d, special);
+    } else {
+      return false;
+    }
+    return true;
+  }
+
   void call(const std::string& prefix, uint32_t target) {
     char name[32];
     std::snprintf(name, sizeof name, "%s%08X", prefix.c_str(), target);
@@ -393,6 +422,7 @@ class FunctionEmitter {
         return false;
       default:
         if (st.sync) sync();
+        if (!st.sync && !moving(a) && plain(op, w)) return true;
         put(out_, "  ppc_op_%s%s(%s, ", op_name(op),
             known_single(op, w) ? "_sc" : "", st.sync ? "g" : "s");
         if (moving(a))
