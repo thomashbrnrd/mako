@@ -286,7 +286,8 @@ function drawGame(game) {
 }
 
 function barOf(game) {
-  return bar(choice('Menu', closeGame), mainButton(game));
+  const keys = state.controllers.length ? [] : [element('p', { className: 'keys', textContent: keysHint() })];
+  return bar(choice('Menu', closeGame), ...keys, mainButton(game));
 }
 
 // ---- Installing a game: Mako prepares it for this computer.
@@ -504,7 +505,7 @@ function battery(pad) {
   return element('span', { className: `battery ${bars === 1 ? 'low' : ''}` }, ...Array.from({ length: bars }, () => element('i')));
 }
 
-/// At the bottom of the HOME menu: the four players.
+/// At the bottom of the HOME menu: the four players, or the keys.
 function drawBatteries() {
   const player = i => {
     const pad = state.controllers[i];
@@ -516,7 +517,8 @@ function drawBatteries() {
       battery(pad),
     );
   };
-  $('#running .batteries')?.replaceChildren(...[0, 1, 2, 3].map(player));
+  const keys = element('p', { className: 'keys', textContent: keysHint() });
+  $('#running .batteries')?.replaceChildren(...(state.controllers.length ? [0, 1, 2, 3].map(player) : [keys]));
 }
 
 function reload(how) {
@@ -540,6 +542,7 @@ function receive(news) {
     $('#controllers-button b').textContent = state.controllers.length;
     if (!$('#controllers').hidden) drawControllers();
     drawBatteries();
+    refreshGame();
   }
   if (news.pressed !== undefined && !$('#controllers').hidden) {
     const card = $('.players').children[news.pressed];
@@ -589,7 +592,7 @@ function receive(news) {
         className: 'hint',
         textContent: state.controllers.length
           ? t('To pause, hold both small middle buttons of the controller for a second.')
-          : `${keysHint()} ${t('To pause, press Escape.')}`,
+          : t('To pause, press Escape.'),
       }),
     );
     drawBatteries();

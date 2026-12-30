@@ -7,9 +7,22 @@ Mako is at an early stage. It contains no games: you need your own copies, as .i
 You need a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 
 1. Download [Mako for Mac](https://github.com/thomashbrnrd/mako/releases/latest/download/Mako-Mac.dmg), open it, and drag Mako into Applications.
-2. Open Mako. The first time, macOS blocks it, because Mako is not signed with an Apple developer account. Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Mako.
+2. Open Mako. The first time, macOS blocks it, because Mako is not signed with an Apple developer account. [Here is how to open it](#macos-blocks-mako): it takes a minute, once.
 3. Choose the folder with your games. The covers come by themselves.
 4. Choose a game, then Install. It takes about half a minute; the first one also downloads 24 MB. Then press Start.
+
+### macOS blocks Mako
+
+The first time only:
+
+1. Open Mako from Applications. A message says that Apple cannot check it. Click "Done", **not** "Move to Trash".
+2. Open System Settings (Apple menu, at the top left of the screen), then "Privacy & Security" in the list on the left.
+3. Scroll all the way down, to "Security". Next to the line about Mako, click "Open Anyway". The button stays there for about an hour: if it is missing, open Mako again, then come back.
+4. If macOS asks again, confirm with "Open Anyway" or "Open", then type your Mac's password.
+
+On a Mac in French: "OK" or "Terminé" (**not** "Placer dans la corbeille"), then Réglages Système > Confidentialité et sécurité > "Ouvrir quand même".
+
+These steps are [Apple's own](https://support.apple.com/en-us/102445).
 
 ## On Windows
 

@@ -614,6 +614,20 @@ section footer {
 .batteries .absent {
   opacity: 0.3;
 }
+.keys {
+  max-width: 76rem;
+  font-size: 1.7rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+/* Under the curve of the bar */
+#game .keys {
+  top: 2.7rem;
+}
+.batteries .keys {
+  font-size: 2rem;
+}
 .batteries svg {
   width: 4.4rem;
   height: 4.4rem;
