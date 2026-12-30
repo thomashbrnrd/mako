@@ -264,6 +264,26 @@ Match, moteur sans profil comme celui qui est livré, deux passages. Double Dash
 - **Profil du moteur seul, en 3 minutes** au lieu d'environ 5 par jeu : un moteur construit avec `-DPPC_PROFILE=RECORD` joue les jeux déjà traduits, trois à la fois (`LLVM_PROFILE_FILE=<jeu>%c.profraw`), puis
   `llvm-profdata merge`. Il pèse 1,3 Mo au lieu de 47 et ne contient rien des jeux. Avec ou sans profil (moteurs mesurés à quelques heures d'écart) : Twilight Princess 65,1 / 67,5 M d'instructions par image, Tennis 33,8 / 34,6 ; Double Dash et Sunshine, 1 % ou moins.
 
+### L'installation d'un jeu, et la mémoire (2026-12-30)
+Compilation (`mako-cc`), avant / après, un passage chacun (Double Dash sur Mac : deux), Mac chargé par ailleurs :
+
+| | Durée | Mémoire au plus haut |
+|---|---|---|
+| Brawl, M4 | 182 → 126 s | 4,4 → 1,7 Go |
+| Double Dash, M4 | 30 → 27 s | 0,74 → 0,59 Go |
+| Brawl, Ryzen 5 5600 | 320 → 204 s | 4,7 → 3,4 Go |
+| Double Dash, Ryzen 5 5600 | 48 → 41 s | 0,96 → 1,2 Go |
+
+- **Prototypes** : chaque fichier ne déclare que les fonctions qu'il appelle. Avant, chacun des 900 fichiers de Brawl relisait un en-tête de 4 Mo. C'est l'essentiel du gain.
+- **Instructions les plus fréquentes en C simple** (`addi`, `addis`, `or`, `mtspr`, `mfspr`), au lieu d'une fonction à intégrer. Pas les accès mémoire : leur code grossit de 4 à 10 %.
+- **rpmalloc sous Windows** : l'allocateur du système fait attendre les threads les uns après les autres. Il garde un peu plus de mémoire, d'où Double Dash.
+- **Trois tampons d'envoi au lieu de cinq** dans Aurora (63 Mo chacun) : en jeu sous Windows, Brawl 1 116 → 974 Mo, Double Dash 1 023 → 856 Mo, toujours 60 images/s.
+- Essayés sans suite : moins de passes de LLVM (2 à 4 %), en-têtes lus une seule fois (1,2 % au mieux), comparaisons et sauts en C simple (3 %, trop de code changé).
+- **Piste** : construire `mako-cc` avec un profil (PGO), Brawl 132 → 109 s sur M4. Il faut construire LLVM deux fois de plus dans GitHub Actions, à 40 min chacune.
+
+**Avec moins de ressources** (tour bridée, version 0.15.4, un passage) : à 4 Go, deux cœurs ralentis et carte graphique au minimum (210 MHz), Double Dash et Brawl tiennent 60 images/s à la
+résolution d'origine ; en 1440p, 58,5 et 59,3. À 4 Go seuls, Brawl a une pause de 0,2 s. Installer à 4 Go sur quatre threads : 1 min 47 et 9 min 13. Pas essayés : un vrai PC de 4 Go, un circuit graphique intégré.
+
 ## Mesurer un changement du moteur
 Garder une copie de l'ancien moteur (`cp build/engine/runtime/ppcrun_native <ailleurs>`), reconstruire, puis `python3 tools/bench_dolphin.py <ID> --card CARTE --before <copie>` : un passage
 de chaque (2 min 30 par passage), et deux de plus seulement si les instructions par image s'écartent de plus de 1 %. Un combat peut se dérouler autrement d'un passage à l'autre

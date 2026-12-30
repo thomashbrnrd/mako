@@ -40,9 +40,9 @@ You need Windows 11, on a PC with an Intel or AMD processor: [which one](#what-y
 | System | Windows 11 | Windows 11 |
 | Processor | Intel Core of the 8th generation, AMD Ryzen 2000 | Intel Core i5 of the 12th generation, AMD Ryzen 5 5600 |
 | Graphics | The one built into the processor | NVIDIA GeForce GTX 1650 or better |
-| Memory | 8 GB | 16 GB |
+| Memory | 4 GB | 8 GB |
 
-Only one PC has been measured, close to the recommended one: Ryzen 5 5600, GeForce RTX 4060, 16 GB. Seventeen games keep their full speed there, with at most 60% of one processor core. The rest of the table is our estimate. A game can pause for a fraction of a second the first time it shows an effect; it does not the next time.
+Only one PC has been measured, close to the recommended one: Ryzen 5 5600, GeForce RTX 4060, 16 GB. Seventeen games keep their full speed there, with at most 60% of one processor core. We also held that PC back, to 4 GB of memory, two slowed cores and the lowest speed of its graphics card: at the games' original resolution, Mario Kart: Double Dash!! and Super Smash Bros. Brawl still ran at full speed. With 4 GB, installing a large game takes longer: 9 minutes for Brawl on four threads. The rest of the table is our estimate: no PC with 4 GB, and no graphics built into a processor, has been tried yet. A game can pause for a fraction of a second the first time it shows an effect; it does not the next time.
 
 The [page of each game](https://thomashbrnrd.github.io/mako/games.html) gives its figures. Games on Windows are new, so [tell us how yours run](https://github.com/thomashbrnrd/mako/issues/new?template=game.yml).
 

@@ -67,7 +67,7 @@ Dossier `compiler/`, sur `main` depuis le 2026-12-26 avec les écrans Install. `
 - **Taille** (Mac) : 80 Mo, 20,5 Mo compressés (xz), éditeur de liens compris.
 - **Moteur et jeu ne partagent aucun nom** (`ppc/ppc_game.h`) : la bibliothèque ne montre que `mako_game`, et le moteur y remplit la table des 16 fonctions que le jeu appelle (17 sous Windows). Même mécanisme sur les trois
   systèmes, et deux copies du moteur ne peuvent pas se mélanger. Un même moteur joue tous les jeux ; un jeu lié à son moteur marche toujours comme avant.
-- **Durée**, sur le M4 : Double Dash 24 à 28 s, Brawl 1 min 33 à 1 min 43. Jusqu'à 1,9 Go de mémoire. Le C de `ppcrecomp` s'y ajoute, en moins d'une seconde pour un jeu GameCube.
+- **Durée**, sur le M4 : voir « L'installation d'un jeu » dans `optimisations.md` (2026-12-30). Le C de `ppcrecomp` s'y ajoute, en moins d'une seconde pour un jeu GameCube.
 - **Même jeu** : journaux de Double Dash (1,5 M d'accès matériels, son compris) et de Brawl (300 000) identiques au bit près à ceux des versions normales ; course à deux joueurs à l'image correcte ;
   les 3 552 réponses de Dolphin (test `compiled`, avec `-DMAKO_CC=…`).
 - **Vitesse**, Double Dash en course, en M d'instructions par image : 34,1 à 34,6 lié et profilé ; 36,0 à 36,4 à part avec un moteur profilé ; 36,8 à 37,6 avec un moteur sans profil ; Dolphin 42,6 à 43,6.
