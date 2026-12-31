@@ -857,6 +857,7 @@ class AuroraSink final : public GxSink {
         screen_copies_.erase(bp_[0x4B]);
     }
     if (v & (1u << 14)) {
+      if (pictures_) save_picture();
       shown_left_ = float(x), shown_width_ = float(w);
       set_lines();
       aurora(GX_AURORA_LOAD_DISP_COPY_SRC);
@@ -892,6 +893,32 @@ class AuroraSink final : public GxSink {
     fifo::write_u32(uint32_t(y));
     fifo::write_u32(uint32_t(w));
     fifo::write_u32(uint32_t(h));
+  }
+
+  // PPC_PICTURES=DIR: plays without a window and writes two pictures per second
+  // there, as DIR/00060.ppm, named by its frame.
+  void save_picture() {
+    if (!picture_stream_) picture_stream_ = AuroraReadbackCreateStream();
+    if (!picture_.empty()) {
+      AuroraReadbackDest dest{picture_frame_, picture_.data(),
+                              u32(picture_.size()), GX_FALSE};
+      if (!AuroraReadbackGet(picture_stream_, &dest, 1) || !dest.found) return;
+      char name[32];
+      std::snprintf(name, sizeof name, "/%05u.ppm", picture_frame_);
+      if (std::FILE* out =
+              std::fopen((pictures_ + std::string(name)).c_str(), "wb")) {
+        std::fprintf(out, "P6 %u %u 255\n", picture_width_, picture_height_);
+        for (size_t i = 0; i < picture_.size() / 4; ++i)
+          std::memmove(&picture_[3 * i], &picture_[4 * i], 3);
+        std::fwrite(picture_.data(), 3, picture_.size() / 4, out);
+        std::fclose(out);
+      }
+      picture_.clear();
+    }
+    if (frames_ % 30) return;
+    if (AuroraReadbackCaptureColor(picture_stream_, picture_frame_ = frames_,
+                                   &picture_width_, &picture_height_))
+      picture_.resize(size_t(picture_width_) * picture_height_ * 4);
   }
 
   void next_frame() {
@@ -1002,6 +1029,10 @@ class AuroraSink final : public GxSink {
   std::FILE* frame_times_ = nullptr;
   std::chrono::steady_clock::time_point last_frame_ =
       std::chrono::steady_clock::now();
+  const char* pictures_ = std::getenv("PPC_PICTURES");
+  AuroraReadbackStream picture_stream_ = 0;
+  std::vector<uint8_t> picture_;  // asked for, not there yet
+  u32 picture_frame_ = 0, picture_width_ = 0, picture_height_ = 0;
   uint32_t frames_ = 0, draws_ = 0, textures_ = 0, copies_ = 0;
 };
 
@@ -1068,6 +1099,8 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
       SDL_InitSubSystem(SDL_INIT_VIDEO))
     config.windowPosX = config.windowPosY =
         SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetDisplayForPoint(&there));
+  if (std::getenv("PPC_PICTURES"))
+    config.surface.type = AURORA_SURFACE_HEADLESS;
 #ifdef __APPLE__
   if (options.frame_times)
     log_shown_times((std::string(options.frame_times) + ".shown").c_str());

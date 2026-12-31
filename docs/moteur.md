@@ -212,6 +212,8 @@ Build : `cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake 
   de commandes qui décode le flux dès qu'il arrive (registres CP/XF/BP, listes d'affichage, tailles de sommets
   d'après le descripteur et les formats), moteur de pixels : jetons et « draw done » avec leurs interruptions.
   `PPC_TRACE_GX=1` affiche chaque commande décodée.
+- **Sans fenêtre** (2026-12-31) : `PPC_PICTURES=DOSSIER`, avec `--render --scale 1`, dessine sans rien ouvrir et écrit une image toutes les 30 images du jeu
+  (`00030.ppm`…) : essayer un jeu pendant que l'utilisateur se sert du Mac.
 - **Un FIFO rempli pendant que la puce en lit un autre** (Harry Potter, 2026-12-28) : le jeu écrit l'image suivante dans un second tampon, puis le donne à lire (`GXSetGPFifo`). Le
   processeur de commandes lisait seulement ce qui venait d'être écrit dans un FIFO lié au processeur ; il lit maintenant en RAM ce que ses registres désignent (`load_fifo`). Avant, chaque
   image attendait le délai de secours du jeu : 733 ms.
