@@ -70,6 +70,11 @@ const french = {
   'Keyboard: arrows to move, Space is A, S D F are B X Y, E and R are L and R, T is Z, I J K L are the C stick, Enter is Start.':
     'Clavier : flèches pour bouger, Espace pour A, S D F pour B X Y, E et R pour L et R, T pour Z, I J K L pour le stick C, Entrée pour Start.',
   'To pause, press Escape.': 'Pour mettre en pause, appuie sur Échap.',
+  'Pair a Controller': 'Associer une manette',
+  'No controller is connected': 'Aucune manette n’est connectée',
+  'Turn yours on. The first time, pair it in the Bluetooth settings.':
+    'Allume la tienne. La première fois, associe-la dans les réglages Bluetooth.',
+  'Use the Keyboard': 'Jouer au clavier',
   Done: 'Terminé',
   'Choose Players': 'Choisir les joueurs',
 

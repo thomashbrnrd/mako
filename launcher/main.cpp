@@ -908,6 +908,12 @@ static void on_message(const std::string& message) {
     start_update();
   else if (word == "open-releases")
     SDL_OpenURL((kReleases + "/latest").c_str());
+  else if (word == "bluetooth")
+#ifdef __APPLE__
+    SDL_OpenURL("x-apple.systempreferences:com.apple.BluetoothSettings");
+#else
+    SDL_OpenURL("ms-settings:bluetooth");
+#endif
   else if (word == "cancel-install" && wanted)
     *wanted = false;
   else if (word == "resume" && playing_now())

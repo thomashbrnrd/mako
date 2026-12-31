@@ -27,6 +27,19 @@ static shell::Layer layer;
 static NSView* game;           // under the page: where a game draws
 static CAMetalLayer* picture;  // in it, for a game that we loaded
 static NSSize drawn;           // its size
+static bool full, turning;     // full screen: wanted, and macOS is on its way in or out, when it ignores requests
+
+static bool is_full() { return window.styleMask & NSWindowStyleMaskFullScreen; }
+
+static void fit_picture() {
+  const NSSize room = game.bounds.size;
+  const double scale = MIN(room.width / drawn.width, room.height / drawn.height);
+  [CATransaction begin];
+  CATransaction.disableActions = YES;
+  picture.affineTransform = CGAffineTransformMakeScale(scale, scale);
+  picture.position = CGPointMake((room.width - drawn.width * scale) / 2, (room.height - drawn.height * scale) / 2);
+  [CATransaction commit];
+}
 
 // The keys that play (kKeys in players.cpp): the Mac's number of each, and SDL's.
 static const std::map<int, SDL_Scancode> kKeys = {
@@ -47,14 +60,9 @@ static void let_go_of_keys() {  // their release would go to the page, or to ano
   while (!keys_down.empty()) tell_key(*keys_down.begin(), false);
 }
 
-// A window without a frame refuses the keyboard unless told otherwise.
 @interface Window : NSWindow
 @end
 @implementation Window
-- (BOOL)canBecomeKeyWindow {
-  return YES;
-}
-
 - (void)keyDown:(NSEvent*)event {  // while the page is away
   if (event.isARepeat) return;
   if (event.keyCode == 53) page.message("pause");  // Escape
@@ -71,7 +79,7 @@ static void let_go_of_keys() {  // their release would go to the page, or to ano
 }
 @end
 
-@interface Host : NSObject <NSApplicationDelegate, WKScriptMessageHandler, WKURLSchemeHandler>
+@interface Host : NSObject <NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKURLSchemeHandler>
 @end
 
 @implementation Host
@@ -79,9 +87,37 @@ static void let_go_of_keys() {  // their release would go to the page, or to ano
   return YES;
 }
 
-- (void)applicationDidChangeScreenParameters:(NSNotification*)note {  // a TV is plugged in, or off
-  if (window.styleMask == NSWindowStyleMaskBorderless) [window setFrame:window.screen.frame display:YES];
-  picture.affineTransform = CGAffineTransformMakeScale(game.bounds.size.width / drawn.width, game.bounds.size.height / drawn.height);
+- (void)windowDidResize:(NSNotification*)note {  // full screen or not, or a TV plugged in
+  if (picture) fit_picture();
+}
+
+// The player may also ask macOS for it: the green button, the end of the space.
+- (void)windowWillEnterFullScreen:(NSNotification*)note {
+  full = turning = true;
+}
+
+- (void)windowWillExitFullScreen:(NSNotification*)note {
+  full = false;
+  turning = true;
+}
+
+- (void)windowDidEnterFullScreen:(NSNotification*)note {
+  turning = false;
+  shell::set_fullscreen(full);
+}
+
+- (void)windowDidExitFullScreen:(NSNotification*)note {
+  turning = false;
+  shell::set_fullscreen(full);
+}
+
+- (void)windowDidFailToEnterFullScreen:(NSWindow*)which {
+  full = turning = false;
+}
+
+- (void)windowDidFailToExitFullScreen:(NSWindow*)which {
+  full = true;
+  turning = false;
 }
 
 - (void)applicationWillTerminate:(NSNotification*)note {
@@ -90,11 +126,11 @@ static void let_go_of_keys() {  // their release would go to the page, or to ano
 
 // The HOME menu must not stay above the app that the player goes to.
 - (void)applicationDidResignActive:(NSNotification*)note {
-  if (layer == shell::Layer::Over) window.level = NSNormalWindowLevel;
+  if (layer == shell::Layer::Over && !picture) window.level = NSNormalWindowLevel;
 }
 
 - (void)applicationDidBecomeActive:(NSNotification*)note {
-  if (layer == shell::Layer::Over) window.level = NSScreenSaverWindowLevel;
+  if (layer == shell::Layer::Over && !picture) window.level = NSScreenSaverWindowLevel;
 }
 
 - (void)userContentController:(WKUserContentController*)controller didReceiveScriptMessage:(WKScriptMessage*)message {
@@ -154,7 +190,8 @@ void shell::run(const Page& the_page, bool fullscreen) {
   window.titleVisibility = NSWindowTitleHidden;
   window.titlebarAppearsTransparent = YES;
   window.contentMinSize = NSMakeSize(800, 500);
-  window.collectionBehavior = NSWindowCollectionBehaviorFullScreenNone;
+  window.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
+  window.delegate = host;
   window.releasedWhenClosed = NO;
   web = [[WKWebView alloc] initWithFrame:window.contentView.bounds configuration:setup];
   [web setValue:@NO forKey:@"drawsBackground"];  // the page paints its own, but for the HOME menu
@@ -198,18 +235,9 @@ shell::Screen shell::screen() {
   return {int([NSScreen.screens indexOfObject:on]), int(r.origin.x), int(top), int(r.size.width), int(r.size.height)};
 }
 
-// Not macOS's own full screen: it is a space apart, and Dolphin's fails while macOS leaves that space.
 void shell::set_fullscreen(bool on) {
-  static const NSWindowStyleMask framed = window.styleMask;
-  static NSRect before;
-  if ((window.styleMask == NSWindowStyleMaskBorderless) == on) return;
-  if (on) before = window.frame;
-  window.styleMask = on ? NSWindowStyleMaskBorderless : framed;
-  NSApp.presentationOptions =
-      on ? NSApplicationPresentationHideDock | NSApplicationPresentationHideMenuBar : NSApplicationPresentationDefault;
-  window.hasShadow = !on;  // it draws a thin line around
-  [window setFrame:on ? window.screen.frame : before display:YES];
-  [window makeFirstResponder:web];
+  full = on;
+  if (!turning && is_full() != on) [window toggleFullScreen:nil];
 }
 
 static void fade(id what, double to, void (^then)()) {
@@ -234,9 +262,14 @@ static id<NSObject> awake;
 
 shell::Surface shell::show_surface() {
   drawn = game.bounds.size;
+  if (full && (turning || !is_full())) {  // it will have the whole screen, but for the band beside the camera
+    drawn = window.screen.frame.size;
+    drawn.height -= window.screen.safeAreaInsets.top;
+  }
   picture = [CAMetalLayer layer];
   picture.anchorPoint = CGPointZero;
-  picture.frame = game.bounds;
+  picture.bounds = CGRectMake(0, 0, drawn.width, drawn.height);
+  fit_picture();
   picture.contentsScale = window.backingScaleFactor;
   [game.layer addSublayer:picture];
   game.layer.backgroundColor = NSColor.blackColor.CGColor;
@@ -313,7 +346,7 @@ void shell::stand(Layer wanted) {
     // On every space at once: a game in full screen has its own.
     window.collectionBehavior = above ? NSWindowCollectionBehaviorCanJoinAllSpaces | NSWindowCollectionBehaviorFullScreenAuxiliary |
                                             NSWindowCollectionBehaviorStationary
-                                      : NSWindowCollectionBehaviorFullScreenNone;
+                                      : NSWindowCollectionBehaviorFullScreenPrimary;
     window.level = above ? NSScreenSaverWindowLevel : NSNormalWindowLevel;
   };
   window.ignoresMouseEvents = layer == Layer::Curtain;

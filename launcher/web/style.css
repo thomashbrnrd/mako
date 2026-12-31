@@ -357,7 +357,7 @@ section footer {
 [data-stage] #game .picture > :not(.cover) {
   translate: none;
 }
-:is(footer, #problem) .choice {
+:is(footer, #controllers, #problem) .choice {
   position: relative;
   width: 21rem;
   height: 5.4rem;
@@ -367,7 +367,7 @@ section footer {
     inset 0 0 0 0.2rem var(--edge),
     0 0.25rem 0.6rem #0003;
 }
-:is(footer, #problem) .choice:focus {
+:is(footer, #controllers, #problem) .choice:focus {
   box-shadow:
     inset 0 0 0 0.35rem var(--focus),
     0 0 1.4rem color-mix(in srgb, var(--focus), transparent 45%);
@@ -662,6 +662,14 @@ section footer {
   color: #4d5157;
   font-size: 2.6rem;
   box-shadow: 0 0.4rem 1.2rem #0008;
+}
+/* Pair a Controller, under the two others */
+.pair .choice:nth-child(3) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  height: 6.5rem;
+  border-radius: 2.4rem;
+  font-size: 2rem;
 }
 .pair .choice:focus {
   box-shadow:

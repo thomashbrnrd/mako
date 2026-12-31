@@ -241,6 +241,7 @@ function ask(title, note, ...choices) {
   const line = 'M0 40H150C230 40 230 2 330 2H670C770 2 770 40 850 40H1000';
   shape.querySelector('path').setAttribute('d', `${line}V170H0Z`);
   shape.querySelector('.line').setAttribute('d', line);
+  delete $('#problem').dataset.about;
   show(
     '#problem',
     shape,
@@ -489,13 +490,29 @@ function drawControllers() {
           ? t('Press L or R to see which controller is which.')
           : keysHint(),
     }),
+    choosing ? '' : pairing(),
     choosing
       ? bar(choice('Done', () => host('order', 'stop')))
       : bar(
-          choice('Menu', () => hide('#controllers')),
+          choice('Menu', () => hide('#controllers'), true),
           ...(controllers.length > 1 ? [choice('Choose Players', () => host('order', 'start'))] : []),
         ),
   );
+}
+
+const pairing = (autofocus = false) => choice('Pair a Controller', () => host('bluetooth'), autofocus);
+
+/// Once, when Mako opens: a controller that is on has had the time to be seen. The question leaves when one connects.
+let asked = false;
+function askForController() {
+  if (state.controllers.length || screen() !== $('#menu')) return;
+  ask(
+    'No controller is connected',
+    'Turn yours on. The first time, pair it in the Bluetooth settings.',
+    pairing(true),
+    choice('Use the Keyboard', () => hide('#problem')),
+  );
+  $('#problem').dataset.about = 'controller';
 }
 
 /// Four bars when it is full; nothing if the controller does not tell.
@@ -543,6 +560,9 @@ function receive(news) {
     if (!$('#controllers').hidden) drawControllers();
     drawBatteries();
     refreshGame();
+    if (app && !asked) setTimeout(askForController, 1500);
+    asked = true;
+    if (state.controllers.length && !$('#problem').hidden && $('#problem').dataset.about) hide('#problem');
   }
   if (news.pressed !== undefined && !$('#controllers').hidden) {
     const card = $('.players').children[news.pressed];
@@ -586,6 +606,7 @@ function receive(news) {
         { className: 'pair' },
         choice('Continue', () => host('resume'), true),
         choice('Quit Game', () => host('stop')),
+        pairing(),
       ),
       element('div', { className: 'batteries' }),
       element('p', {

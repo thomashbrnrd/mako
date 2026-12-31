@@ -81,8 +81,11 @@ launcher/check.sh             # Biome (page) et clang-format (C++) ; --fix corri
 - **Sans couture** (`shell::stand`) : `Curtain`, l'image du jeu cache sa fenêtre qui s'ouvre (jusqu'à une seconde après qu'elle remplit l'écran) ou se ferme ; `Over`, le menu HOME ;
   `Behind`, fondu vers le jeu. Sur Mac la fenêtre est transparente ; il faut le mode « accessoire » (sans icône dans le Dock), sinon macOS ne la montre pas par-dessus le plein
   écran d'une autre app. Sur Windows, la page reçoit une photo de l'écran. Si le joueur va vers une autre app pendant la pause, Mako ne reste pas au-dessus.
-- **Plein écran de Mako sur Mac** : une fenêtre sans cadre qui couvre l'écran, pas le plein écran de macOS (un bureau à part). Sinon Dolphin s'ouvre en fenêtre :
-  macOS quitte ce bureau au moment où Dolphin veut passer en plein écran, et l'oublie. La 0.2.0 a ce défaut.
+- **Plein écran de Mako sur Mac** : celui de macOS (2026-12-31), donc barre des menus, Mission Control et geste à trois doigts. Avant, une fenêtre sans cadre cachait la
+  barre des menus, et il fallait quitter Mako pour aller au Bluetooth ; elle ne servait qu'à ouvrir Dolphin par-dessus. macOS ignore une demande pendant qu'il entre ou
+  sort : `set_fullscreen` attend la fin. À côté de la caméra, la bande reste noire. L'image d'un jeu garde ses proportions si la fenêtre change de taille.
+- **Associer une manette** (2026-12-31) : ouvre les réglages Bluetooth du système, depuis l'écran des manettes, le menu HOME, et une question au lancement si aucune
+  manette n'est là ; la question s'en va dès qu'une manette se connecte.
 - **Jeu recompilé, dans Mako** (Mac, demande de l'utilisateur, 2026-12-26) : un jeu est une bibliothèque, `game.dylib` (moteur et code du jeu, mêmes réglages que le programme
   seul), qui ne montre que les fonctions `mako_…` (`runtime/embed.cpp`). Mako en charge une copie neuve à chaque partie (variables vierges), lui donne un `CAMetalLayer`
   sous la page, et le jeu tourne sur son propre fil. Aucune API privée d'Apple. Le programme `ppcrun_native` reste, pour les essais et la ligne de commande.
