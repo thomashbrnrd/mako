@@ -10,6 +10,10 @@ add_executable(test_sides test_sides.cpp)
 target_include_directories(test_sides PRIVATE ${PROJECT_SOURCE_DIR}/runtime)
 add_test(NAME sides COMMAND test_sides)
 
+add_executable(test_remote test_remote.cpp ../runtime/bluetooth.cpp ../runtime/wii_remote.cpp)
+target_include_directories(test_remote PRIVATE ../runtime)
+add_test(NAME remote COMMAND test_remote)
+
 # The program Dolphin ran for tests/data/semantics.bin, through our recompiler.
 find_package(Python3 REQUIRED)
 set(cases ${CMAKE_CURRENT_SOURCE_DIR}/data/semantics.bin)

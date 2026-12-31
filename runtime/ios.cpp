@@ -44,7 +44,8 @@ Ios::Ios(uint8_t* ram, const ppc::Disc& disc, std::filesystem::path nand,
     : ram_(ram),
       disc_(disc),
       nand_(std::move(nand)),
-      ticks_per_second_(ticks_per_second) {
+      ticks_per_second_(ticks_per_second),
+      bluetooth_(ticks_per_second) {
   uint8_t place[8];  // the title's description, in the partition's header
   if (disc_.read_disc(disc_.partition_offset() + 0x2A4, place, sizeof place)) {
     auto be32 = [](const uint8_t* p) {
@@ -121,7 +122,7 @@ uint64_t Ios::event() const {
       replies_.empty() || !reply_taken_ || (control_ & kAnswered)
           ? UINT64_MAX
           : replies_.front().at;
-  return std::min(acknowledge_at_, reply);
+  return std::min({acknowledge_at_, reply, bluetooth_.event()});
 }
 
 void Ios::run(uint64_t now) {
@@ -130,6 +131,8 @@ void Ios::run(uint64_t now) {
     control_ |= kAcknowledged;
     if (control_ & kAcknowledgeIrq) irq_flags_ |= kIpcInterrupt;
   }
+  bluetooth_.run(now);
+  deliver_bluetooth(now);
   if (event() > now) return;
   const Reply r = replies_.front();
   replies_.pop_front();
@@ -197,7 +200,7 @@ void Ios::execute(uint32_t request, uint64_t now) {
     if (tracing()) std::fprintf(stderr, " = %d\n", result);
   }
   if (result != kNever) answer(request, result, now + delay);
-  deliver_bluetooth_events(now + delay);
+  deliver_bluetooth(now + delay);
 }
 
 void Ios::answer(uint32_t request, int32_t result, uint64_t at) {
@@ -209,16 +212,20 @@ void Ios::answer(uint32_t request, int32_t result, uint64_t at) {
                   reply);
 }
 
-void Ios::deliver_bluetooth_events(uint64_t at) {
-  while (!event_reads_.empty()) {
-    const std::vector<uint8_t> event = bluetooth_.next_event();
-    if (event.empty()) return;
-    const auto [request, buffer] = event_reads_.front();
-    event_reads_.pop_front();
-    const size_t size = std::min<size_t>(event.size(), buffer.size);
-    std::memcpy(ram_ + ppc_physical(buffer.address), event.data(), size);
-    answer(request, int32_t(size), at);
-  }
+void Ios::deliver_bluetooth(uint64_t at) {
+  const auto deliver = [&](Reads& reads, auto next) {
+    while (!reads.empty()) {
+      const std::vector<uint8_t> packet = next();
+      if (packet.empty()) return;
+      const auto [request, buffer] = reads.front();
+      reads.pop_front();
+      const size_t size = std::min<size_t>(packet.size(), buffer.size);
+      std::memcpy(ram_ + ppc_physical(buffer.address), packet.data(), size);
+      answer(request, int32_t(size), at);
+    }
+  };
+  deliver(event_reads_, [&] { return bluetooth_.next_event(); });
+  deliver(data_reads_, [&] { return bluetooth_.next_data(); });
 }
 
 int32_t Ios::open(const std::string& path) {
@@ -473,8 +480,12 @@ int32_t Ios::bluetooth_ioctlv(uint32_t request, uint32_t command,
     event_reads_.push_back({request, out[0]});
     return kNever;
   }
-  const bool to_game = !in.empty() && ram_[ppc_physical(in[0].address)] & 0x80;
-  return to_game ? kNever : int32_t(out[0].size);
+  if (!in.empty() && ram_[ppc_physical(in[0].address)] & 0x80) {
+    data_reads_.push_back({request, out[0]});
+    return kNever;
+  }
+  bluetooth_.receive(ram_ + ppc_physical(out[0].address), out[0].size);
+  return int32_t(out[0].size);
 }
 
 int32_t Ios::es_ioctlv(uint32_t command, const std::vector<Vector>& in,

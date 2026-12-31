@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iterator>
 
+#include "bluetooth.hpp"
+
 namespace fs = std::filesystem;
 
 Nand::Nand(fs::path root) : root_(std::move(root)) {
@@ -124,6 +126,13 @@ struct Sysconf {
     items.push_back(std::move(item));
   }
 
+  void add_block(const std::string& name, const std::vector<uint8_t>& value) {
+    constexpr uint8_t kBlock = 1;
+    const size_t last = value.size() - 1;  // what stands for the size
+    add(kBlock, name, {uint8_t(last >> 8), uint8_t(last)});
+    items.back().insert(items.back().end(), value.begin(), value.end());
+  }
+
   std::vector<uint8_t> file() const {
     std::vector<uint8_t> out{
         'S', 'C', 'v', '0', uint8_t(items.size() >> 8), uint8_t(items.size())};
@@ -144,6 +153,23 @@ struct Sysconf {
     return out;
   }
 };
+
+// The remotes the console knows (Bluetooth): how many, ten places for them,
+// then six for those that play. A place: address, name.
+std::vector<uint8_t> known_remotes() {
+  constexpr size_t kPlace = 6 + 64, kKnown = 1, kPlaying = kKnown + 10 * kPlace;
+  constexpr char kName[] = "Nintendo RVL-CNT-01";
+  std::vector<uint8_t> out(kPlaying + 6 * kPlace);
+  out[0] = Bluetooth::kRemotes;
+  for (size_t i = 0; i < Bluetooth::kRemotes; ++i)
+    for (size_t list : {kKnown, kPlaying}) {
+      const Bluetooth::Address address = Bluetooth::address(i);
+      uint8_t* place = &out[list + i * kPlace];
+      std::reverse_copy(address.begin(), address.end(), place);
+      std::copy(kName, kName + sizeof kName, place + 6);
+    }
+  return out;
+}
 
 // The files of WiiConnect24, the console's mail, as on one that never went
 // online: headers and no entry. A game that cannot read them (Mario Kart Wii)
@@ -211,7 +237,12 @@ void write_system_settings(Nand& nand, bool pal) {
     nand.create_dir(dir);
   nand.write("/title/00000001/00000002/data/setting.txt", console_region(pal));
   write_connect24_files(nand);
-  if (nand.exists("/shared2/sys/SYSCONF")) return;
+  constexpr char kSettings[] = "/shared2/sys/SYSCONF", kRemotes[] = "BT.DINF";
+  std::vector<uint8_t> now;  // without the remotes: from before Mako had any
+  if (nand.read(kSettings, &now) &&
+      std::search(now.begin(), now.end(), kRemotes,
+                  kRemotes + sizeof kRemotes - 1) != now.end())
+    return;
   enum : uint8_t { kByte = 3, kLong = 5 };
   Sysconf conf;
   conf.add(kByte, "IPL.AR", {1});            // 16:9
@@ -226,5 +257,6 @@ void write_system_settings(Nand& nand, bool pal) {
   conf.add(kByte, "BT.BAR", {1});      // sensor bar on top
   conf.add(kByte, "BT.SPKV", {0x58});  // remote speaker volume
   conf.add(kByte, "BT.MOT", {1});      // rumble
-  nand.write("/shared2/sys/SYSCONF", conf.file());
+  conf.add_block(kRemotes, known_remotes());
+  nand.write(kSettings, conf.file());
 }

@@ -1687,8 +1687,8 @@
  "SMNE01": {
   "name": "New Super Mario Bros. Wii",
   "console": "Wii",
-  "state": "Menus",
-  "note": "First screens; needs a Wii Remote, not emulated yet.",
+  "state": "In game",
+  "note": "First level, one or two players, with an emulated Wii Remote; played by scripts only.",
   "generic": {
    "date": "2026-12-30",
    "values": {

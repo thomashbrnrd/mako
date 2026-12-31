@@ -28,6 +28,7 @@ class Ios {
     return irq_flags_ & irq_mask_ & kIpcInterrupt;
   }
   Nand& nand() { return nand_; }
+  Bluetooth& bluetooth() { return bluetooth_; }
   uint32_t version() const {
     return ios_version_;
   }  // of the IOS the title runs on: number, revision
@@ -84,7 +85,7 @@ class Ios {
                            const std::vector<Vector>& in,
                            const std::vector<Vector>& out);
   void answer(uint32_t request, int32_t result, uint64_t at);
-  void deliver_bluetooth_events(uint64_t now);
+  void deliver_bluetooth(uint64_t now);
   void save(Handle& file);
 
   uint8_t* ram_;
@@ -97,8 +98,9 @@ class Ios {
   std::vector<uint8_t> tmd_;
   std::map<int32_t, Handle> handles_;
   Bluetooth bluetooth_;
-  std::deque<std::pair<uint32_t, Vector>>
-      event_reads_;  // requests that wait for a Bluetooth event, and its buffer
+  using Reads = std::deque<std::pair<uint32_t, Vector>>;
+  Reads event_reads_, data_reads_;  // requests that wait for a Bluetooth event
+                                    // or for a remote's data, and their buffer
   uint32_t message_ = 0, reply_ = 0, control_ = 0, irq_flags_ = 0,
            irq_mask_ = 0;
   uint64_t acknowledge_at_ = UINT64_MAX;

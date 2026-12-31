@@ -25,6 +25,7 @@ class Si {
   void run(uint64_t now);
   // Called once per video field: enabled ports report their state.
   void poll();
+  bool polled() const { return poll_ & 0xF0; }  // by the game, on any port
   bool interrupt_pending() const;
   void set_source(Source source) { source_ = std::move(source); }
   void set_presence(std::function<bool(uint32_t)> presence) {

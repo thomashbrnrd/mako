@@ -371,6 +371,7 @@ void Hardware::run_events() {
       if (hi & kDiEnable) hi |= kDiInt;
     }
     si_.poll();  // controllers report once per field
+    if (ios_) ios_->bluetooth().poll(si_.polled());
     if (shape_sink_) shape_sink_(picture_shape());
     if (speed_ > 0) pace();
   }

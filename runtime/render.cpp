@@ -1156,6 +1156,10 @@ void read_controller(uint32_t port, PadInput& pad) {
   pad.r = s.triggerRight;
 }
 
+void shake_controller(uint32_t port, bool on) {
+  PADControlMotor(port, on ? PAD_MOTOR_RUMBLE : PAD_MOTOR_STOP);
+}
+
 bool controller_present(uint32_t port) {
   PADStatus status[PAD_CHANMAX];
   PADRead(status);

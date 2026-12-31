@@ -42,6 +42,7 @@ void read_controller(uint32_t port, PadInput& pad);
 // Whether a host controller plays that port (Aurora gives each new controller
 // the next free port).
 bool controller_present(uint32_t port);
+void shake_controller(uint32_t port, bool on);
 
 // Plays interleaved 16-bit stereo frames on the default output device.
 void play_audio(const int16_t* frames, size_t count, uint32_t rate);

@@ -786,6 +786,8 @@ int main(int argc, char** argv) {
                           // nearby would join the game
       sources.insert(sources.begin(), read_controller);
       presences.push_back(controller_present);
+      if (Ios* ios = g_run.hw->ios())
+        ios->bluetooth().set_rumble(shake_controller);
     }
     g_run.hw->set_speed(speed);
     set_playback_speed(speed);
@@ -830,18 +832,21 @@ int main(int argc, char** argv) {
     return std::any_of(presences.begin(), presences.end(),
                        [port](const auto& present) { return present(port); });
   };
+  const auto play_with = [](const Si::Source& pads,
+                            const std::function<bool(uint32_t)>& present) {
+    g_run.hw->si().set_source(pads);
+    g_run.hw->si().set_presence(present);
+    if (Ios* ios = g_run.hw->ios()) ios->bluetooth().set_source(pads, present);
+  };
   if (tape) {
     auto update = [source, presence] {
       tape.update(g_run.hw->field_count(), source, presence);
     };
-    g_run.hw->si().set_source([update](uint32_t port, PadInput& pad) {
-      update(), pad = tape.pad(port);
-    });
-    g_run.hw->si().set_presence(
-        [update](uint32_t port) { return update(), tape.present(port); });
+    play_with([update](uint32_t port,
+                       PadInput& pad) { update(), pad = tape.pad(port); },
+              [update](uint32_t port) { return update(), tape.present(port); });
   } else {
-    g_run.hw->si().set_source(source);
-    g_run.hw->si().set_presence(presence);
+    play_with(source, presence);
   }
 
   static const PPCHost host = {

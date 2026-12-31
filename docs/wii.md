@@ -29,11 +29,23 @@ Dolphin comme référence.
 | Modules `.rel` | liés et recompilés quand le jeu les charge à une adresse fixe (`--module CHEMIN@BASE,BSS`) ; sinon interpréteur |
 | Mémoire | MEM2 (64 Mio, physique `0x10000000`), dont la part laissée au jeu dépend de l'IOS (`boot_globals_wii`) ; registres `0xCD000000`, horloge de 60,75 MHz |
 | IOS | remplacé au niveau des requêtes : `runtime/ios.cpp`, stockage dans un dossier (`runtime/nand.cpp`, `--nand DIR`) |
-| Manettes | manette GameCube. Bluetooth présent, sans Wiimote (`runtime/bluetooth.cpp`) |
+| Manettes | manette GameCube ; sinon Wiimote simulée, voir plus bas |
 | Son | microcode AX de la Wii (`docs/audio.md`) ; haut-parleurs des Wiimotes et compresseur ignorés |
 
-Reste : la **Wiimote** (la plupart des autres jeux l'exigent), la lecture des disques chiffrés sans passer par Dolphin
+Reste : le pointeur, le Nunchuk et la manette classique de la Wiimote, la lecture des disques chiffrés sans passer par Dolphin
 (d'où viendrait la clé est à décider), les modules chargés à une adresse variable, le code téléchargé.
+
+## Wiimote simulée (2026-12-31)
+
+Le jeu croit parler à de vraies télécommandes ; rien n'est modifié dans le jeu, et tous les jeux Wii en profitent.
+
+- `runtime/bluetooth.cpp` : l'adaptateur de la console et la liaison (HCI, L2CAP). `runtime/wii_remote.cpp` : la télécommande (rapports, calibration,
+  accéléromètre), tenue à l'horizontale, sans extension. Commandes : `docs/SMNE01.md`.
+- **Qui en reçoit une** : chaque joueur dont la manette est là, si le jeu écoute les télécommandes et n'interroge aucun port GameCube pendant une seconde.
+  Vérifié : Mario Kart Wii, Brawl et Radiant Dawn gardent la manette GameCube.
+- Les quatre télécommandes sont inscrites d'avance dans les réglages de la console (`BT.DINF` de `SYSCONF`) ; des réglages plus anciens, sans elles, sont réécrits.
+- `PPC_TRACE_BLUETOOTH=1` trace le dialogue. Test : `tests/test_remote.cpp`.
+- Le haut-parleur est accepté et ignoré ; la caméra ne voit aucune lumière.
 
 ## Jeu en ligne
 

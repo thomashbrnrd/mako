@@ -20,7 +20,7 @@ relue image par image. « Jusqu'où » dit ce qui a été vu, pas ce qui est gar
 | Zelda: The Wind Waker | `GZLP01` | jouable (2026-12-28) : tunique, longue-vue, oiseau et bateau des pirates, quatre leçons d'épée, sauvegarde relue après redémarrage ; trois parties de l'utilisateur au début, le reste par script | comparé à la console (×1,00) | ni l'épée, ni la forêt, ni la mer ; `docs/GZLP01.md` |
 | Zelda: Twilight Princess | `GZ2P01` | jouable (2026-12-28) : premier soir complet (source, village à cheval, dix chèvres rentrées), sauvegarde relue après redémarrage ; forêt identique à Dolphin à 99,5 % ; joué par script seulement | comparé à Dolphin (×1,00) | rien au-delà du premier soir ; `docs/GZ2P01.md` |
 | Monster Hunter Tri (Wii) | `RMHP08` | vidéo d'ouverture, écran-titre | non vérifié | — |
-| New Super Mario Bros. Wii (Wii) | `SMNE01` | premiers écrans | non vérifié | attend une télécommande Wii |
+| New Super Mario Bros. Wii (Wii) | `SMNE01` | en jeu (2026-12-31) : niveau 1-1, deux joueurs, sauvegarde relue ; joué par script seulement, Wiimote simulée | non vérifié | finir un niveau, inclinaison ; `docs/SMNE01.md` |
 | Zelda: Four Swords Adventures | `G4SP01` | création de sauvegarde, histoire d'ouverture | non vérifié | — |
 | Harry Potter et la Coupe de Feu | `GH4P69` | jouable (2026-12-28) : premier niveau du campement au Portoloin, sauvegarde relue après redémarrage, première leçon ; joué par script seulement | comparé à Dolphin | rien au-delà ; `docs/GH4P69.md` |
 | Pokémon XD: Gale of Darkness | `GXXP01` | jouable (2026-12-29) : premier combat gagné, laboratoire, sauvegarde relue après redémarrage, combat rapide ; essayé par l'utilisateur (8 min) | comparé à Dolphin (×1,00) | rien au-delà du laboratoire ; `docs/GXXP01.md` |

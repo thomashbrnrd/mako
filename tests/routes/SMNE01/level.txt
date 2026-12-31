@@ -1,0 +1,35 @@
+# From the title to level 1-1 with one player: walk, jump, spin (shake), run back, duck. The save skips the opening.
+game SMNE01
+card ~/Library/Application Support/ppcrecomp/SMNE01/test-cards/world1
+wait 1300
+press a 6
+wait 150
+press a 6
+wait 150
+press a 6
+wait 150
+press a 6
+wait 150
+press a 6
+wait 150
+press a 6
+wait 150
+press a 6
+wait 150
+wait 60
+stick 100 0 20
+wait 100
+press a 6
+wait 600
+capture level
+stick 100 0 40
+wait 40
+press a 25
+wait 35
+press z 6
+wait 10
+capture spin
+wait 44
+stick -100 0 60 b
+stick 0 -100 40
+capture duck
