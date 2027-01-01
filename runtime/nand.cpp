@@ -238,11 +238,19 @@ void write_system_settings(Nand& nand, bool pal) {
   nand.write("/title/00000001/00000002/data/setting.txt", console_region(pal));
   write_connect24_files(nand);
   constexpr char kSettings[] = "/shared2/sys/SYSCONF", kRemotes[] = "BT.DINF";
-  std::vector<uint8_t> now;  // without the remotes: from before Mako had any
-  if (nand.read(kSettings, &now) &&
-      std::search(now.begin(), now.end(), kRemotes,
-                  kRemotes + sizeof kRemotes - 1) != now.end())
-    return;
+  const std::vector<uint8_t> remotes = known_remotes();
+  std::vector<uint8_t> now;
+  if (nand.read(kSettings, &now)) {
+    // Games may leave the list empty, and then refuse every remote.
+    const auto name = std::search(now.begin(), now.end(), kRemotes,
+                                  kRemotes + sizeof kRemotes - 1);
+    const size_t value = size_t(name - now.begin()) + sizeof kRemotes - 1 + 2;
+    if (value + remotes.size() <= now.size()) {
+      std::copy(remotes.begin(), remotes.end(), now.begin() + value);
+      nand.write(kSettings, now);
+      return;
+    }
+  }
   enum : uint8_t { kByte = 3, kLong = 5 };
   Sysconf conf;
   conf.add(kByte, "IPL.AR", {1});            // 16:9
@@ -257,6 +265,6 @@ void write_system_settings(Nand& nand, bool pal) {
   conf.add(kByte, "BT.BAR", {1});      // sensor bar on top
   conf.add(kByte, "BT.SPKV", {0x58});  // remote speaker volume
   conf.add(kByte, "BT.MOT", {1});      // rumble
-  conf.add_block(kRemotes, known_remotes());
+  conf.add_block(kRemotes, remotes);
   nand.write(kSettings, conf.file());
 }

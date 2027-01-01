@@ -1,8 +1,11 @@
 // A Wii Remote played with a controller, from the console's side: it calls,
 // opens its two channels, then reports what the player does.
+#include <algorithm>
 #include <cstdio>
+#include <filesystem>
 
 #include "bluetooth.hpp"
+#include "nand.hpp"
 
 namespace {
 
@@ -69,9 +72,31 @@ struct Console {
   }
 };
 
+// A game left the console's list of remotes empty: it is filled again, and the
+// other settings stay.
+void check_known_remotes() {
+  const auto folder = std::filesystem::temp_directory_path() / "mako-remotes";
+  std::filesystem::remove_all(folder);
+  Nand nand(folder);
+  write_system_settings(nand, false);
+  constexpr char kFile[] = "/shared2/sys/SYSCONF", kName[] = "BT.DINF";
+  Bytes whole, now;
+  nand.read(kFile, &whole);
+  Bytes empty = whole;
+  const auto list = std::search(empty.begin(), empty.end(), kName, kName + 7);
+  check(list != empty.end(), "the console knows remotes");
+  std::fill_n(list + 9, 200, uint8_t(0));
+  nand.write(kFile, empty);
+  write_system_settings(nand, false);
+  nand.read(kFile, &now);
+  check(now == whole, "an empty list of remotes is filled again");
+  std::filesystem::remove_all(folder);
+}
+
 }  // namespace
 
 int main() {
+  check_known_remotes();
   check(!Console().called(true), "no remote beside GameCube controllers");
 
   Console console;

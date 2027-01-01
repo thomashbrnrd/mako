@@ -43,7 +43,7 @@ Le jeu croit parler à de vraies télécommandes ; rien n'est modifié dans le j
   accéléromètre), tenue à l'horizontale, sans extension. Commandes : `docs/SMNE01.md`.
 - **Qui en reçoit une** : chaque joueur dont la manette est là, si le jeu écoute les télécommandes et n'interroge aucun port GameCube pendant une seconde.
   Vérifié : Mario Kart Wii, Brawl et Radiant Dawn gardent la manette GameCube.
-- Les quatre télécommandes sont inscrites d'avance dans les réglages de la console (`BT.DINF` de `SYSCONF`) ; des réglages plus anciens, sans elles, sont réécrits.
+- Les quatre télécommandes sont inscrites d'avance dans les réglages de la console (`BT.DINF` de `SYSCONF`) ; des réglages plus anciens, sans elles, sont réécrits. Une liste vide (trouvée dans le stockage de l'utilisateur le 2027-01-01, origine inconnue) est remplie à chaque lancement : sinon le jeu refuse la télécommande (réponse L2CAP 3) et se fige au premier bouton. Essayer aussi depuis un vrai stockage, pas seulement un vierge.
 - `PPC_TRACE_BLUETOOTH=1` trace le dialogue. Test : `tests/test_remote.cpp`.
 - Le haut-parleur est accepté et ignoré ; la caméra ne voit aucune lumière.
 
