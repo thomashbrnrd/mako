@@ -1140,9 +1140,16 @@ std::unique_ptr<GxSink> start_renderer(uint8_t* ram,
   return sink;
 }
 
+// Ports are asked in order: the first also takes what was pressed since the
+// last picture's events.
+static void read_pads(uint32_t port, PADStatus* status) {
+  if (port == 0) SDL_UpdateGamepads();
+  PADRead(status);
+}
+
 void read_controller(uint32_t port, PadInput& pad) {
   PADStatus status[PAD_CHANMAX];
-  PADRead(status);
+  read_pads(port, status);
   const PADStatus& s = status[port];
   if (s.err != PAD_ERR_NONE) return;  // nothing plugged: neutral
   // The SDK reads buttons as the serial report's top 16 bits and subtracts the
@@ -1162,7 +1169,7 @@ void shake_controller(uint32_t port, bool on) {
 
 bool controller_present(uint32_t port) {
   PADStatus status[PAD_CHANMAX];
-  PADRead(status);
+  read_pads(port, status);
   return port < PAD_CHANMAX && status[port].err == PAD_ERR_NONE;
 }
 

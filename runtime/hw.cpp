@@ -370,10 +370,12 @@ void Hardware::run_events() {
       uint16_t& hi = vi_[(kViDi0 + 4 * i) / 2];
       if (hi & kDiEnable) hi |= kDiInt;
     }
-    si_.poll();  // controllers report once per field
-    if (ios_) ios_->bluetooth().poll(si_.polled());
     if (shape_sink_) shape_sink_(picture_shape());
     if (speed_ > 0) pace();
+    // Once per field, after the wait: read before it, a press would be up to a
+    // field old when the game sees it.
+    si_.poll();
+    if (ios_) ios_->bluetooth().poll(si_.polled());
   }
   while (aid_end_ <= now_) {
     dsp_.aid_block_done();

@@ -345,6 +345,8 @@ l'avertissement, dont une part d'interpréteur : `ppc::execute`). DolRecomp est 
 - **Ce que voit le joueur est dans `<journal>.shown`** (macOS ; durée réelle de chaque image à l'écran, `runtime/shown_mac.mm`). L'autre journal date la fin du travail
   du jeu, que la file d'images prêtes lisse ensuite : plateau de Mario Party 6 (2026-12-28), 3 302 images « lentes » sur 14 988 pour le jeu, 15 à l'écran. Le compte varie
   beaucoup d'un passage à l'autre (134 puis 3, même moteur) : jeu à l'heure ou en retard de 50 à 80 ms sur son horloge. Juger une saccade sur `.shown`, à vitesse 1.
+- **Retard des manettes** (2027-01-01, signalé en jouant) : elles étaient lues avant l'attente de `pace()`, donc 13,7 ms trop tôt (médiane, New Super Mario Bros. Wii). Lues après, avec
+  `SDL_UpdateGamepads` : 0,02 ms. Vaut pour tous les jeux. Le retard de l'affichage (file de la synchronisation verticale) n'est pas mesuré.
 - **Noter l'alimentation du Mac** (`pmset -g | grep lowpower`) : sur batterie en économie d'énergie, l'écran passe de 120 à 60 Hz et le processeur ralentit.
 - Profil d'une scène (~45 s) : `python3 tools/profile_scene.py <ID> <mesure> --card CARTE`. Les instructions par image
   se reproduisent bien ; les millisecondes, non.
