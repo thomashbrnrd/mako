@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <numbers>
 
 namespace {
 
@@ -91,7 +92,8 @@ std::array<int, 3> WiiRemote::acceleration() {
   const double tilt = (pull(kPadR, pad_.r) - pull(kPadL, pad_.l)) * kMaxTilt;
   double y = std::sin(tilt), z = std::cos(tilt), x = 0;
   if (shake_) {
-    const double swing = 3 * std::sin(shake_-- * (2 * M_PI * 2 / kShake));
+    const double swing =
+        3 * std::sin(shake_-- * (4 * std::numbers::pi / kShake));
     x += swing, y += swing, z += swing;
   }
   const auto level = [](double g) {
