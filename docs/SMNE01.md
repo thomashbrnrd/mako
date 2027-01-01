@@ -27,3 +27,6 @@ Une manette aux lettres Nintendo (8BitDo) suit ses lettres : A saute, B ou X cou
 - Le jeu affiche les boutons de la Wiimote (1, 2, A, +, −). À décider : les remplacer dans l'image, ou montrer une vue des correspondances.
 - Les appuis d'un trajet peuvent se décaler d'un écran au démarrage : prévoir des appuis en trop (sans effet sur la case de départ de la carte).
 - Trajet : `tests/routes/SMNE01/level.txt`. Sauvegarde de test : `test-cards/world1` (vidéo d'ouverture passée).
+- **Délai propre au jeu** (2027-01-01, quatre sauts sur place au début du 1-1, sans fenêtre) : appui lu à l'image N, Mario monte en mémoire à N+2, et la première image
+  dessinée qui le montre est N+3, soit 50 ms. C'est la logique du jeu, donc pareil sur une Wii. Sa position : `0x811FDF88` (x), `0x811FDF98` (y). Le trajet de l'image finie
+  jusqu'à l'écran n'est pas mesuré.
